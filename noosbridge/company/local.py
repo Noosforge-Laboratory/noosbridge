@@ -4,7 +4,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 import zlib
 from importlib import resources
@@ -354,6 +353,14 @@ def show(args) -> int:
     return 0
 
 
+def _yes(question: str) -> bool:
+    try:
+        return input(question).strip().lower() in ("y", "yes")
+    except EOFError:  # nobody is there to answer
+        print()
+        return False
+
+
 def give(args) -> int:
     """Open an issue as a task, after a person has seen it and said yes."""
     root = Path.cwd()
@@ -368,7 +375,7 @@ def give(args) -> int:
     if not title:
         raise InputError(f"{args.file} is empty. The first line is the title of the task.")
     print(f"{title}\n{text.rstrip()}\n\nThis becomes a public issue if {repo} is public. The line `{line.name}` works on it on its next day.")
-    if not args.yes and (not sys.stdin.isatty() or input(f"Open it in {repo}? [y/N] ").strip().lower() not in ("y", "yes")):
+    if not args.yes and not _yes(f"Open it in {repo}? [y/N] "):
         print("Nothing was opened.")
         return 1
     hub.run("gh", "label", "create", cycle.label(line), "--force", "--repo", repo, "--description", "Work for the company")

@@ -1,4 +1,5 @@
 """Companies for any project: the file that describes one, the checks, the day of a line of work, and the commands of its owner. No network, no AI."""
+import io
 import json
 import os
 import re
@@ -574,8 +575,9 @@ def test_a_task_is_opened_only_after_a_yes(zero, monkeypatch, capsys):
     git(zero, "remote", "add", "origin", "git@github.com:a/zero.git")
     calls = []
     monkeypatch.setattr(hub, "run", lambda *a, **k: calls.append(a) or "url")
-    monkeypatch.setattr(sys, "stdin", open(os.devnull))
     project(zero, t_DOT_md="# Add a flag\n\nIt does x.\n")
-    assert main(["company", "task", "t.md"]) == 1 and not calls
+    for answer in ("", "n\n", "\n", "maybe\n"):
+        monkeypatch.setattr(sys, "stdin", io.StringIO(answer))
+        assert main(["company", "task", "t.md"]) == 1 and not calls
     assert main(["company", "task", "t.md", "--yes"]) == 0
     assert calls[-1][:3] == ("gh", "issue", "create") and calls[-1][-6:] == ("--title", "Add a flag", "--body", "It does x.", "--label", "company: tasks")
