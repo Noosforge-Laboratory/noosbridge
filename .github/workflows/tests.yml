@@ -2,6 +2,7 @@ name: tests
 on:
   push: {branches: [main]}
   pull_request:
+  workflow_dispatch:  # company/engine.py starts it on its own branches
 permissions: {contents: read}
 concurrency: {group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true}
 jobs:

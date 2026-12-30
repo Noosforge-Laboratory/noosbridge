@@ -1,0 +1,476 @@
+- slug: oracle-cloud
+  name: Oracle Cloud
+  category: cloud
+  homepage: https://www.oracle.com
+  pages:
+  - https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm
+  - https://docs.oracle.com/en-us/iaas/Content/generative-ai/deprecating.htm
+- slug: databricks
+  name: Databricks
+  category: cloud
+  homepage: https://www.databricks.com
+  pages:
+  - https://docs.databricks.com/aws/en/release-notes/
+  - https://docs.databricks.com/aws/en/machine-learning/retired-models-policy
+- slug: jfrog
+  name: JFrog
+  category: developer
+  homepage: https://jfrog.com
+  pages:
+  - https://docs.jfrog.com/releases/docs/deprecations
+- slug: google-workspace
+  name: Google Workspace
+  category: business
+  homepage: https://workspace.google.com
+  pages:
+  - https://developers.google.com/workspace/release-notes?hl=en
+- slug: perplexity
+  name: Perplexity
+  category: ai
+  homepage: https://www.perplexity.ai
+  pages:
+  - https://docs.perplexity.ai/changelog/changelog.md
+- slug: netlify
+  name: Netlify
+  category: cloud
+  homepage: https://www.netlify.com
+  pages:
+  - https://www.netlify.com/changelog/
+- slug: monday
+  name: monday.com
+  category: business
+  homepage: https://monday.com
+  pages:
+  - https://developer.monday.com/api-reference/changelog
+  - https://developer.monday.com/api-reference/docs/release-notes
+- slug: ibm-watsonx
+  name: IBM watsonx
+  category: ai
+  homepage: https://www.ibm.com
+  pages:
+  - https://dataplatform.cloud.ibm.com/docs/content/wsj/analyze-data/fm-model-lifecycle.html?context=wx
+  - https://www.ibm.com/docs/en/watsonx/saas?topic=model-foundation-lifecycle
+- slug: snyk
+  name: Snyk
+  category: developer
+  homepage: https://snyk.io
+  pages:
+  - https://updates.snyk.io/
+  - https://docs.snyk.io/snyk-api/api-end-of-life-eol-process-and-migration-guides
+- slug: ping-identity
+  name: Ping Identity
+  category: developer
+  homepage: https://www.pingidentity.com
+  pages:
+  - https://docs.pingidentity.com/pingone/release_notes/
+- slug: mixpanel
+  name: Mixpanel
+  category: developer
+  homepage: https://mixpanel.com
+  pages:
+  - https://docs.mixpanel.com/changelogs
+- slug: webex
+  name: Webex
+  category: messaging
+  homepage: https://www.webex.com
+  pages:
+  - https://developer.webex.com/docs/api/changelog
+- slug: hetzner
+  name: Hetzner Cloud
+  category: cloud
+  homepage: https://www.hetzner.com
+  pages:
+  - https://docs.hetzner.cloud/changelog
+- slug: digitalocean
+  name: DigitalOcean
+  category: cloud
+  homepage: https://www.digitalocean.com
+  pages:
+  - https://docs.digitalocean.com/release-notes/
+- slug: pinecone
+  name: Pinecone
+  category: ai
+  homepage: https://www.pinecone.io
+  pages:
+  - https://docs.pinecone.io/release-notes/2026.md
+  - https://docs.pinecone.io/reference/api/versioning.md
+- slug: kraken
+  name: Kraken
+  category: payments
+  homepage: https://www.kraken.com
+  pages:
+  - https://docs.kraken.com/api/docs/change-log
+- slug: supabase
+  name: Supabase
+  category: cloud
+  homepage: https://supabase.com
+  pages:
+  - https://supabase.com/changelog
+- slug: google-play
+  name: Google Play
+  category: developer
+  homepage: https://play.google.com
+  pages:
+  - https://developer.android.com/google/play/billing/deprecation-faq?hl=en
+- slug: sentry
+  name: Sentry
+  category: developer
+  homepage: https://sentry.io
+  pages:
+  - https://sentry.io/changelog/
+- slug: wix
+  name: Wix
+  category: commerce
+  homepage: https://www.wix.com
+  pages:
+  - https://dev.wix.com/docs/changelog
+- slug: surveymonkey
+  name: SurveyMonkey
+  category: business
+  homepage: https://www.surveymonkey.com
+  pages:
+  - https://api.surveymonkey.com/v3/docs
+- slug: buildkite
+  name: Buildkite
+  category: developer
+  homepage: https://buildkite.com
+  pages:
+  - https://buildkite.com/resources/changelog/
+- slug: mongodb-atlas
+  name: MongoDB Atlas
+  category: cloud
+  homepage: https://www.mongodb.com
+  pages:
+  - https://www.mongodb.com/docs/atlas/release-notes/changelog/
+- slug: confluent
+  name: Confluent Cloud
+  category: cloud
+  homepage: https://www.confluent.io
+  pages:
+  - https://docs.confluent.io/cloud/current/release-notes/index.html
+- slug: cloudinary
+  name: Cloudinary
+  category: developer
+  homepage: https://cloudinary.com
+  pages:
+  - https://cloudinary.com/documentation/programmable_media_release_notes
+- slug: strava
+  name: Strava
+  category: social
+  homepage: https://www.strava.com
+  pages:
+  - https://developers.strava.com/docs/changelog/
+- slug: snap
+  name: Snap
+  category: social
+  homepage: https://www.snap.com
+  pages:
+  - https://developers.snap.com/api/marketing-api/Ads-API/announcements
+- slug: sendgrid
+  name: Twilio SendGrid
+  category: messaging
+  homepage: https://sendgrid.com
+  pages:
+  - https://www.twilio.com/en-us/changelog
+- slug: mailgun
+  name: Mailgun
+  category: messaging
+  homepage: https://www.mailgun.com
+  pages:
+  - https://www.mailgun.com/blog/product/
+- slug: telnyx
+  name: Telnyx
+  category: messaging
+  homepage: https://telnyx.com
+  pages:
+  - https://telnyx.com/release-notes
+  - https://developers.telnyx.com/docs/overview
+- slug: fireworks
+  name: Fireworks AI
+  category: ai
+  homepage: https://fireworks.ai
+  pages:
+  - https://docs.fireworks.ai/updates/changelog.md
+- slug: sambanova
+  name: SambaNova
+  category: ai
+  homepage: https://sambanova.ai
+  pages:
+  - https://docs.sambanova.ai/docs/en/models/deprecations.md
+- slug: cerebras
+  name: Cerebras
+  category: ai
+  homepage: https://www.cerebras.ai
+  pages:
+  - https://inference-docs.cerebras.ai/support/deprecation.md
+  - https://inference-docs.cerebras.ai/support/deprecation
+- slug: smartsheet
+  name: Smartsheet
+  category: business
+  homepage: https://www.smartsheet.com
+  pages:
+  - https://developers.smartsheet.com/api/smartsheet/changelog
+- slug: pipedrive
+  name: Pipedrive
+  category: business
+  homepage: https://www.pipedrive.com
+  pages:
+  - https://developers.pipedrive.com/changelog
+- slug: intercom
+  name: Intercom
+  category: business
+  homepage: https://www.intercom.com
+  pages:
+  - https://developers.intercom.com/docs/build-an-integration/learn-more/rest-apis/api-changelog
+  - https://www.intercom.com/changes/en
+- slug: heroku
+  name: Heroku
+  category: cloud
+  homepage: https://www.heroku.com
+  pages:
+  - https://devcenter.heroku.com/changelog
+  - https://devcenter.heroku.com/articles/stack-update-policy
+- slug: google-maps
+  name: Google Maps Platform
+  category: developer
+  homepage: https://mapsplatform.google.com
+  pages:
+  - https://developers.google.com/maps/deprecations?hl=en
+- slug: apps-script
+  name: Google Apps Script
+  category: developer
+  homepage: https://script.google.com
+  pages:
+  - https://developers.google.com/apps-script/release-notes?hl=en
+- slug: pagerduty
+  name: PagerDuty
+  category: developer
+  homepage: https://www.pagerduty.com
+  pages:
+  - https://developer.pagerduty.com/changelog
+- slug: fastly
+  name: Fastly
+  category: cloud
+  homepage: https://www.fastly.com
+  pages:
+  - https://www.fastly.com/documentation/reference/changes/
+- slug: snowflake
+  name: Snowflake
+  category: cloud
+  homepage: https://www.snowflake.com
+  pages:
+  - https://docs.snowflake.com/en/release-notes/behavior-changes
+  - https://docs.snowflake.com/en/release-notes/new-features
+- slug: elastic
+  name: Elastic Cloud
+  category: cloud
+  homepage: https://www.elastic.co
+  pages:
+  - https://www.elastic.co/docs/release-notes/cloud-hosted
+  - https://www.elastic.co/docs/release-notes/cloud-serverless/deprecations
+- slug: grafana
+  name: Grafana Cloud
+  category: developer
+  homepage: https://grafana.com
+  pages:
+  - https://grafana.com/docs/grafana-cloud/whats-new/
+  - https://grafana.com/whats-new/
+- slug: sanity
+  name: Sanity
+  category: developer
+  homepage: https://www.sanity.io
+  pages:
+  - https://www.sanity.io/docs/changelog
+- slug: webflow
+  name: Webflow
+  category: developer
+  homepage: https://webflow.com
+  pages:
+  - https://developers.webflow.com/data/changelog
+- slug: typeform
+  name: Typeform
+  category: business
+  homepage: https://www.typeform.com
+  pages:
+  - https://www.typeform.com/developers/changelog/
+- slug: shippo
+  name: Shippo
+  category: logistics
+  homepage: https://goshippo.com
+  pages:
+  - https://docs.goshippo.com/docs/api_concepts/apichangelog/
+- slug: recurly
+  name: Recurly
+  category: payments
+  homepage: https://recurly.com
+  pages:
+  - https://docs.recurly.com/recurly-subscriptions/changelog
+- slug: paddle
+  name: Paddle
+  category: payments
+  homepage: https://www.paddle.com
+  pages:
+  - https://developer.paddle.com/changelog/overview
+- slug: klaviyo
+  name: Klaviyo
+  category: commerce
+  homepage: https://www.klaviyo.com
+  pages:
+  - https://developers.klaviyo.com/en/docs/changelog_
+  - https://developers.klaviyo.com/en/docs/api_versioning_and_deprecation_policy
+- slug: braze
+  name: Braze
+  category: messaging
+  homepage: https://www.braze.com
+  pages:
+  - https://www.braze.com/docs/help/release_notes/deprecations/
+  - https://www.braze.com/docs/help/release_notes
+- slug: ringcentral
+  name: RingCentral
+  category: messaging
+  homepage: https://www.ringcentral.com
+  pages:
+  - https://developers.ringcentral.com/guide/basics/deprecations
+- slug: canva
+  name: Canva
+  category: business
+  homepage: https://www.canva.com
+  pages:
+  - https://www.canva.dev/docs/connect/changelog/
+- slug: linear
+  name: Linear
+  category: developer
+  homepage: https://linear.app
+  pages:
+  - https://linear.app/changelog
+- slug: greenhouse
+  name: Greenhouse
+  category: business
+  homepage: https://www.greenhouse.com
+  pages:
+  - https://developers.greenhouse.io/harvest.html
+- slug: mux
+  name: Mux
+  category: developer
+  homepage: https://www.mux.com
+  pages:
+  - https://www.mux.com/changelog
+- slug: here
+  name: HERE
+  category: developer
+  homepage: https://www.here.com
+  pages:
+  - https://www.here.com/docs/
+  - https://www.here.com/learn/blog
+- slug: coinbase
+  name: Coinbase
+  category: payments
+  homepage: https://www.coinbase.com
+  pages:
+  - https://docs.cdp.coinbase.com/coinbase-app/introduction/changelog
+  - https://docs.cdp.coinbase.com/exchange/changes/changelog
+- slug: spotify
+  name: Spotify
+  category: social
+  homepage: https://www.spotify.com
+  pages:
+  - https://developer.spotify.com/documentation/web-api
+- slug: postmark
+  name: Postmark
+  category: messaging
+  homepage: https://postmarkapp.com
+  pages:
+  - https://postmarkapp.com/updates
+- slug: infobip
+  name: Infobip
+  category: messaging
+  homepage: https://www.infobip.com
+  pages:
+  - https://www.infobip.com/docs/release-notes
+- slug: deepgram
+  name: Deepgram
+  category: ai
+  homepage: https://deepgram.com
+  pages:
+  - https://developers.deepgram.com/changelog
+  - https://deepgram.com/changelog
+- slug: replicate
+  name: Replicate
+  category: ai
+  homepage: https://replicate.com
+  pages:
+  - https://replicate.com/changelog
+- slug: runway
+  name: Runway
+  category: ai
+  homepage: https://runwayml.com
+  pages:
+  - https://docs.dev.runwayml.com/api-details/versioning/
+- slug: scaleway
+  name: Scaleway
+  category: cloud
+  homepage: https://www.scaleway.com
+  pages:
+  - https://www.scaleway.com/en/docs/generative-apis/reference-content/model-lifecycle/
+- slug: linode
+  name: Akamai Cloud (Linode)
+  category: cloud
+  homepage: https://www.linode.com
+  pages:
+  - https://techdocs.akamai.com/linode-api/changelog
+- slug: render
+  name: Render
+  category: cloud
+  homepage: https://render.com
+  pages:
+  - https://render.com/changelog
+- slug: flyio
+  name: Fly.io
+  category: cloud
+  homepage: https://fly.io
+  pages:
+  - https://fly.io/changelog
+- slug: railway
+  name: Railway
+  category: cloud
+  homepage: https://railway.com
+  pages:
+  - https://railway.com/changelog
+- slug: launchdarkly
+  name: LaunchDarkly
+  category: developer
+  homepage: https://launchdarkly.com
+  pages:
+  - https://launchdarkly.com/docs/api
+- slug: workos
+  name: WorkOS
+  category: developer
+  homepage: https://workos.com
+  pages:
+  - https://workos.com/changelog
+- slug: trello
+  name: Trello
+  category: business
+  homepage: https://trello.com
+  pages:
+  - https://developer.atlassian.com/cloud/trello/changelog/
+- slug: gusto
+  name: Gusto
+  category: business
+  homepage: https://gusto.com
+  pages:
+  - https://docs.gusto.com/embedded-payroll/changelog
+  - https://docs.gusto.com/app-integrations/changelog
+- slug: bamboohr
+  name: BambooHR
+  category: business
+  homepage: https://www.bamboohr.com
+  pages:
+  - https://documentation.bamboohr.com/docs/past-changes-to-the-api
+  - https://documentation.bamboohr.com/docs/planned-changes-to-the-api
+- slug: cloudbeds
+  name: Cloudbeds
+  category: business
+  homepage: https://www.cloudbeds.com
+  pages:
+  - https://developers.cloudbeds.com/changelog

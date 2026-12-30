@@ -1,0 +1,71 @@
+name: company-health
+on:
+  schedule: [{cron: "37 3 * * *"}]  # after the night's work
+  workflow_dispatch:
+permissions: {}
+concurrency: {group: company-health}
+jobs:
+  main:
+    if: github.repository == 'Noosforge-Laboratory/noosbridge' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-24.04, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install ".[mcp]" pytest
+      - shell: bash
+        run: |
+          set -o pipefail
+          # Once more before anything is taken back: a test that fails by chance must not cost a good change.
+          python -m pytest -q 2>&1 | tee tests.txt || python -m pytest -q 2>&1 | tee tests.txt
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with: {name: "failed-${{ matrix.os }}", path: tests.txt, retention-days: 14}
+  take-back:
+    needs: main
+    if: ${{ failure() && vars.COMPANY == 'on' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions: {contents: write, pull-requests: write, issues: write, actions: write}
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install -q .
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {pattern: "failed-*", path: "${{ runner.temp }}/failed"}
+      - run: |
+          cat "$RUNNER_TEMP"/failed/*/tests.txt > "$RUNNER_TEMP/tests.txt"
+          python company/engine.py health --log "$RUNNER_TEMP/tests.txt"
+  housekeeping:
+    needs: main
+    if: vars.COMPANY == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions: {contents: write, pull-requests: write, issues: write, actions: write}
+    env: {GH_TOKEN: "${{ github.token }}", COMPANY_UNTIL: "${{ vars.COMPANY_UNTIL }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install -q .
+      - run: python company/engine.py tidy
+      - run: |
+          if [ "$COMPANY_UNTIL" = "$(date +%F)" ]; then
+            for flow in company-data company-code; do
+              for id in $(gh run list --workflow "$flow.yml" --limit 20 --json databaseId --jq '.[].databaseId'); do
+                gh run download "$id" --dir "usage/$id" 2> /dev/null || true
+              done
+            done
+            python company/engine.py trial --usage usage
+          fi
+      - run: python company/engine.py release

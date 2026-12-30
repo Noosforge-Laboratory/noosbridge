@@ -1,0 +1,81 @@
+name: company-data
+on:
+  schedule: [{cron: "13 22 * * *"}]  # 05:13 in Vietnam
+  workflow_dispatch:
+permissions: {}
+concurrency: {group: company-data}
+jobs:
+  prepare:
+    if: github.repository == 'Noosforge-Laboratory/noosbridge' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: read, issues: read, pull-requests: read}
+    outputs: {todo: "${{ steps.task.outputs.todo }}"}
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install -q .
+      - id: go
+        run: python company/engine.py go
+        env: {COMPANY: "${{ vars.COMPANY }}", COMPANY_UNTIL: "${{ vars.COMPANY_UNTIL }}"}
+      - id: task
+        if: steps.go.outputs.go == 'true'
+        run: python company/engine.py data-task && cat work/today.md
+      - if: steps.task.outputs.todo == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with: {name: work, path: work, retention-days: 14}
+  write:
+    needs: prepare
+    if: needs.prepare.outputs.todo == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions: {contents: read}
+    environment: {name: company, deployment: false}
+    outputs: {ran: "${{ steps.turn.outputs.ran }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: work, path: work}
+      - id: turn
+        uses: $/.github/actions/ai-turn
+        with: {role: data, prompt: "Do today's work in work/today.md.", token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", artifact: write}
+  review:
+    needs: write
+    if: needs.write.outputs.ran == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions: {contents: read}
+    environment: {name: company, deployment: false}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: work, path: work}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: write, path: "${{ runner.temp }}/write"}
+      - run: |
+          cp "$RUNNER_TEMP/write/change.patch" work/change.patch
+          python3 -m pip install -q --break-system-packages "PyYAML>=6.0.4"
+          python3 company/engine.py take work/change.patch
+      - uses: $/.github/actions/ai-turn
+        with: {role: data-reviewer, prompt: "Check work/change.patch. Answer for every entry and every ignore text it adds or changes.", token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", artifact: review}
+  publish:
+    needs: [write, review]
+    if: ${{ !cancelled() && needs.write.outputs.ran == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions: {contents: write, pull-requests: write, issues: write, actions: write}
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install -q .
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {path: "${{ runner.temp }}/in"}
+      - run: python company/engine.py publish-data --patch "$RUNNER_TEMP/in/write/change.patch" --answer "$RUNNER_TEMP/in/write/answer.md" --review "$RUNNER_TEMP/in/review/answer.json"

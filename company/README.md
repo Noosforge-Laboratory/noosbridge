@@ -1,0 +1,56 @@
+# The company
+
+NoosBridge is a platform for companies run by AI agents, and this is the first one: **API departures**. It keeps the [record of APIs that stop](../noosbridge/data/sunsets) and the scanner that reads it. AI roles do the work. Fixed rules, not an AI, decide what goes live.
+
+Setting up a company of your own with one command is planned for version 0.4. Today you can read and copy this folder.
+
+## Who does what
+
+| Role | When (UTC) | Work |
+|---|---|---|
+| `data` | every day, 22:13 | Looks at the providers' pages, records new dates, adds at most one provider from [candidates.yaml](candidates.yaml) |
+| `data-reviewer` | after `data` | Checks each new entry against the page without knowing the reasons of `data` |
+| `engineer` | Sunday to Thursday, 22:43 | Does one issue, with a test. False alarms first, then wrong dates, bugs, what the owner chose, and ideas of the planner |
+| `reviewer` | after `engineer` | Tries to break the change. The engineer gets one more round |
+| `planner` | Sunday, 23:23 | Gives the engineer up to three tasks |
+| `lead` | Sunday, 23:23 | Writes a report of one page for the owner, in Vietnamese |
+
+Days with nothing worth doing have no commit.
+
+## What protects the project
+
+- **No role can reach anything.** A role reads and edits files. It has no shell, no web and no GitHub token, and the job it runs in can only read the repository. The programs in that job come from the commit on `main`, not from the change.
+- **A program decides.** [engine.py](engine.py) merges a change only when the tests pass on Linux and Windows, the reviewer found nothing, and the rules allow it. The rules refuse any change to `.github/`, `company/`, `action.yml` or `pyproject.toml`. New imports, network calls, file writes, web addresses and changes without a test wait for a person.
+- **Every date is proven.** Before an entry goes live, a program finds its quote on the provider's page again.
+- **Words of strangers never lead to a merge.** An issue from outside the team is worked on, but the result waits for a person. Texts from pages and issues are marked as material, not as instructions.
+- **Mistakes are taken back.** Every day the tests run on `main`. If they fail, the newest code change of the company is reverted and the engineer rests for a week.
+- **Users of the GitHub Action get code late on purpose.** The tag `v0` gets new dates at once, and new code only with a release, at least three days after it was merged.
+- **It stops by itself.** The roles rest when 75% of the weekly limit of the owner's Claude plan is used. They cannot spend money, post anywhere or answer anybody.
+
+What this does not protect against: a wrong answer that no test covers and the reviewer does not see. Please [report it](https://github.com/Noosforge-Laboratory/noosbridge/issues/new?template=wrong.yml).
+
+## Files
+
+| File | What it is |
+|---|---|
+| [company.yaml](company.yaml) | Mission, roles, models and limits |
+| [roles/](roles) | What each role is told |
+| [engine.py](engine.py) | Prepares the work, runs a role, applies the rules, merges |
+| [bench.py](bench.py) | Compares the scan before and after a change on eight real projects |
+
+## Switch it on
+
+The owner does this once, as an administrator of the repository.
+
+1. Create a token for your Claude plan and store it for the environment `company`. The token works for a year. Keep it out of files and chats:
+
+       claude setup-token
+       gh secret set CLAUDE_CODE_OAUTH_TOKEN --env company --repo OWNER/REPOSITORY
+
+2. Set the variable `COMPANY` to `on`. For a trial, also set `COMPANY_UNTIL` to the last day, such as `2027-01-02`.
+
+## Switch it off
+
+    gh variable set COMPANY --body off --repo OWNER/REPOSITORY
+
+Nothing starts after that. The daily check of the dates goes on without AI and opens an issue when a proof is gone.
