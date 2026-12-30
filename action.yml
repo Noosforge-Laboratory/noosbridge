@@ -1,0 +1,46 @@
+name: NoosBridge
+description: Finds the APIs, versions and models in your code that will stop, with the day, the line and the provider's own words.
+author: NoosBridge
+branding: {icon: calendar, color: red}
+
+inputs:
+  path:
+    description: The folder to look at.
+    default: "."
+  fail-within:
+    description: Fail the job when the code uses something that has stopped or stops within this many days. Empty means report only.
+    default: ""
+  strict:
+    description: "'true' counts for fail-within also what loses support or is answered by another version."
+    default: "false"
+  python-version:
+    description: The Python that runs NoosBridge, 3.11 or newer. Your job keeps its own.
+    default: "3.13"
+
+runs:
+  using: composite
+  steps:
+    - id: python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+        update-environment: false
+    # Inputs reach the script only as variables. PYTHONSAFEPATH keeps files of the checked-out project from being imported.
+    - shell: bash
+      env:
+        PYTHONSAFEPATH: "1"
+        PIP_DISABLE_PIP_VERSION_CHECK: "1"
+        NOOSBRIDGE_PYTHON: ${{ steps.python.outputs.python-path }}
+        NOOSBRIDGE_SOURCE: ${{ github.action_path }}
+        NOOSBRIDGE_PATH: ${{ inputs.path }}
+        NOOSBRIDGE_FAIL_WITHIN: ${{ inputs.fail-within }}
+        NOOSBRIDGE_STRICT: ${{ inputs.strict }}
+      run: |
+        site="$RUNNER_TEMP/noosbridge"
+        "$NOOSBRIDGE_PYTHON" -m pip install --quiet --no-input --upgrade --target "$site" "$NOOSBRIDGE_SOURCE"
+        options=(--format github)
+        if [ -n "$NOOSBRIDGE_FAIL_WITHIN" ]; then
+          options+=("--fail-within=$NOOSBRIDGE_FAIL_WITHIN")
+          if [ "$NOOSBRIDGE_STRICT" = "true" ]; then options+=(--strict); fi
+        fi
+        PYTHONPATH="$site" "$NOOSBRIDGE_PYTHON" -m noosbridge sunsets "${options[@]}" -- "$NOOSBRIDGE_PATH"
