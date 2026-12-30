@@ -65,8 +65,8 @@ def test_tools_say_what_they_do(root):
         async with Client(mcp_server.build(root)) as c:
             return (await c.list_tools()).tools
     tools = {t.name: t for t in asyncio.run(go())}
-    assert {n for n, t in tools.items() if t.annotations.read_only_hint} == {"find_vendor", "read_notice", "scan_projects"}
-    assert {n for n, t in tools.items() if not t.annotations.read_only_hint} == {"save_draft", "check_customers", "compare_openapi"}
+    assert {n for n, t in tools.items() if t.annotations.read_only_hint} == {"find_vendor", "read_notice", "scan_projects", "company_status"}
+    assert {n for n, t in tools.items() if not t.annotations.read_only_hint} == {"save_draft", "check_customers", "compare_openapi", "draft_company_task"}
     assert all(t.description and t.input_schema["additionalProperties"] is False and not t.annotations.destructive_hint for t in tools.values())
 
 
@@ -176,6 +176,28 @@ def test_the_app_cannot_point_a_column_elsewhere(ask, root):
     assert not failed and result["counts"]["bị ảnh hưởng"] == 1 and result["columns_chosen"] == {"api_version": "Bản tích hợp"}
     page = (root / result["report"]).read_text("utf-8")
     assert "theo lựa chọn khi chạy" in page and "tệp khách khach.csv" in page and result["customers_file"] == "khach.csv"
+
+
+
+def test_a_company_gets_a_draft_and_nothing_else(ask, root, monkeypatch):
+    calls = []
+    monkeypatch.setattr(mcp_server.company, "_gh", lambda *a: calls.append(a))
+    assert "noosbridge company new" in ask("company_status")[1]
+    roles = "    writer: {model: sonnet}\n    reviewer: {model: opus}\n"
+    (root / "shop/company").mkdir(parents=True)
+    file = root / "shop/company/company.yaml"
+    file.write_text(f"name: Shop\nwork:\n  docs:\n    check: noosbridge company docs\n    may_change: [README.md]\n{roles}")
+    assert "shop" in ask("company_status")[1]
+    assert ask("draft_company_task", folder="shop", title="a", text="b")[0] is True  # no line takes tasks yet
+    file.write_text(file.read_text() + f"  todo:\n    tasks: true\n    may_change: [src/]\n{roles}")
+    failed, answer = ask("company_status", folder="shop")
+    assert not failed and [x["name"] for x in answer["lines"]] == ["docs", "todo"] and answer["on"] is None
+    failed, answer = ask("draft_company_task", folder="shop", title="Thêm nút `Huỷ`\n# x", text="Khi bấm nhầm.")
+    assert not failed and answer["draft"] == "shop/company-work/tasks/them-nut-huy-x.md" and "noosbridge company task company-work/tasks/them-nut-huy-x.md --line todo" in answer["next"]
+    assert (root / answer["draft"]).read_text("utf-8") == "# Thêm nút `Huỷ` # x\n\nKhi bấm nhầm.\n"
+    for wrong in ({"folder": "../x"}, {"folder": "shop", "line": "docs"}, {"folder": "shop", "title": " "}, {"folder": "shop", "text": "x" * 30_000}):
+        assert ask("draft_company_task", **{"title": "a", "text": "b", **wrong})[0] is True
+    assert not calls  # this project is on no server, so nobody was asked
 
 
 @pytest.mark.parametrize("path", ["../bi-mat.txt", "a/../../bi-mat.txt", "/etc/passwd", "{outside}", "~/a.txt", "\\\\evil\\share\\a.txt", "C:\\a.txt", "//evil/share/a.txt", "a\0.txt", "", "."])

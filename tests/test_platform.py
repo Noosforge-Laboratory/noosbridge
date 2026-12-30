@@ -450,6 +450,18 @@ def test_a_company_from_nothing(zero, capsys):
     assert main(["company", "try", "record", "--look"]) == 0 and "0 problems found" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("branch, base", [("work", "main"), ("master", "main")])
+def test_the_main_branch_is_not_the_one_of_today(zero, branch, base):
+    git(zero, "switch", "-qc", branch)
+    assert main(["company", "new", "docs"]) == 0 and config.load(zero).base == base
+
+
+def test_another_name_of_the_main_branch(zero):
+    git(zero, "branch", "-m", "trunk")
+    assert main(["company", "new", "docs"]) == 0
+    assert config.load(zero).base == "trunk" and "refs/heads/trunk" in (zero / workflow.path(LINE)).read_text("utf-8")
+
+
 def test_new_keeps_what_the_owner_wrote(zero, capsys):
     project(zero, _DOT_gitignore="x", company__roles__docs_writer_DOT_md="mine")
     (zero / "company/roles/docs_writer.md").rename(zero / "company/roles/docs-writer.md")

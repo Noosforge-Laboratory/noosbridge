@@ -25,7 +25,7 @@ from noosbridge.company.hub import BOT, MARK, PERSON, STUCK, TRUSTED, days_since
 
 WORK = Path("work")
 DATA = rules.DATA
-COMPANY = yaml.safe_load((ROOT / "company/company.yaml").read_text("utf-8"))
+COMPANY = yaml.safe_load((ROOT / "company/departures.yaml").read_text("utf-8"))
 LIMITS, ROLES, ORDER = COMPANY["limits"], COMPANY["roles"], COMPANY["order"]
 REST = "company: resting"
 
@@ -292,7 +292,7 @@ def publish_code(args) -> None:
         print("refused:\n" + "\n".join(refuse))
         return stuck(args)
     if COMPANY.get("code_alone") is not True:
-        person.append("company.yaml says that code waits for a person")
+        person.append("departures.yaml says that code waits for a person")
     if args.trusted != "true":
         person.append("the task was written by somebody outside the team")
     review = json.loads(Path(args.review).read_text("utf-8")) if Path(args.review).is_file() else None

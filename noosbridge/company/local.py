@@ -13,6 +13,7 @@ from pathlib import Path
 from .. import InputError
 from . import config, cycle, hub, judge, turn, workflow
 
+DRAFTS = "company-work/tasks"  # where an AI app leaves tasks for a person to read
 TEMPLATES = {"docs": "keeps links, files, options and translations in the documents right", "record": "keeps facts from public pages, each with the words that prove it",
              "tasks": "does the tasks that you write in issues; you approve every change"}
 
@@ -61,6 +62,14 @@ def _sources(root: Path) -> list[str]:
     return [f"{n}/" for n in sorted(names) if config.PATH.fullmatch(n) and n not in ("company", "company-work")]
 
 
+def _base(root: Path) -> str:
+    """The branch that everybody gets, which is not always the one that is checked out now."""
+    if remote := _git(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD"):
+        return remote.partition("/")[2]
+    names = _git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines()
+    return next((n for n in ("main", "master") if n in names), "") or _git(root, "symbolic-ref", "--short", "HEAD") or "main"
+
+
 def new(args) -> int:
     root = Path(args.folder).resolve()
     if not root.is_dir():
@@ -72,7 +81,7 @@ def new(args) -> int:
     file, repo, name = root / config.FILE, repository(root), args.template
     if name == "docs" and not _places(root):
         raise InputError("This project has no README.md and no docs folder yet, so there is nothing to keep right.")
-    base = _git(root, "symbolic-ref", "--short", "HEAD") or "main"
+    base = _base(root)
     places = {"docs": _places(root), "tasks": _sources(root) or ["src/"]}.get(name, [])
     minute = zlib.crc32(f"{repo or root.name}/{name}".encode()) % 50 + 5  # not all companies of the world in the same minute
     block = _template(f"{name}.yaml").format(places=" ".join(p.rstrip("/") for p in places), list=", ".join(places), minute=minute)
