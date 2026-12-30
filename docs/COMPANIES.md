@@ -29,6 +29,7 @@ noosbridge company check
 | `record` | Keeps facts from public pages, each with the words that prove it | Every quote is found again on its page |
 | `tasks` | Does what you write in issues with the label `company: tasks` | Nothing can, so you approve every change |
 | `answers` | Drafts an answer when you write "Draft an answer to issue 12" in an issue with the label `company: answers` | Nothing can, so each answer is sent only after your yes |
+| `model` | Trains a small model on your texts, looks for a better recipe once a week, and publishes a better version on Hugging Face | It is measured on texts it has not seen |
 
 One company can have several lines of work: run `new` again with another template. For your own check, change `check` in `company/company.yaml` to any command that ends with 0 when nothing is wrong, and with 1 after printing one problem per line. After a change of that file run `noosbridge company sync`.
 
@@ -80,6 +81,33 @@ To try such a line on your machine, install NoosBridge with its MCP part. `try` 
 
     uv tool install "noosbridge[mcp] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
     GITHUB_TOKEN=$(gh auth token) noosbridge company try answers --task "Draft an answer to issue 12"
+
+## A small model of your own
+
+The template `model` is for a question with yes or no that you ask about many short texts: is this message a complaint, does this notice say that something ends? The model is small, learns on GitHub's computers without a graphics card, and answers on any laptop.
+
+    noosbridge company new model
+
+It writes a folder `model/`:
+
+| File | What it says | Who changes it |
+|---|---|---|
+| `examples.csv` | Your texts, each with 1 for yes or 0 for no | People |
+| `data.py` | Which texts are learned, and which are kept for the test | People |
+| `model.yaml` | The simple rule you have today, the goals, and the name on Hugging Face | People |
+| `recipe.yaml` | How the model learns | You, or an AI role in a pull request |
+
+- The model has to beat your rule. The rule finds candidates, and the model puts the surest first. The score is how much of what you then read is right, while you miss at most 5% of what the rule found.
+- A new version is published only when it beats the rule and also the version that is out there. Both read the same texts. The job that trains knows no token, and the job with the token runs no code of your project.
+- Labels have to come from people or from fixed rules. The [terms of Anthropic](https://www.anthropic.com/legal/aup) forbid training a model on what Claude wrote or decided, unless Anthropic agreed to it, and other AI services have similar rules. That is why the AI roles see the numbers but never write or label a text.
+- A role that tries many recipes will at some point fit the test by chance. Bring new texts for the test now and then.
+
+To train on your machine, with about 1 GB of additional programs:
+
+    uv tool install "noosbridge[model] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
+    noosbridge company model check model
+
+To publish, write `hub: your-name/your-model` in `model.yaml`. `noosbridge company check` then prints how to store a token that may write to this one model.
 
 ## Watch it, stop it
 

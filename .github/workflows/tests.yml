@@ -136,7 +136,7 @@ jobs:
                   text = random.choices(words, k=6) + ["omega"] * (i % 3 == 0)
                   random.shuffle(text)
                   csv.writer(f).writerow([f"n{i} " + " ".join(text), int("omega" in text)])
-          Path("model/recipe.yaml").write_text("base: tiny/base\nepochs: 6\nrate: 0.005\n", "utf-8")
+          Path("model/recipe.yaml").write_text("base: tiny/base\nepochs: 20\nrate: 0.005\n", "utf-8")
           Path("words.txt").write_text("\n".join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", *words, "omega", "n", *(f"##{d}" for d in range(10))]) + "\n", "utf-8")
           END
       # Installs what the job for training installs, and leaves it where the next lines find it.

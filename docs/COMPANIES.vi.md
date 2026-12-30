@@ -29,6 +29,7 @@ noosbridge company check
 | `record` | Giữ các dữ kiện lấy từ trang công khai, mục nào cũng có câu trích | Câu trích nào cũng tìm lại được trên trang |
 | `tasks` | Làm việc bạn viết trong issue có nhãn `company: tasks` | Không máy nào chứng minh được, nên bạn duyệt mọi thay đổi |
 | `answers` | Soạn câu trả lời khi bạn viết "Soạn câu trả lời cho issue 12" trong issue có nhãn `company: answers` | Không máy nào chứng minh được, nên câu nào cũng chỉ được gửi sau khi bạn duyệt |
+| `model` | Huấn luyện một mô hình nhỏ từ văn bản của bạn, mỗi tuần tìm cách học tốt hơn một lần, và đăng bản tốt hơn lên Hugging Face | Đo trên những văn bản mà mô hình chưa từng thấy |
 
 Một công ty có thể có nhiều dòng việc: chạy lại `new` với mẫu khác. Muốn dùng lệnh kiểm riêng, đổi `check` trong `company/company.yaml` thành lệnh bất kỳ, miễn là nó kết thúc bằng 0 khi không có gì sai, và bằng 1 sau khi in mỗi vấn đề một dòng. Đổi tệp đó xong thì chạy `noosbridge company sync`.
 
@@ -80,6 +81,33 @@ Muốn thử dòng việc như vậy trên máy, hãy cài NoosBridge kèm phầ
 
     uv tool install "noosbridge[mcp] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
     GITHUB_TOKEN=$(gh auth token) noosbridge company try answers --task "Soạn câu trả lời cho issue 12"
+
+## Mô hình nhỏ của riêng bạn
+
+Mẫu `model` dành cho một câu hỏi có hoặc không mà bạn phải hỏi trên rất nhiều đoạn văn ngắn: tin nhắn này có phải lời phàn nàn không, thông báo này có nói là sắp ngừng thứ gì không? Mô hình nhỏ, học trên máy của GitHub không cần card đồ họa, và trả lời được trên mọi laptop.
+
+    noosbridge company new model
+
+Lệnh này viết một thư mục `model/`:
+
+| Tệp | Nội dung | Ai sửa |
+|---|---|---|
+| `examples.csv` | Văn bản của bạn, mỗi dòng kèm 1 là có, 0 là không | Con người |
+| `data.py` | Văn bản nào để học, văn bản nào giữ lại để đo | Con người |
+| `model.yaml` | Cách lọc đơn giản bạn đang dùng, các mục tiêu, và tên trên Hugging Face | Con người |
+| `recipe.yaml` | Mô hình học như thế nào | Bạn, hoặc một vai AI qua pull request |
+
+- Mô hình phải thắng cách lọc bạn đang có. Cách lọc đó tìm ra các ứng viên, mô hình xếp cái chắc nhất lên trước. Điểm số là trong phần bạn phải đọc có bao nhiêu phần đúng, khi bạn bỏ sót nhiều nhất 5% những gì cách lọc đã tìm ra.
+- Bản mới chỉ được đăng khi thắng cả cách lọc lẫn bản đang có. Hai bản cùng đọc một bộ văn bản. Bước huấn luyện không biết token nào, còn bước cầm token thì không chạy mã của dự án.
+- Nhãn phải do người hoặc do luật cố định đặt ra. [Điều khoản của Anthropic](https://www.anthropic.com/legal/aup) cấm huấn luyện mô hình bằng những gì Claude viết hay quyết định nếu chưa được Anthropic đồng ý, và các dịch vụ AI khác cũng có luật tương tự. Vì vậy các vai AI chỉ thấy con số, không bao giờ viết hay gắn nhãn văn bản.
+- Một vai AI thử nhiều cách học thì sớm muộn cũng có cách khớp bộ đo nhờ may mắn. Thỉnh thoảng hãy thêm văn bản mới vào bộ đo.
+
+Muốn huấn luyện trên máy mình, cần cài thêm khoảng 1 GB chương trình:
+
+    uv tool install "noosbridge[model] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
+    noosbridge company model check model
+
+Muốn đăng, hãy ghi `hub: ten-ban/ten-mo-hinh` trong `model.yaml`. Khi đó `noosbridge company check` in ra cách lưu một token chỉ được ghi vào đúng mô hình này.
 
 ## Theo dõi và tắt
 
