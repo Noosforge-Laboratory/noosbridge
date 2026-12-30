@@ -125,6 +125,20 @@ def test_a_yes_never_brings_a_private_address_into_the_history(shy):
     assert branch[2:] == ("DELETE", "repos/a/zero/git/refs/heads/company/docs")
 
 
+def test_a_yes_waits_until_github_has_tried_the_new_version(shy, monkeypatch):
+    meta, known, done = shy
+    known["parents"], waited = ["m" * 40, "b" * 40], []
+
+    def sleep(seconds):
+        assert not done
+        waited.append(seconds)
+        if len(waited) == 3:
+            known["parents"] = ["m" * 40, HEAD]
+    monkeypatch.setattr(panel.time, "sleep", sleep)
+    panel.decide({**meta, "number": 12, "head": HEAD, "approve": True})
+    assert len(waited) == 3 and len(done) == 3
+
+
 @pytest.mark.parametrize("change", [{"said": "GitHub said no: not mergeable"}, {"main": "x" * 40}, {"parents": ["m" * 40, "b" * 40]}, {"parents": []}, {"main": None},
                                     *({"pulls": {"mergeable_state": s, "merge_commit_sha": "t" * 40, "base": {"ref": "main"}}} for s in ("blocked", "dirty", "draft", "behind", "unknown", None))])
 def test_what_github_would_not_merge_is_not_merged_by_hand(shy, change):

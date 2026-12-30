@@ -10,6 +10,7 @@ from .. import InputError, watch
 from . import config, hub, local, tools
 
 MOST_DIFF = 300_000
+FREE = ("clean", "unstable", "has_hooks")  # what GitHub itself would let through
 
 
 def _store() -> Path:
@@ -159,17 +160,18 @@ def decide(meta: dict) -> dict:
 def _merge(meta: dict, repo: str, found: dict, words: str, name: str, address: str) -> None:
     """The same merge, made by hand. GitHub refuses the address without a mailbox for accounts that do not hide their own one, but takes it in a commit that is made this way."""
     number, head = found["number"], found["headRefOid"]
-    for wait in (2, 4, 6, 0):
+    for wait in (1, 2, 3, 4, 5, 6, 0):
         pr = local._gh("api", f"repos/{repo}/pulls/{number}") or {}
-        if pr.get("mergeable_state") not in (None, "unknown"):
+        state, base = pr.get("mergeable_state"), (pr.get("base") or {}).get("ref")
+        now = ((local._gh("api", f"repos/{repo}/git/ref/heads/{base}") or {}).get("object") or {}).get("sha")
+        tried = local._gh("api", f"repos/{repo}/git/commits/{pr.get('merge_commit_sha')}") or {}  # GitHub's own trial of this merge
+        fits = bool(now) and [p["sha"] for p in tried.get("parents", [])] == [now, head]
+        if state not in (None, "unknown") and (fits or state not in FREE):
             break
-        time.sleep(wait)
-    if pr.get("mergeable_state") not in ("clean", "unstable", "has_hooks"):  # the same that GitHub itself would let through
-        raise no(meta, f"GitHub chưa cho ghép thay đổi này ({pr.get('mergeable_state') or 'không rõ'}). Hãy mở nó trên GitHub để xem lý do.", f"GitHub does not let this change through ({pr.get('mergeable_state') or 'unknown'}). Open it there to see why.")
-    base = pr["base"]["ref"]
-    now = ((local._gh("api", f"repos/{repo}/git/ref/heads/{base}") or {}).get("object") or {}).get("sha")
-    tried = local._gh("api", f"repos/{repo}/git/commits/{pr['merge_commit_sha']}") or {}  # GitHub's own trial of this merge
-    if not now or [p["sha"] for p in tried.get("parents", [])] != [now, head]:
+        time.sleep(wait)  # after a push GitHub makes its trial again, and shows the old one until then
+    if state not in FREE:
+        raise no(meta, f"GitHub chưa cho ghép thay đổi này ({state or 'không rõ'}). Hãy mở nó trên GitHub để xem lý do.", f"GitHub does not let this change through ({state or 'unknown'}). Open it there to see why.")
+    if not fits:
         raise no(meta, "Nhánh chính hoặc thay đổi này vừa đổi. Hãy tải lại và đọc lại.", "The main branch or the change just moved. Load it again and read it.")
     made = json.loads(_do(meta, "api", "-X", "POST", f"repos/{repo}/git/commits", "-f", f"message={words}", "-f", f"tree={tried['tree']['sha']}", "-f", f"parents[]={now}", "-f", f"parents[]={head}",
                           *(x for who in ("author", "committer") for x in ("-f", f"{who}[name]={name}", "-f", f"{who}[email]={address}"))))["sha"]
