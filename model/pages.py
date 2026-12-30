@@ -1,4 +1,4 @@
-"""How does the model do in the daily work? Reads the pages of the providers in the record, and measures with the announcements that the record quotes.
+"""How does the model do on pages nobody has sorted? Reads the pages of the providers in the record, and measures with the announcements that the record quotes.
 
 This only measures. AI roles chose the entries of the record, so they are never used for training, and no AI role that changes the recipe sees these numbers.
 

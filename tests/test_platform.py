@@ -570,7 +570,11 @@ def test_check_names_every_gap_and_changes_nothing(zero, monkeypatch, capsys):
     for words in ("git push origin main", "can_approve_pull_request_reviews=true", "gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo a/zero", "a payment failed", "gh variable set COMPANY --body on"):
         assert words in out
     ready["x"] = 1
-    assert main(["company", "check"]) == 0 and "The company can work." in capsys.readouterr().out
+    assert main(["company", "check"]) == 0
+    out = capsys.readouterr().out
+    assert "The company can work." in out and f"run NoosBridge v9.9.9; `noosbridge company sync` moves them to v{local.__version__}\n" in out
+    monkeypatch.setattr(local, "__version__", "9.9.9")  # nothing to move any more
+    assert main(["company", "check"]) == 0 and "run NoosBridge v9.9.9\n" in capsys.readouterr().out
     assert all((a[0] == "api" or a[:2] == ("run", "list")) and not {"-X", "--method", "-f", "-F"} & set(a) for a in asked)
     (zero / config.FILE).write_text((zero / config.FILE).read_text("utf-8").replace("problems: 10", "schedule: '1 1 * * *'").replace('    schedule: "', '    problems: 5 # "'), "utf-8")
     assert main(["company", "check"]) == 1 and "noosbridge company sync" in capsys.readouterr().out

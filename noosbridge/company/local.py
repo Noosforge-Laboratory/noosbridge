@@ -10,7 +10,7 @@ from dataclasses import replace
 from importlib import resources
 from pathlib import Path
 
-from .. import InputError
+from .. import InputError, __version__
 from . import config, cycle, hub, judge, model, tools, turn, workflow
 
 DRAFTS = "company-work/tasks"  # where an AI app leaves tasks for a person to read
@@ -288,7 +288,7 @@ def check(args) -> int:
             except InputError as e:
                 need(False, f"{service.name} has the tools of the line {line.name}", str(e))
     if own := {v for v in versions if v}:
-        print(f"         the workflows run NoosBridge {', '.join(sorted(own))}; `noosbridge company sync` moves them to this version")
+        print(f"         the workflows run NoosBridge {', '.join(sorted(own))}" + ("" if own == {f"v{__version__}"} else f"; `noosbridge company sync` moves them to v{__version__}"))
     for name in _strays(root, company):
         need(False, f"{name} belongs to a line of work", f"git rm {name}")
     repo = repository(root)
