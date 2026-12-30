@@ -38,6 +38,15 @@ def test_a_wrong_description_says_what_is_wrong(folder, plan, recipe, reason):
         model.load(folder(plan, recipe))
 
 
+def test_a_small_number_may_be_written_as_people_write_it(folder):
+    place = folder()
+    (place / "recipe.yaml").write_text("base: some/base\nrate: 5e-05\n", "utf-8")
+    assert model.load(place).recipe.rate == 0.00005
+    (place / "recipe.yaml").write_text("base: some/base\nrate: fast\n", "utf-8")
+    with pytest.raises(InputError, match="recipe.yaml: not understood"):
+        model.load(place)
+
+
 def test_nothing_from_a_test_is_learned_by_heart(folder, tmp_path, monkeypatch, capsys):
     program = """
 import json, os
@@ -160,6 +169,7 @@ def test_the_card_says_what_was_measured(folder):
     text = model.card(plan, scores(0.75))
     head = yaml.safe_load(text.split("---")[1])
     assert head["base_model"] == "some/base" and head["license"] == "apache-2.0"
+    assert 'model="zero/stops"' in text and "had a score of 0.5 or more" in text
     assert "| first | 9 | 8 | 50% | 6 | 75% |" in text and "Lines by people." in text and "English only." in text and "stop|remov" in text
 
 

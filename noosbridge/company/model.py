@@ -64,8 +64,10 @@ def load(folder: Path) -> Plan:
         if not (folder / name).is_file():
             raise InputError(f"There is no {name} in {folder}.")
     try:
-        recipe = Recipe(**yaml.safe_load((folder / RECIPE).read_text("utf-8")))
-    except (yaml.YAMLError, TypeError, ValueError) as e:
+        given = yaml.safe_load((folder / RECIPE).read_text("utf-8"))
+        # YAML takes 5e-05 for a word, and everybody else for a number.
+        recipe = Recipe(**{k: float(v) if k in ("rate", "rare") and isinstance(v, str) else v for k, v in given.items()})
+    except (yaml.YAMLError, TypeError, ValueError, AttributeError) as e:
         _fail(f"not understood: {e}", RECIPE)
     try:
         plan = Plan(**{**yaml.safe_load((folder / FILE).read_text("utf-8")), "recipe": recipe})
@@ -275,8 +277,19 @@ def table(scores: dict) -> str:
 
 def card(plan: Plan, scores: dict) -> str:
     head = {"license": plan.license, "language": plan.language, "base_model": plan.recipe.base, "pipeline_tag": "text-classification", "library_name": "transformers", "tags": ["noosbridge"]}
+    first = next(iter(plan.goals))
+    sure = scores["tests"][first]["model"]["from"]
+    use = (f"""```python
+from transformers import pipeline
+
+ask = pipeline("text-classification", model="{plan.hub or "company-work/model"}")
+found = ask("Your text", truncation=True, max_length={plan.recipe.length}, top_k=None)
+sure = next(x["score"] for x in found if x["label"] == "yes")
+```
+
+In the test `{first}`, {plan.keep:.0%} of the right finds had a score of {sure:.3g} or more. The model reads about 400 characters. From a longer text, give it the beginning and the place where the rule finds something, with ` | ` between them.""")
     lists = "".join(f"\n## {title}\n\n" + "\n".join(f"- {x}" for x in some) + "\n" for title, some in (("Data", plan.sources), ("Limits", plan.limits)) if some)
-    return (f"---\n{yaml.safe_dump(head, sort_keys=False)}---\n# {plan.name}\n\n{plan.about}\n\n## Scores\n\nThe texts of the tests were not used for training. A simple rule finds candidates, and the model puts the surest first. "
+    return (f"---\n{yaml.safe_dump(head, sort_keys=False)}---\n# {plan.name}\n\n{plan.about}\n\n## Use\n\n{use}\n\n## Scores\n\nThe texts of the tests were not used for training. A simple rule finds candidates, and the model puts the surest first. "
             f"The table says how many texts somebody reads until {plan.keep:.0%} of the right finds of the rule are seen.\n\n{table(scores)}\n\n`scores.json` has all numbers. The rule, as a regular expression:\n\n```text\n{plan.rule}\n```\n{lists}\n"
             f"## Made with\n\n[NoosBridge](https://github.com/Noosforge-Laboratory/noosbridge) {__version__}, from {plan.recipe.base}, in {plan.recipe.epochs} rounds. A new version replaces this one only when it scores better.\n")
 
