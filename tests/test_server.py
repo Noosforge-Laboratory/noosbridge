@@ -167,7 +167,20 @@ def test_form_survives_saving_and_opening(web):
     status, saved = post(web, "file", {"kind": "yaml", "form": form, "columns": {}})
     assert status == 200 and saved["name"] == "thong-bao-thu-doi-cach-tao-don.yaml"
     status, opened = post(web, "open", {"name": saved["name"]}, saved["text"].encode())
-    assert status == 200 and opened["form"] == {**form, "id": "thong-bao-thu-doi-cach-tao-don"}
+    assert status == 200 and opened["form"] == {**form, "id": "thong-bao-thu-doi-cach-tao-don", "draft": False, "quotes": {}}
+
+
+def test_a_draft_needs_a_person_before_it_can_be_used(web):
+    text = "draft: true\ntitle: Đổi API\nprovider: SuperShip\nmatch: {carrier: SuperShip}\nactions:\nquotes: {match.carrier: SuperShip đổi API đơn hàng}\n"
+    status, data = post(web, "open", {"name": "a.yaml"}, text.encode())
+    form = data["form"]
+    assert status == 200 and form["draft"] and form["quotes"] == {"match.carrier": "SuperShip đổi API đơn hàng"} and form["actions"] == []
+    form["actions"] = ["Đổi cấu hình"]
+    for name, meta in (("review", {}), ("file", {"kind": "yaml"})):
+        status, data = post(web, name, {"form": form, "columns": {}, **meta}, CSV)
+        assert status == 422 and data["fields"].keys() == {"draft"}
+    status, data = post(web, "file", {"form": {**form, "draft": False}, "columns": {}, "kind": "yaml"})
+    assert status == 200 and "draft" not in data["text"] and notice.parse(data["text"]).title == "Đổi API"
 
 
 def test_file_name_becomes_the_id_when_the_notice_has_none(web):

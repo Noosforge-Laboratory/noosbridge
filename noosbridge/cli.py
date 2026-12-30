@@ -3,9 +3,9 @@ import argparse
 import os
 import sys
 
-from . import InputError, __version__, check, openapi, scan, server, watch
+from . import InputError, __version__, check, mcp_server, openapi, scan, server, watch
 
-COMMANDS = (check, watch, openapi, scan, server)
+COMMANDS = (check, watch, openapi, scan, server, mcp_server)
 
 
 def main(argv: list[str] | None = None) -> int:

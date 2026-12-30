@@ -47,7 +47,7 @@ def as_dict(notice: Notice, review: Review, today: dt.date) -> dict:
             "time_left": time_left(notice.deadline, today),
             "match": notice.match, "actions": notice.actions,
         },
-        "date": today.isoformat(),
+        "date": today.isoformat(), "customers_file": review.file,
         "counts": {v: len(review.group(v)) for v in (AFFECTED, UNKNOWN, CLEAR)},
         "results": [{"customer": r.customer, "verdict": r.verdict, "reasons": r.reasons, "lines": r.lines} for r in review.results],
         "unknown_names": [{"column": f, "name": n, "rows": c} for (f, n), c in review.strange.most_common()],
@@ -109,6 +109,6 @@ def to_html(notice: Notice, review: Review, today: dt.date) -> str:
     if clear:
         parts.append(f"<details><summary>{len(clear)} khách không ảnh hưởng, kèm lý do</summary>{_table(clear)}</details>")
     rule = " và ".join(f"{escape(label(f))} là {escape(' hoặc '.join(t))}" for f, t in notice.match.items())
-    parts.append(f'<p class="mute" style="margin-top:2.5rem">Bị ảnh hưởng khi {rule}, trên cùng một kết nối. Rà ngày {today:%d/%m/%Y} bằng NoosBridge {__version__}.</p>')
-    return (f'<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    parts.append(f'<p class="mute" style="margin-top:2.5rem">Bị ảnh hưởng khi {rule}, trên cùng một kết nối. Rà ngày {today:%d/%m/%Y} bằng NoosBridge {__version__}{f", tệp khách {escape(review.file)}" if review.file else ""}.</p>')
+    return (f'<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="generator" content="NoosBridge"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>{escape(notice.title)}</title><style>{CSS}</style></head><body><main>{''.join(parts)}</main></body></html>")

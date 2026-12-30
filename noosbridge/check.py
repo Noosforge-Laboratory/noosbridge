@@ -36,26 +36,36 @@ def _new_folder(base: Path) -> Path:
     return folder
 
 
+def review(n: notice.Notice, path: Path, columns: dict[str, str]) -> rules.Review:
+    if wrong := [c for c in columns if c not in ("customer", "status", *n.match)]:
+        raise InputError(f"--column {wrong[0]}: thông báo này không dùng cột đó. Dùng được: customer, status, {', '.join(n.match)}.")
+    result = rules.review(n, customers.load(path, list(n.match), columns))
+    result.file = path.name
+    return result
+
+
+def save(base: Path, n: notice.Notice, result: rules.Review, today: dt.date) -> Path:
+    try:
+        folder = _new_folder(base)
+        (folder / "bao-cao.html").write_text(report.to_html(n, result, today), "utf-8")
+        (folder / "ket-qua.csv").write_bytes(report.to_csv(n, result).encode("utf-8-sig"))
+    except OSError as e:
+        raise InputError(f"Không ghi được kết quả: {e.strerror}.") from None
+    return folder
+
+
 def run(args) -> int:
     today = args.today or dt.date.today()
     n = notice.load(args.notice)
-    columns = dict(args.column)
-    if wrong := [c for c in columns if c not in ("customer", "status", *n.match)]:
-        raise InputError(f"--column {wrong[0]}: thông báo này không dùng cột đó. Dùng được: customer, status, {', '.join(n.match)}.")
-    review = rules.review(n, customers.load(args.customers, list(n.match), columns))
+    result = review(n, args.customers, dict(args.column))
     if args.json:
-        print(json.dumps(report.as_dict(n, review, today), ensure_ascii=False, indent=2))
+        print(json.dumps(report.as_dict(n, result, today), ensure_ascii=False, indent=2))
         return 0
-    try:
-        folder = _new_folder(args.out or Path("ket-qua") / f"{n.id}-{today}")
-        (folder / "bao-cao.html").write_text(report.to_html(n, review, today), "utf-8")
-        (folder / "ket-qua.csv").write_bytes(report.to_csv(n, review).encode("utf-8-sig"))
-    except OSError as e:
-        raise InputError(f"Không ghi được kết quả: {e}.") from None
+    folder = save(args.out or Path("ket-qua") / f"{n.id}-{today}", n, result, today)
     print(f"{clean(n.title)}\n{report.time_left(n.deadline, today)}.\n")
     for verdict in rules.SEVERITY:
-        print(f"{len(review.group(verdict)):6}  {verdict}")
-    for w in review.warnings:
+        print(f"{len(result.group(verdict)):6}  {verdict}")
+    for w in result.warnings:
         print(f"Lưu ý: {clean(w)}")
     print(f"\nBáo cáo: {(folder / 'bao-cao.html').resolve()}")
     return 0

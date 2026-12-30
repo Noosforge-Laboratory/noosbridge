@@ -15,6 +15,11 @@ def normalise(text) -> str:
     return "".join(c for c in text if c.isalnum() or c == "\0").replace("\0", ".")
 
 
+def slug(title: str) -> str:
+    """Tên tệp từ tiêu đề: "Casso ngừng V2" -> casso-ngung-v2."""
+    return "-".join(filter(None, map(normalise, re.split(r"[\W_]+", title))))[:60].strip("-")
+
+
 def split_cell(cell: str) -> list[str]:
     """Một ô có thể ghi nhiều tên: "GHN; SuperShip", "GHN và SuperShip"."""
     if normalise(cell) in VAGUE:
