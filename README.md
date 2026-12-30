@@ -29,7 +29,7 @@
 
 ![A real run: four dates found in a small shop, each with the line, the replacement and the quote](docs/images/demo.gif)
 
-> **Status:** v0.6.0, an early version. The scan, the record and the website work. New is a workshop for small models. [Its first model](model/README.md) sorts announcements well, but is not good enough yet for the daily work here. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
+> **Status:** v0.6.1, an early version. The scan, the record and the website work. New is a workshop for small models. [Its first model](model/README.md) sorts announcements well, but is not good enough yet for the daily work here. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
 
 > **Author:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). AI agents write most of this project. They work under the [rules](company/README.md) in this repository.
 
