@@ -1,0 +1,60 @@
+# The open record of API sunsets
+
+`noosbridge/data/sunsets/` holds one YAML file per provider. Each entry says what stops, on which day, and **which words on which page say so**. A program checks those words against the page, so nobody has to trust us.
+
+## Add an entry
+
+1. Find the page where the provider itself announces the date. News sites and blogs of other companies do not count.
+2. See the page as the checker sees it:
+
+       uv run python tools/sunsets.py read https://example.com/deprecations --dates
+
+3. Write the entry in `noosbridge/data/sunsets/<provider>.yaml`.
+4. Check it. This opens the page and looks for your quote and names:
+
+       uv run python tools/sunsets.py check <provider>
+
+5. Send a pull request.
+
+## Format
+
+```yaml
+name: Anthropic
+category: ai            # ai, payments, commerce, logistics, social, messaging, business, cloud, developer
+homepage: https://www.anthropic.com
+pages:                  # where the provider announces what will stop; we read them once a day
+  - https://docs.claude.com/en/docs/about-claude/model-deprecations.md
+sunsets:
+  - id: claude-opus-4-1
+    title: Claude Opus 4.1
+    kind: model         # model, version, endpoint, api, sdk or feature
+    date: 2026-08-05    # or 2026-08 when the provider gives only the month
+    quote: "claude-opus-4-1-20250805 | Retired | June 5, 2026 | August 5, 2026"
+    source: https://docs.claude.com/en/docs/about-claude/model-deprecations.md
+    instead: claude-opus-4-8 # optional: only what the provider recommends
+    find:               # optional: how it looks in source code
+      tokens: [claude-opus-4-1-20250805, claude-opus-4-1]
+    checked: 2026-12-30
+```
+
+| Field | Rule |
+|---|---|
+| `date` | The day the provider says it stops, retires or is removed. Leave out "not sooner than" dates and dates of the announcement itself |
+| `quote` | Word for word, from one line of the page, with the date in it. **At most 14 words.** Take a table row or a short piece of the sentence |
+| `title` | What stops, in English, so that it makes sense without the provider's name beside it |
+| `note` | One short sentence, only when the date alone would mislead, for example "Requests move to the next version instead of failing" |
+| `find.tokens` | Exact names. Each must be on the source page near the quote. No common words |
+| `find.urls` | `api.example.com/v1/old`, `*.example.com/v1` or `/v1/old`. Matches that path and everything below it. `{}` stands for one path segment |
+| `find.packages` | `npm:name`, `pypi:name`, `packagist:vendor/name`, `rubygems:name`, `maven:group:name`, `nuget:name`, `go:module/path`. Only when the whole package is retired |
+| `find.context` | Words that must also be in the same file, in any case. Needed for bare versions such as `2026-01` and for paths without a host |
+| `ignore` | On the provider: pieces of dated lines on `pages` that have nothing to do with something stopping, so that the daily check stays quiet |
+
+One entry is one thing that stops on one day. Ten models that stop on the same day with the same table are ten entries when they have different replacements, and one entry with ten tokens when they do not.
+
+**A wrong alarm costs more than a missing entry.** If a pattern would also match code that has nothing to do with the provider, leave `find` out. The entry still appears on the website.
+
+If a page needs a login or JavaScript, look for a plain version first: many documentation sites serve the same page with `.md` or `.md.txt` at the end. If there is none, leave the entry out. We do not work around pages that refuse automated reading.
+
+## Every day
+
+A GitHub Action opens every source page again. When a quote is gone, or a page has a new date that nobody has recorded, it says so in an issue. A person then decides.

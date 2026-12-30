@@ -1,0 +1,16 @@
+name: Anthropic
+category: ai
+homepage: https://www.anthropic.com
+pages:
+  - https://docs.claude.com/en/docs/about-claude/model-deprecations.md
+sunsets:
+  - id: claude-opus-4-1
+    title: Claude Opus 4.1
+    kind: model
+    date: 2026-08-05
+    quote: "claude-opus-4-1-20250805 | Retired | June 5, 2026 | August 5, 2026"
+    source: https://docs.claude.com/en/docs/about-claude/model-deprecations.md
+    note: Applies to Anthropic's own platforms. Cloud providers set their own dates.
+    find:
+      tokens: [claude-opus-4-1-20250805]
+    checked: 2026-12-30

@@ -1,0 +1,159 @@
+"""The open record: APIs, versions and models that have a published stop date.
+
+One YAML file per provider in data/sunsets. Every entry keeps the provider's own words and the page they are on, so a
+program can check the entry again at any time (tools/sunsets.py does). docs/SUNSETS.md explains the format.
+"""
+import calendar
+import datetime as dt
+import re
+from dataclasses import dataclass, field, fields
+from functools import cache
+from importlib import resources
+
+import yaml
+
+from . import watch
+
+CATEGORIES = ("ai", "payments", "commerce", "logistics", "social", "messaging", "business", "cloud", "developer")
+KINDS = ("model", "version", "endpoint", "api", "sdk", "feature")
+STOPPED, SOON, LATER = "stopped", "soon", "later"
+SOON_DAYS = 90
+MAX_WORDS = 14  # enough for a name and a date: the record keeps facts, not copies of the provider's page
+SLUG = re.compile(r"[a-z0-9]+(?:[-.][a-z0-9]+)*")
+BARE_VERSION = re.compile(r"v?\d[\d.-]*")
+_MONTH_ONLY = [re.compile(p, re.I) for p in (
+    rf"\b(?P<name>{'|'.join(watch.MONTHS)})[a-z]*\.?,? (?P<y>\d{{4}})\b", r"(?<![\d/-])(?P<y>\d{4})-(?P<m>\d{2})(?![\d-])", r"\btháng (?P<m>\d{1,2})(?: năm |/|-)(?P<y>\d{4})")]
+
+
+@dataclass(frozen=True)
+class Find:
+    """How the thing shows up in source code. A match on any of the three is a finding."""
+    tokens: tuple[str, ...] = ()    # exact names such as gpt-4o-mini
+    urls: tuple[str, ...] = ()      # api.example.com/v1/old, *.example.com/v1, or /v1/old
+    packages: tuple[str, ...] = ()  # npm:name, pypi:name
+    context: tuple[str, ...] = ()   # tokens and bare paths count only in files that also contain one of these, in any case
+
+
+@dataclass(frozen=True)
+class Sunset:
+    id: str
+    title: str
+    kind: str
+    date: str    # 2027-01-14, or 2027-01 when the provider gives no day
+    quote: str   # a short piece of the source, word for word, with the date in it
+    source: str
+    checked: dt.date
+    instead: str | None = None
+    note: str | None = None
+    find: Find = Find()
+
+    @property
+    def day(self) -> dt.date:
+        """The last possible day: the end of the month when only a month is known."""
+        year, month, *day = map(int, self.date.split("-"))
+        return dt.date(year, month, day[0] if day else calendar.monthrange(year, month)[1])
+
+    def days_left(self, today: dt.date) -> int:
+        return (self.day - today).days
+
+    def status(self, today: dt.date) -> str:
+        left = self.days_left(today)
+        return STOPPED if left < 0 else SOON if left <= SOON_DAYS else LATER
+
+
+@dataclass(frozen=True)
+class Provider:
+    slug: str
+    name: str
+    category: str
+    homepage: str
+    pages: tuple[str, ...]  # where the provider announces what will stop; read once a day
+    sunsets: tuple[Sunset, ...] = ()
+    country: str | None = None  # VN for providers that mainly serve Vietnam
+    ignore: tuple[str, ...] = field(default=())  # texts of dated lines on those pages that are not about anything stopping
+
+
+def _build(cls, data: dict, **extra):
+    if unknown := set(data) - {f.name for f in fields(cls)}:
+        raise ValueError(f"unknown field {', '.join(sorted(map(str, unknown)))}")
+    values = {k: tuple(map(str, v)) if isinstance(v, list) else v for k, v in data.items()}
+    try:
+        return cls(**{**values, **extra})
+    except TypeError as e:
+        raise ValueError(str(e).partition("__init__() ")[2] or str(e)) from None
+
+
+def parse(slug: str, text: str) -> Provider:
+    data = yaml.safe_load(text)
+    sunsets = []
+    for entry in data.get("sunsets") or []:
+        try:
+            sunsets.append(_build(Sunset, entry, date=str(entry.get("date")), find=_build(Find, entry.get("find") or {})))
+        except ValueError as e:
+            raise ValueError(f"{slug}/{entry.get('id')}: {e}") from None
+    return _build(Provider, data, slug=slug, sunsets=tuple(sunsets))
+
+
+@cache
+def load_all() -> tuple[Provider, ...]:
+    folder = resources.files(__package__).joinpath("data/sunsets")
+    files = sorted((f for f in folder.iterdir() if f.name.endswith(".yaml")), key=lambda f: f.name)
+    return tuple(parse(f.name.removesuffix(".yaml"), f.read_text("utf-8")) for f in files)
+
+
+def dates_in(text: str) -> set[str]:
+    """Every date in a text, in the form Sunset.date uses. 04/25/2027 is read as a US date because no month is 25."""
+    found = {day.isoformat() if exact else f"{day:%Y-%m}" for _, day, exact in watch.dates(text)}
+    for m, d, y in re.findall(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)", text):
+        if int(m) <= 12 < int(d) <= 31:
+            found.add(f"{y}-{int(m):02}-{int(d):02}")
+    for pattern in _MONTH_ONLY:
+        for hit in pattern.finditer(text):
+            parts = hit.groupdict()
+            month = int(parts.get("m") or watch.MONTHS.index(parts["name"].lower()) + 1)
+            if 1 <= month <= 12:
+                found.add(f"{hit['y']}-{month:02}")
+    return found
+
+
+def problems(p: Provider) -> list[str]:
+    """What is wrong with a file, without opening any page."""
+    out = []
+
+    def need(ok, where: str, what: str) -> None:
+        if not ok:
+            out.append(f"{where}: {what}")
+
+    need(SLUG.fullmatch(p.slug), p.slug, "file name must be lower case letters, digits and hyphens")
+    need(p.category in CATEGORIES, p.slug, f"category must be one of {', '.join(CATEGORIES)}")
+    need(p.pages, p.slug, "pages is empty")
+    for url in (p.homepage, *p.pages):
+        need(str(url).startswith("https://"), p.slug, f"{url} must start with https://")
+    seen = set()
+    for s in p.sunsets:
+        at = f"{p.slug}/{s.id}"
+        need(SLUG.fullmatch(str(s.id)), at, "id must be lower case letters, digits, dots and hyphens")
+        need(s.id not in seen, at, "id is used twice")
+        seen.add(s.id)
+        need(0 < len(s.title) <= 90, at, "title must have 1 to 90 characters")
+        need(s.kind in KINDS, at, f"kind must be one of {', '.join(KINDS)}")
+        need(s.source.startswith("https://"), at, "source must start with https://")
+        need(isinstance(s.checked, dt.date), at, "checked must be a date")
+        need(len(s.instead or "") <= 160 and len(s.note or "") <= 200, at, "instead has at most 160 characters, note 200")
+        try:
+            s.day
+        except (ValueError, TypeError):
+            need(False, at, "date must look like 2027-01-14, or 2027-01 when no day is known")
+            continue
+        words = [w for w in s.quote.split() if w != "|"]
+        need(len(words) <= MAX_WORDS and len(s.quote) <= 200, at, f"quote has {len(words)} words, the most is {MAX_WORDS}")
+        need(s.date in dates_in(s.quote), at, f"quote does not contain the date {s.date}")
+        for token in s.find.tokens:
+            need(len(token) >= 4 and re.search(r"[\d._/-]", token), at, f"token {token} is too common a word")
+            need(not BARE_VERSION.fullmatch(token) or s.find.context, at, f"token {token} is a bare version, so it needs a context")
+        for url in s.find.urls:
+            need(re.fullmatch(r"(?:(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+)?(?:/[^\s?#]*)?", url) and len(url) > 4, at, f"url {url} must be host/path, *.host/path or /path")
+            need(not url.startswith("/") or s.find.context, at, f"url {url} has no host, so it needs a context")
+        for package in s.find.packages:
+            need(re.fullmatch(r"(?:npm:(?:@[\w.-]+/)?|pypi:|packagist:[\w.-]+/|rubygems:|maven:[\w.-]+:|nuget:|go:[\w./-]*)[\w.-]+", package), at, f"package {package} must look like npm:name or pypi:name")
+    return out
