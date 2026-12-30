@@ -29,7 +29,7 @@
 
 ![Một lần chạy thật: tìm ra bốn mốc ngày trong một cửa hàng nhỏ, kèm dòng mã, thứ thay thế và câu trích](docs/images/demo.gif)
 
-> **Trạng thái:** v0.5.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Bản này thêm bảng điều khiển các công ty, và cho vai AI dùng công cụ của dịch vụ khác. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
+> **Trạng thái:** v0.6.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Bản này thêm xưởng làm mô hình nhỏ. [Mô hình đầu tiên](model/README.md) lọc thông báo khá tốt, nhưng chưa đủ tốt cho việc hằng ngày ở đây. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
 
 > **Tác giả:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). Phần lớn dự án do AI viết, theo [bộ quy tắc](company/README.md) nằm ngay trong kho mã này.
 
@@ -49,6 +49,7 @@
 | **Công ty của riêng bạn** | `noosbridge company new` dựng một công ty trong kho mã của bạn: lệnh kiểm nói điều gì sai, một vai AI sửa, vai khác soi lại, và bạn duyệt. [Cách hoạt động](docs/COMPANIES.vi.md) |
 | **Bảng điều khiển** | `noosbridge serve` cho xem mọi công ty trên máy bạn: việc chờ duyệt kèm thay đổi và bằng chứng, các lượt chạy gần nhất, phần gói Claude đã dùng. Duyệt, từ chối, tắt ngay ở đó |
 | **Công cụ qua MCP** | Vai AI hỏi được GitHub, Hugging Face và dịch vụ khác. Thứ chúng muốn ghi hoặc gửi thì chờ bạn đồng ý, rồi một bước không có AI mới thực hiện |
+| **Xưởng mô hình nhỏ** | Đưa vào văn bản do người gắn nhãn, nhận ra một mô hình nhỏ kèm bảng điểm. Nó chỉ được đăng lên Hugging Face khi thắng cách lọc đơn giản của bạn và thắng cả bản trước. [Cách hoạt động](docs/COMPANIES.vi.md#mô-hình-nhỏ-của-riêng-bạn) |
 | **Cho đội có nhiều khách** | [Rà thông báo của đối tác với danh sách khách](docs/NOTICES.vi.md), khách nào cũng có lý do |
 
 **Ngày nào cũng có bằng chứng.** Mỗi mục có một câu trích ngắn từ chính trang của hãng. Một chương trình phải tìm lại được câu đó trước khi mục được đăng, và kiểm tra lại mỗi ngày nếu hãng cho đọc. Một AI không tham gia thu thập đã kiểm tra lại từ đầu 30 mục ngẫu nhiên: cả 30 ngày đều đúng, 7 mục có mẫu tìm hoặc ghi chú chưa tốt và đã được sửa.
@@ -120,7 +121,7 @@ jobs:
     noosbridge company check
     noosbridge serve
 
-Lệnh đầu tạo một công ty giữ cho tài liệu của bạn luôn đúng, lệnh thứ hai cho xem hôm nay nó sẽ làm gì, lệnh thứ ba liệt kê những gì còn thiếu trên GitHub. Lệnh cuối mở bảng điều khiển. Bạn chưa bật thì chưa có gì chạy, và mọi thay đổi đều chờ bạn duyệt. Có sẵn mẫu cho tài liệu, cho bộ dữ kiện, cho việc giao qua issue và cho việc trả lời issue. Hãy đọc [Dựng công ty AI cho dự án của bạn](docs/COMPANIES.vi.md) trước.
+Lệnh đầu tạo một công ty giữ cho tài liệu của bạn luôn đúng, lệnh thứ hai cho xem hôm nay nó sẽ làm gì, lệnh thứ ba liệt kê những gì còn thiếu trên GitHub. Lệnh cuối mở bảng điều khiển. Bạn chưa bật thì chưa có gì chạy, và mọi thay đổi đều chờ bạn duyệt. Có sẵn mẫu cho tài liệu, cho bộ dữ kiện, cho việc giao qua issue, cho việc trả lời issue và cho mô hình nhỏ. Hãy đọc [Dựng công ty AI cho dự án của bạn](docs/COMPANIES.vi.md) trước.
 
 ![Bảng điều khiển với dữ liệu ví dụ: một thay đổi chờ duyệt, kèm câu trả lời issue chỉ được gửi sau khi đồng ý](docs/images/panel.vi.png)
 

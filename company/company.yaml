@@ -30,3 +30,9 @@ work:
     writer:   {model: opus, turns: 60, usd: 5}
     reviewer: {model: opus, turns: 40, usd: 3}
     schedule: "13 21 * * *"   # UTC
+  model:                # a small model that says whether a text announces that something stops. After a merge it is trained again
+    model: model/       # model.yaml says what is learned and how it is measured. That belongs to people; the roles may only change model/recipe.yaml
+    writer:   {model: sonnet, turns: 30, usd: 2}
+    reviewer: {model: opus, turns: 30, usd: 2}
+    schedule: "37 20 * * 6"   # UTC. Once a week, because every look trains the model
+    alone: false

@@ -29,7 +29,7 @@
 
 ![A real run: four dates found in a small shop, each with the line, the replacement and the quote](docs/images/demo.gif)
 
-> **Status:** v0.5.0, an early version. The scan, the record and the website work. New are a control panel for your companies and tools of other services for AI roles. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
+> **Status:** v0.6.0, an early version. The scan, the record and the website work. New is a workshop for small models. [Its first model](model/README.md) sorts announcements well, but is not good enough yet for the daily work here. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
 
 > **Author:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). AI agents write most of this project. They work under the [rules](company/README.md) in this repository.
 
@@ -49,6 +49,7 @@
 | **Your own company** | `noosbridge company new` sets one up in your repository: a check says what is wrong, one AI role repairs it, another one doubts it, and you approve. [How it works](docs/COMPANIES.md) |
 | **A control panel** | `noosbridge serve` shows every company on your machine: what waits for you with its change and proof, the last runs, the used part of your Claude plan. Approve, refuse, switch off |
 | **Tools through MCP** | AI roles can ask GitHub, Hugging Face and other services. What they want to write or send waits for your yes, and a step without AI carries it out |
+| **A workshop for small models** | Your texts with labels by people go in, a small model with a score table comes out. It goes to Hugging Face only when it beats your simple rule and the last version. [How it works](docs/COMPANIES.md#a-small-model-of-your-own) |
 | **For teams with many customers** | [Match a partner's notice against your customer list](docs/NOTICES.md), with a reason for each customer |
 
 **Every date has a proof.** An entry holds a short quote from the provider's own page. A program finds that quote again before the entry goes live, and every day after that where the provider lets it. An AI agent that had not collected them checked 30 random entries again from scratch: all 30 dates were right, and 7 entries had a weak pattern or note, which are fixed.
@@ -120,7 +121,7 @@ jobs:
     noosbridge company check
     noosbridge serve
 
-The first command writes a company that keeps your documents right, the second one shows what it would work on today, and the third one lists what is still missing on GitHub. The last one opens the control panel. Nothing starts before you switch it on, and every change waits for your approval. There are templates for documents, for records of facts, for tasks from issues and for answers to issues. Read [A company for your project](docs/COMPANIES.md) first.
+The first command writes a company that keeps your documents right, the second one shows what it would work on today, and the third one lists what is still missing on GitHub. The last one opens the control panel. Nothing starts before you switch it on, and every change waits for your approval. There are templates for documents, for records of facts, for tasks from issues, for answers to issues and for small models. Read [A company for your project](docs/COMPANIES.md) first.
 
 ![The control panel with made-up data: a change that waits, with an answer to an issue that is sent only after a yes](docs/images/panel.png)
 

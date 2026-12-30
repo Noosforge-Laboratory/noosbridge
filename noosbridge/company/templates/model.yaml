@@ -1,0 +1,6 @@
+  model:                # trains a small model that says yes or no to a text. After a merge it is trained again, and published only when it is better
+    model: model/       # model.yaml says what is learned and how it is measured. That belongs to you; the roles may only change model/recipe.yaml
+    writer:   {{model: sonnet, turns: 30, usd: 2}}
+    reviewer: {{model: opus, turns: 30, usd: 2}}
+    schedule: "{minute} 20 * * 6"   # UTC. Once a week, because every look trains the model
+    alone: false        # true: a better recipe goes live without you when the check, the reviewer and the fixed rules all agree

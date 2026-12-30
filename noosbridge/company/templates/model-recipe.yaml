@@ -1,0 +1,9 @@
+# How the model learns. An AI role may change this file.
+base: sentence-transformers/all-MiniLM-L6-v2    # small and quick, for English
+revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+epochs: 3
+rate: 0.00005
+length: 96    # a longer text is cut, in tokens
+batch: 32
+rare: 6       # how much more a yes may count than a no, when there are few of them
+seed: 0

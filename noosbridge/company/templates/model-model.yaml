@@ -1,0 +1,13 @@
+# What the model learns and how it is measured. AI roles cannot change this file.
+name: "Yes or no"
+about: "Reads a short text and says whether it is one that we look for."
+data: python model/data.py      # writes train.jsonl and one file for each test into the folder $MODEL_DATA
+rule: "."                       # the simple way that you have today, as a regular expression. The model reads only what it finds
+keep: 0.95                      # part of the right finds of the rule that the model may not lose
+goals:                          # each test with the precision to reach, step by step. An empty list only measures
+  held-out: [0.6, 0.7, 0.8, 0.9]
+hub: ""                         # owner/name on Hugging Face. Empty: nothing is published
+license: apache-2.0
+language: en
+sources: ["Texts with labels by people."]
+limits: ["It has seen only texts like those it was trained on."]

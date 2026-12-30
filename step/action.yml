@@ -1,7 +1,7 @@
 name: One step of a company
 description: Used by the workflows that `noosbridge company sync` writes. One step of one line of work.
 inputs:
-  do: {description: "look, write, prove, review, publish or call", required: true}
+  do: {description: "look, write, prove, review, publish, call, train or put", required: true}
   line: {description: A line of work from company/company.yaml, required: true}
   switch: {description: The variable COMPANY, default: ""}
   until: {description: The variable COMPANY_UNTIL, default: ""}
@@ -12,6 +12,8 @@ inputs:
   solved: {description: What the change solved, default: ""}
   passed: {description: Whether the reviewer found nothing, default: ""}
   tools: {description: Tokens for the tools of other services, default: ""}
+  needs: {description: "Which parts the step needs besides the engine: tools, model or publish", default: ""}
+  made: {description: Number of the model that was trained, default: ""}
   before: {description: The commit before a merge that brought calls to other services, default: ""}
 outputs:
   go: {description: Whether there is work today, value: "${{ steps.run.outputs.go }}"}
@@ -21,6 +23,7 @@ outputs:
   patch: {description: Number of the change, value: "${{ steps.run.outputs.patch }}"}
   good: {description: Whether the check found the change good, value: "${{ steps.run.outputs.good }}"}
   solved: {description: What the change solved, value: "${{ steps.run.outputs.solved }}"}
+  made: {description: Number of the model that was trained, value: "${{ steps.run.outputs.made }}"}
   passed: {description: Whether the reviewer found nothing, value: "${{ steps.run.outputs.passed }}"}
 runs:
   using: composite
@@ -29,7 +32,7 @@ runs:
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
       with: {python-version: "3.13", update-environment: false}
     - id: work
-      if: inputs.do != 'look' && inputs.do != 'call'
+      if: inputs.do == 'write' || inputs.do == 'prove' || inputs.do == 'review' || inputs.do == 'publish'
       continue-on-error: true  # GitHub sometimes needs a moment until an artifact can be found
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
       with: {name: "${{ inputs.line }}-look", path: company-work}
@@ -42,6 +45,9 @@ runs:
     - if: inputs.do == 'prove' || inputs.do == 'review' || inputs.do == 'publish'
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
       with: {pattern: "${{ inputs.line }}-*", path: "${{ runner.temp }}/in"}
+    - if: inputs.do == 'put'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+      with: {name: "${{ inputs.line }}-train", path: "${{ runner.temp }}/in"}
     # Inputs reach the script only as variables. The program comes from this action, never from the project, whose files may already hold a change by a role.
     - id: run
       shell: bash
@@ -58,6 +64,8 @@ runs:
         TOKEN: ${{ inputs.token }}
         TOOLS: ${{ inputs.tools }}
         BEFORE: ${{ inputs.before }}
+        NEEDS: ${{ inputs.needs || (inputs.tools && 'tools') || '' }}
+        MADE: ${{ inputs.made }}
         GH_TOKEN: ${{ (inputs.do == 'look' || inputs.do == 'publish') && github.token || '' }}
         GH_REPO: ${{ github.repository }}
         PYTHON: ${{ steps.python.outputs.python-path }}
@@ -69,7 +77,7 @@ runs:
         unset TOKEN TOOLS
         site="$RUNNER_TEMP/noosbridge-engine" empty="$RUNNER_TEMP/noosbridge-empty" out="$RUNNER_TEMP/out"
         mkdir -p "$site" "$empty" "$out"
-        (cd "$empty" && "$PYTHON" -m pip install --quiet --no-input --require-hashes --target "$site" -r "$SOURCE/company/requirements${tools:+-tools}.txt")
+        (cd "$empty" && "$PYTHON" -m pip install --quiet --no-input --require-hashes --target "$site" -r "$SOURCE/company/requirements${NEEDS:+-$NEEDS}.txt")
         cp -r "$SOURCE/noosbridge" "$site/"
         step() { PYTHONPATH="$site" "$PYTHON" -P -m noosbridge company step "$@"; }
         case "$DO" in
@@ -77,6 +85,8 @@ runs:
           prove) step prove "$LINE" --patch "$RUNNER_TEMP/in/$LINE-write/change.patch" --patch-sha "$PATCH" --state-sha "$STATE"; cp company-work/proof.md "$out" ;;
           publish) step publish "$LINE" --in "$RUNNER_TEMP/in" --patch-sha "$PATCH" --state-sha "$STATE" --good "$GOOD" --solved "$SOLVED" --passed "$PASSED" ;;
           call) COMPANY_TOOLS="$tools" step call "$LINE" --before "$BEFORE" ;;
+          train) step train "$LINE" --folder "$RUNNER_TEMP/data" --out "$out" ;;
+          put) COMPANY_TOOLS="$tools" step put "$LINE" --in "$RUNNER_TEMP/in" --made "$MADE" ;;
           write | review)
             if [ "$DO" = review ]; then
               cp "$RUNNER_TEMP/in/$LINE-write/change.patch" "$RUNNER_TEMP/in/$LINE-prove/proof.md" company-work/
@@ -101,6 +111,6 @@ runs:
             fi ;;
           *) echo "unknown step"; exit 2 ;;
         esac
-    - if: inputs.do != 'publish' && inputs.do != 'call'
+    - if: inputs.do != 'publish' && inputs.do != 'call' && inputs.do != 'put'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
       with: {name: "${{ inputs.line }}-${{ inputs.do }}", path: "${{ runner.temp }}/out", retention-days: 14, include-hidden-files: true, if-no-files-found: ignore}

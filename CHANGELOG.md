@@ -4,6 +4,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+### Added
+
+- A workshop for small models: `noosbridge company new model` and `noosbridge company model check`. It trains on texts with labels by people, measures on texts the model has not seen, and compares with a simple rule and with the published version. A better model goes to Hugging Face with its scores; one that is not better stays where it is. The job that trains knows no token.
+- An AI role may only change the recipe of a model, in a pull request. The data, the goals and the rule belong to people, and the role sees no text of the tests.
+- The first model of NoosBridge, in [model/](model): does a text announce that something stops? It learned from the change logs of 1,152 open projects. On 10,265 updates of Azure somebody reads 786 texts instead of 1,281 to see 95% of what a search for words finds. On the pages that NoosBridge reads every day it misses too much, so it is not used there.
+- The training job runs in every test of this project, with a tiny model.
+
+### Changed
+
+- The parts that the jobs install are at least a week old when they are pinned.
+
 ## [0.5.0] - 2026-12-30
 
 ### Added

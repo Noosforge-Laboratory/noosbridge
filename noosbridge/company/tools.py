@@ -38,14 +38,19 @@ def _need():
         raise InputError('Tools of other services need one more part: uv tool install "noosbridge[mcp] @ git+https://github.com/Noosforge-Laboratory/noosbridge"') from None
 
 
+def given(name: str) -> str:
+    """A token that this job was given, or that is on this machine."""
+    try:
+        found = json.loads(os.environ.get(GIVEN) or "{}").get(name)
+    except ValueError:
+        found = ""
+    return found or os.environ.get(name) or ""
+
+
 def token(service: Service) -> str:
     if not service.token:
         return ""
-    try:
-        given = json.loads(os.environ.get(GIVEN) or "{}")
-    except ValueError:
-        given = {}
-    if not (found := given.get(service.token) or os.environ.get(service.token)):
+    if not (found := given(service.token)):
         raise InputError(f"{service.name} needs {service.token}, and it is not there.")
     return found
 
