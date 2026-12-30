@@ -128,6 +128,7 @@ Only the host, path, file and line are printed, never your source code. There is
 - Many vendor files have no API host or no page to watch, because we found no public page to confirm it. No e-invoice provider in the directory has public API documentation that we could open.
 - `watch` cannot read pages that need a login or JavaScript, and says so. It respects `robots.txt`.
 - `openapi` covers common breaking changes and lists what it could not compare. [oasdiff](https://github.com/oasdiff/oasdiff) covers more.
+- `scan` hides parts of a path that look like a key, but a short key can still show. Read the result before you share it.
 - `scan` finding nothing does not prove that an API is unused. Hosts can come from a database, the environment or a vendor's library.
 - The web page was tried in Chromium only.
 

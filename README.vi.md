@@ -128,6 +128,7 @@ Lệnh chỉ in tên miền, đường dẫn, tệp và số dòng, không in m�
 - Nhiều tệp trong danh bạ chưa có tên miền API hoặc trang để theo dõi, vì chúng tôi chưa tìm được trang công khai để xác nhận. Chưa nhà cung cấp hóa đơn điện tử nào trong danh bạ có tài liệu API công khai mà chúng tôi mở được.
 - `watch` không đọc được trang cần đăng nhập hoặc cần JavaScript, và sẽ báo rõ. Lệnh này tuân theo `robots.txt`.
 - `openapi` xét các thay đổi thường gặp và liệt kê phần chưa so được. [oasdiff](https://github.com/oasdiff/oasdiff) đầy đủ hơn.
+- `scan` che các đoạn đường dẫn giống khóa, nhưng khóa ngắn vẫn có thể lọt. Hãy đọc kết quả trước khi gửi cho người khác.
 - `scan` không tìm thấy gì không có nghĩa là API không được dùng. Tên miền có thể nằm trong cơ sở dữ liệu, biến môi trường hoặc thư viện của hãng.
 - Giao diện web mới thử trên Chromium.
 
