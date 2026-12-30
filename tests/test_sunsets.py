@@ -98,6 +98,7 @@ def run(tmp_path, monkeypatch, capsys):
     "u = f'{BASE}/models/gpt-4o-mini:generateContent'", "u = 'https://api.acme.com/v1/models/gpt-4o-mini:streamGenerateContent?alt=sse'", "u = '?model=gpt-4o-mini&x=1'",
     "run('ask --model gpt-4o-mini --fast')", "run('ask -m gpt-4o-mini hello')", "body = '{\"model\": \"gpt-4o-mini\"}'", "ms = 'gpt-4o-mini, other-1'", "m = a if b else 'gpt-4o-mini'",
     "f(model='gpt-4o-mini')", "m = os.getenv('M', 'gpt-4o-mini')", "for m in ['gpt-4o-mini']: go(m)", 'x = "gpt-4o-mini[1m]"',
+    'data = {"model": "gpt-4o-mini", "input": text, "voice": voice, "speed": 1}',
 ])
 def test_a_model_in_use(tmp_path, text):
     assert ids(tmp_path, text) == {"mini": "code"}
@@ -119,6 +120,7 @@ def test_another_thing(tmp_path, text):
     ("a.ts", 'if (m.startsWith("gpt-4o-mini")) {}'), ("a.ts", 'switch (m) { case "gpt-4o-mini": return 1 }'), ("a.go", 'strings.HasPrefix(model, "gpt-4o-mini")'), ("a.ts", "m !== 'gpt-4o-mini'"),
     ("a.py", 'SIZES = {"gpt-4o-mini": 8192}'), ("a.rb", '{ "gpt-4o-mini" => 8192 }'), ("a.yaml", "gpt-4o-mini:\n  size: 1"), ("a.py", 'price["gpt-4o-mini"]'), ("a.toml", '[models."gpt-4o-mini"]'),
     ("a.py", 'help = "Works best with gpt-4o-mini today"'), ("a.py", 'help = "e.g. {\'gpt-4o-mini\': 1}"'), ("a.json", '{"hint": "e.g., gpt-4o-mini"}'), ("a.yaml", "about: OpenAI model gpt-4o-mini"),
+    ("a.py", 'RULES = (r"(^|[/:.])gpt-4o-mini($|[-/:])",)'), ("a.py", 're.match("^gpt-4o-mini$", m)'),
     ("a.py", 'x = f("""\nuse "gpt-4o-mini"\n""")'), ("a.html", "<p>Powered by gpt-4o-mini</p>"),
 ])
 def test_only_a_mention(tmp_path, name, text):

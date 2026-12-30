@@ -334,6 +334,8 @@ def _is_mention(text: str, at: int, end: int, span) -> bool:
         if several_lines or EXAMPLE.search(text[max(start, at - 200):at]):
             return True
         before, after = text[max(start + 1, at - 200):at], text[end:min(close, end + 100)]
+        if before.endswith((")", "^")) or re.match(r"\(|\$(?!\{)", after):  # a regular expression
+            return True
         if (" " in before or " " in after) and not NAMES_ONLY.fullmatch(text[max(start, at - 200):min(close, end + 100)]):  # a sentence, JSON or a command in a string
             before = _before_prefix(before)
             quoted, flag = before[-1:] in ("\"", "'", "`"), re.search(r"(?:^|\s)--?\w[\w-]*[ =]$", before)
@@ -346,7 +348,7 @@ def _is_mention(text: str, at: int, end: int, span) -> bool:
             return True
     if span and (m := CHOICES.search(before)):
         choices = m[0] + re.split(r"[)\]}]", text[max(start, at - 2000):_line_end(text, at, 2000)], maxsplit=1)[0]
-        if len(re.findall(r"([\"'`])[\w./:@-]+\1", choices)) >= 4:  # so many in one line are families or choices, not the one in use
+        if len(re.findall(r"([\"'`])[\w./:@-]+\1(?!\s{0,9}:)", choices)) >= 4:  # so many in one line are families or choices, not the one in use
             return True
     if KEY.match(after) and not before.rstrip().endswith("?"):  # not a ? "x" : "y"
         return True
