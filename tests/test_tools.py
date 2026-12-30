@@ -273,6 +273,20 @@ def test_a_merge_makes_the_calls_once(merged, service, monkeypatch, capsys):
     assert len(service[1]) == 2
 
 
+def test_a_merge_with_two_parents_makes_the_calls_once_as_well(merged, service, capsys):
+    """That is how the control panel merges when GitHub does not take the address of the owner."""
+    commit, company = merged
+    commit()
+    git(".", "switch", "-q", "-c", "company/docs")
+    commit(docs_1_1=[WISH])
+    commit(docs_1_1=[{**WISH, "arguments": {"to": "14", "text": "c"}}])  # written again before the yes
+    git(".", "switch", "-q", "-")
+    before = commit()  # the main branch went on meanwhile
+    git(".", "merge", "-q", "--no-ff", "-m", "yes", "company/docs")
+    tools.carry_out(company, before)
+    assert service[1] == [("14", "c")] and "1 calls made" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("name, value, why", [("COMPANY", "off", "is off"), ("COMPANY", "", "is off"), ("GITHUB_RUN_ATTEMPT", "2", "only once")])
 def test_nothing_is_called_when(merged, service, monkeypatch, name, value, why):
     commit, company = merged

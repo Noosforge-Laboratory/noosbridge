@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Approving in the control panel failed with "Invalid email address" for accounts that do not hide their address on GitHub. The panel now makes the merge itself in that case, exactly of what was on the screen, and still keeps the private address out of the history. Found by pressing the button on a real pull request; refusing, switching on and switching off worked.
+
 ### Changed
 
 - The first model also learns from the release notes of Google Cloud until 2025, with the marks that Google gave them. On the updates of Azure somebody now reads 690 texts instead of 1,281, before it was 786. On the pages of the daily work it is still not good enough to leave lines out. `model/pages.py` measures that.
