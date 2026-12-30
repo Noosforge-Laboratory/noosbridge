@@ -29,7 +29,7 @@
 
 ![Một lần chạy thật: tìm ra bốn mốc ngày trong một cửa hàng nhỏ, kèm dòng mã, thứ thay thế và câu trích](docs/images/demo.gif)
 
-> **Trạng thái:** v0.6.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Bản này thêm xưởng làm mô hình nhỏ. [Mô hình đầu tiên](model/README.md) lọc thông báo khá tốt, nhưng chưa đủ tốt cho việc hằng ngày ở đây. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
+> **Trạng thái:** v0.6.1, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Bản này thêm xưởng làm mô hình nhỏ. [Mô hình đầu tiên](model/README.md) lọc thông báo khá tốt, nhưng chưa đủ tốt cho việc hằng ngày ở đây. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
 
 > **Tác giả:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). Phần lớn dự án do AI viết, theo [bộ quy tắc](company/README.md) nằm ngay trong kho mã này.
 

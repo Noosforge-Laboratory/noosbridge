@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-30
+
 ### Fixed
 
 - Approving in the control panel failed with "Invalid email address" for accounts that do not hide their address on GitHub. The panel now makes the merge itself in that case, exactly of what was on the screen, and still keeps the private address out of the history. Found by pressing the button on a real pull request; refusing, switching on and switching off worked.
