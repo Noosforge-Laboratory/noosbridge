@@ -27,7 +27,7 @@
 
     uvx --from git+https://github.com/Noosforge-Laboratory/noosbridge noosbridge
 
-![Một lần chạy thật: tìm ra bốn ngày ngừng trong một cửa hàng nhỏ, kèm dòng mã, thứ thay thế và câu trích](docs/images/demo.gif)
+![Một lần chạy thật: tìm ra bốn mốc ngày trong một cửa hàng nhỏ, kèm dòng mã, thứ thay thế và câu trích](docs/images/demo.gif)
 
 > **Trạng thái:** v0.3.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Các vai AI của công ty đã làm xong và đã thử trên máy, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
 
@@ -43,7 +43,7 @@
 |---|---|
 | **Một lệnh** | `noosbridge` đọc dự án của bạn, cho biết thứ gì đã ngừng, thứ gì sắp ngừng, bạn dùng nó ở đâu và nên thay bằng gì. Không có gì rời khỏi máy bạn |
 | **Trong CI** | GitHub Action đánh dấu đúng dòng trong pull request, và báo lỗi nếu bạn muốn |
-| **Bộ dữ liệu mở** | 339 ngày ngừng của 74 hãng, 220 ngày còn ở phía trước: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE, và cả hãng ở Việt Nam như Casso, FPT AI, CareSoft |
+| **Bộ dữ liệu mở** | 339 mốc ngày của 74 hãng, 220 mốc còn ở phía trước tính đến 30/12/2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE, và cả hãng ở Việt Nam như Casso, FPT AI, CareSoft |
 | **Trang web** | [API departures](https://noosforge-laboratory.github.io/noosbridge/vi/), giống bảng giờ ở sân bay, có lịch, RSS và JSON |
 | **Công ty gồm các AI** | Các vai AI đọc trang của hãng, ghi ngày, sửa lỗi, soát lỗi của nhau và tự tìm việc tiếp theo. Quy tắc cố định quyết định thứ gì được đăng |
 | **Cho đội có nhiều khách** | [Rà thông báo của đối tác với danh sách khách](docs/NOTICES.vi.md), khách nào cũng có lý do |

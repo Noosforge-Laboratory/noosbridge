@@ -50,6 +50,7 @@ sunsets:
 | `find.packages` | `npm:name`, `pypi:name`, `packagist:vendor/name`, `rubygems:name`, `maven:group:name`, `nuget:name`, `go:module/path`. Add a range when only some releases are concerned: `npm:name<3.2` or `npm:name>=2<3`. Leave it out when the whole package is retired. The name must be on the source page near the quote |
 | `find.context` | Words that must also be in the same file, in any case. Needed for bare versions such as `2026-01` and for paths without a host. When a name stands in a written-out address, the host of that address must contain one of them |
 | `find.unless` | Words that rule a file out, for example `openai.azure.com` when the date holds only for OpenAI itself |
+| `source` | A page of the provider: on the host of `homepage` or `pages`, or below it. On hosts where anybody can write, such as GitHub or PyPI, the owner has to be the same too. If a page of the provider lies somewhere else, add it to `pages` |
 | `ignore` | On the provider: pieces of dated lines on `pages` that have nothing to do with something stopping, so that the daily check stays quiet |
 
 One entry is one thing that stops on one day. Ten models that stop on the same day with the same table are ten entries when they have different replacements, and one entry with ten tokens when they do not.

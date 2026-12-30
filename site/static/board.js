@@ -34,8 +34,8 @@
 
   const setDays = () => {
     const now = new Date();
-    // Nobody can open a page before it was built, so a clock that says so is wrong
-    const today = Math.max(built, Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    // Nobody can open a page before it was built, so a clock that says so is wrong. West of London it may still be the day before
+    const today = Math.max(built - DAY, Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
     if (today === day) return false;
     day = today;
     for (const row of rows) {

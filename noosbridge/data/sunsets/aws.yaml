@@ -3,6 +3,8 @@ category: cloud
 homepage: https://aws.amazon.com
 pages:
   - https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+  - https://github.com/aws/aws-sdk-js
+  - https://pypi.org/project/awscli/
 ignore:
   - Amazon WorkSpaces
   - Amazon Q Developer

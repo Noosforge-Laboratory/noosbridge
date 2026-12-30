@@ -4,6 +4,7 @@ homepage: https://squareup.com
 pages:
   - https://developer.squareup.com/docs/changelog/connect
   - https://developer.squareup.com/forums/c/announcements/9
+  - https://raw.githubusercontent.com/square/react-native-square-reader-sdk/master/README.md
 sunsets:
   - id: customer-cards
     title: The cards field of a Customer

@@ -25,7 +25,7 @@ runs:
       with:
         python-version: ${{ inputs.python-version }}
         update-environment: false
-    # Inputs reach the script only as variables. PYTHONSAFEPATH keeps files of the checked-out project from being imported.
+    # Inputs reach the script only as variables. PYTHONSAFEPATH keeps files of the checked-out project from being imported, and so does the first line.
     - shell: bash
       env:
         PYTHONSAFEPATH: "1"
@@ -36,6 +36,7 @@ runs:
         NOOSBRIDGE_FAIL_WITHIN: ${{ inputs.fail-within }}
         NOOSBRIDGE_STRICT: ${{ inputs.strict }}
       run: |
+        unset PYTHONPATH PYTHONHOME
         site="$RUNNER_TEMP/noosbridge"
         "$NOOSBRIDGE_PYTHON" -m pip install --quiet --no-input --upgrade --target "$site" "$NOOSBRIDGE_SOURCE"
         options=(--format github)

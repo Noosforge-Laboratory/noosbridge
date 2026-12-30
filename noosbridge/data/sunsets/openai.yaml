@@ -14,8 +14,8 @@ sunsets:
     note: The replacement does not run on /v1/audio/speech. It needs the Realtime API.
     find:
       tokens: [tts-1, tts-1-hd, gpt-4o-mini-tts, gpt-4o-mini-tts-2025-03-20, gpt-4o-mini-tts-2025-12-15]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: eu-priority-processing
     title: Fast and priority processing with EU data residency for GPT-5.2, GPT-5.4 and GPT-5.4 mini
@@ -35,8 +35,8 @@ sunsets:
     note: Applies to OpenAI's own API. Azure OpenAI keeps these models longer.
     find:
       tokens: [gpt-4o, gpt-4o-2024-08-06, gpt-4o-2024-11-20, gpt-4o-mini, gpt-4o-mini-2024-07-18, gpt-4.1, gpt-4.1-2025-04-14, gpt-4.1-mini, gpt-4.1-mini-2025-04-14]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-realtime
     title: gpt-realtime and gpt-4o-realtime
@@ -47,8 +47,8 @@ sunsets:
     instead: gpt-realtime-2.1
     find:
       tokens: [gpt-realtime, gpt-realtime-2025-08-28, gpt-4o-realtime]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-realtime-mini
     title: gpt-realtime-mini and gpt-4o-mini-realtime
@@ -59,8 +59,8 @@ sunsets:
     instead: gpt-realtime-2.1-mini
     find:
       tokens: [gpt-realtime-mini, gpt-realtime-mini-2025-12-15, gpt-4o-mini-realtime]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-audio
     title: gpt-audio, gpt-audio-mini, gpt-4o-audio and gpt-4o-mini-audio
@@ -71,8 +71,8 @@ sunsets:
     instead: gpt-audio-1.5
     find:
       tokens: [gpt-audio, gpt-audio-2025-08-28, gpt-audio-mini, gpt-audio-mini-2025-12-15, gpt-4o-audio, gpt-4o-mini-audio]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-5.5-cyber-preview
     title: gpt-5.5-cyber-preview
@@ -92,8 +92,8 @@ sunsets:
     instead: gpt-image-2.6-sunburst or gpt-image-2.6-flare
     find:
       tokens: [gpt-image-2, gpt-image-2-2026-04-21]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: whisper-1
     title: Transcription models whisper-1, gpt-4o-transcribe and gpt-4o-mini-transcribe
@@ -105,8 +105,8 @@ sunsets:
     note: The older snapshot gpt-4o-mini-transcribe-2025-03-20 already stops on January 20, 2027.
     find:
       tokens: [whisper-1, gpt-4o-transcribe, gpt-4o-transcribe-diarize, gpt-4o-mini-transcribe, gpt-4o-mini-transcribe-2025-12-15]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: audio-translations
     title: Audio translation endpoint /v1/audio/translations
@@ -127,8 +127,8 @@ sunsets:
     instead: gpt-6.2-sol
     find:
       tokens: [gpt-5.1, gpt-5.1-2025-11-13, gpt-5.3-codex]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-5.4-nano
     title: GPT-5.4 nano
@@ -139,8 +139,8 @@ sunsets:
     instead: gpt-6-luna
     find:
       tokens: [gpt-5.4-nano, gpt-5.4-nano-2026-03-17]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-realtime-2
     title: gpt-realtime-2
@@ -151,8 +151,8 @@ sunsets:
     instead: gpt-realtime-2.1
     find:
       tokens: [gpt-realtime-2]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-live-1
     title: gpt-live-1
@@ -185,8 +185,8 @@ sunsets:
     note: Applies to OpenAI's own API. Azure OpenAI has its own dates.
     find:
       tokens: [gpt-5, gpt-5-2025-08-07, o3-2025-04-16]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-5-mini
     title: GPT-5 mini
@@ -198,8 +198,8 @@ sunsets:
     note: Applies to OpenAI's own API. Azure OpenAI has its own dates.
     find:
       tokens: [gpt-5-mini, gpt-5-mini-2025-08-07]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-5-nano
     title: GPT-5 nano
@@ -211,8 +211,8 @@ sunsets:
     note: Applies to OpenAI's own API. Azure OpenAI has its own dates.
     find:
       tokens: [gpt-5-nano, gpt-5-nano-2025-08-07]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-4-turbo
     title: GPT-4, GPT-4 Turbo and GPT-4o of May 2024
@@ -223,8 +223,8 @@ sunsets:
     instead: gpt-5.6-sol
     find:
       tokens: [gpt-4-turbo, gpt-4-turbo-2024-04-09, gpt-4-1106-preview, gpt-4-0613, gpt-4o-2024-05-13]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: gpt-3.5-turbo
     title: GPT-3.5 Turbo and o4-mini
@@ -235,8 +235,8 @@ sunsets:
     instead: gpt-5.6-terra
     find:
       tokens: [gpt-3.5-turbo, gpt-3.5-turbo-0125, o4-mini-2025-04-16]
-      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
-      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI, AzureKeyCredential]
     checked: 2026-12-30
   - id: assistants-api
     title: Assistants API

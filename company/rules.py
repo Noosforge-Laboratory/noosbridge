@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
-from urllib.parse import urlsplit
+from urllib.parse import urldefrag
 
 from noosbridge import registry
 
@@ -17,18 +17,8 @@ DATA = "noosbridge/data/sunsets/"
 
 # --- The record ---
 
-SHARED = {"github.com", "raw.githubusercontent.com", "gist.github.com", "gitlab.com", "medium.com", "docs.google.com", "sites.google.com", "pypi.org", "www.npmjs.com", "forum.asana.com"}
-
-
-def place(url: str) -> str:
-    """The host, and on hosts where anybody can write also the first part of the path."""
-    parts = urlsplit(url)
-    host = (parts.hostname or "").lower()
-    return f"{host}/{parts.path.strip('/').partition('/')[0].lower()}" if host in SHARED else host
-
-
 def places(p: registry.Provider) -> set[str]:
-    return {place(u) for u in (p.homepage, *p.pages, *(s.source for s in p.sunsets))}
+    return {registry.place(u) for u in (p.homepage, *p.pages, *(s.source for s in p.sunsets))}
 
 
 MARKUP = re.compile(r"https?:|www\.|[<>\[\]`]|\.(?:com|net|org|io|xyz|ru|cn|test)/", re.I)
@@ -56,13 +46,14 @@ def judge_data(old: dict[str, registry.Provider], new: dict[str, registry.Provid
                 continue
             if any(getattr(p, k) != c.get(k) for k in ("name", "category", "homepage", "country")) or not p.pages or not set(p.pages) <= set(c["pages"]):
                 why.append(f"{slug}: name, category, homepage or pages differ from company/candidates.yaml")
-            trusted, entries = {place(u) for u in (c["homepage"], *c["pages"])}, {}
+            trusted, entries = set(c["pages"]), {}
         else:
             if (p.name, p.category, p.homepage, p.country, p.pages) != (before.name, before.category, before.homepage, before.country, before.pages):
                 why.append(f"{slug}: name, category, homepage, country or pages changed")
-            trusted, entries = places(before), {s.id: s for s in before.sunsets}
-        if foreign := places(p) - trusted:
-            why.append(f"{slug}: pages in a new place: {', '.join(sorted(foreign))}")
+            trusted, entries = {*before.pages, *(s.source for s in before.sunsets)}, {s.id: s for s in before.sunsets}
+        # The role has read nothing else, so any other address was made up or suggested by somebody.
+        if strange := {urldefrag(u).url for u in (*p.pages, *(s.source for s in p.sunsets))} - {urldefrag(u).url for u in trusted}:
+            why.append(f"{slug}: a page that the role was not given: {', '.join(sorted(strange))}")
         if added := [t for t in p.ignore if t not in (before.ignore if before else ())]:
             if any(len(t.strip()) < 8 for t in added):
                 why.append(f"{slug}: a new text in `ignore` is too short")
@@ -132,7 +123,7 @@ ADDRESS = re.compile(r"(?<![\w.])(?:https?:)?//([\w-]+(?:\.[\w-]+)*\.[a-z]{2,})(
 
 
 def addresses(text: str) -> set[str]:
-    return {place(f"https://{m[1]}{m[2] or ''}") for m in ADDRESS.finditer(text)}
+    return {registry.place(f"https://{m[1]}{m[2] or ''}") for m in ADDRESS.finditer(text)}
 
 
 def own_names(source: str) -> set[str]:

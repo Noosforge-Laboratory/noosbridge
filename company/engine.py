@@ -318,7 +318,9 @@ def finish(kind: str, branch: str, title: str, body: str, person: list[str], lab
     if person:
         body += "\n\n**A person has to decide**, because:\n\n" + plain("\n".join(person))
     (WORK / "body.md").write_text(body, "utf-8")
-    if not ours("--state", "open", "--head", branch):
+    if there := ours("--state", "open", "--head", branch):
+        run("gh", "pr", "edit", str(there[0]["number"]), "--title", title, "--body-file", str(WORK / "body.md"))
+    else:
         run("gh", "pr", "create", "--base", "main", "--head", branch, "--title", title, "--body-file", str(WORK / "body.md"))
     number = str(ours("--state", "open", "--head", branch)[0]["number"])
     for label in (*labels, *([PERSON] if person else [])):

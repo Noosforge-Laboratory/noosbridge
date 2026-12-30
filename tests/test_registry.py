@@ -85,8 +85,8 @@ def test_the_record_itself(provider):
     assert registry.problems(provider) == []
 
 
-def page(*lines):
-    return Source("https://example.com/deprecations", [*lines, *["filler text"] * 100])
+def page(*lines, url="https://example.com/deprecations"):
+    return Source("page", [*lines, *["filler text"] * 100], url)
 
 
 @pytest.mark.parametrize("lines, message", [
@@ -100,5 +100,48 @@ def page(*lines):
 ])
 def test_every_name_must_agree_with_the_page(lines, message):
     text = FILE.replace("[old-model-1]", "[old-model-1]" if len(lines) == 1 else "[old-model-1, old-model-2]")
-    found = sunsets.check_entry(registry.parse("example", text).sunsets[0], page(*lines))
+    p = registry.parse("example", text)
+    found = sunsets.check_entry(p, p.sunsets[0], page(*lines))
     assert found == [] if message is None else message in found[0]
+
+
+@pytest.mark.parametrize("change, message", [
+    (("ignore: some text", ), "ignore must be a list of texts"), (("ignore:",), "ignore must be a list of texts"), (("ignore: [{a: b}]",), "ignore must be a list of texts"),
+    (("pages: https://example.com/x",), "pages must be a list of texts"),
+])
+def test_a_field_of_the_wrong_shape_is_refused(change, message):
+    """`ignore: text` would be read as single letters and hide every new date."""
+    kept = "\n".join(line for line in FILE.split("\n") if not (change[0].startswith("pages") and (line.startswith("pages") or line.startswith("  - https"))))
+    with pytest.raises(ValueError, match=message):
+        registry.parse("example", f"{change[0]}\n{kept}")
+
+
+def test_an_entry_with_a_list_for_a_text_is_refused():
+    with pytest.raises(ValueError, match="example/old-1: instead must be one text"):
+        registry.parse("example", FILE.replace("    kind: model", "    kind: model\n    instead: [a, b]"))
+
+
+@pytest.mark.parametrize("url, other", [
+    ("https://docs.acme.com/a", "https://docs.acme.com"), ("https://www.acme.com/a", "https://acme.com/b"), ("https://github.com/acme/sdk", "https://github.com/acme/other"),
+])
+def test_the_same_place(url, other):
+    assert registry.place(url) == registry.place(other)
+
+
+@pytest.mark.parametrize("url, fits", [
+    ("https://example.com/x", True), ("https://docs.example.com/x", True), ("https://github.com/example/sdk", True), ("https://github.com/attacker/sdk", False),
+    ("https://notexample.com/x", False), ("https://example.com.evil.test/x", False), ("https://platform.openai.com/docs/deprecations", False),
+])
+def test_only_pages_of_the_provider_prove_something(url, fits):
+    p = registry.Provider("example", "Example", "ai", "https://example.com", ("https://github.com/example/x",))
+    assert registry.belongs(p, url) == fits
+
+
+def test_a_source_that_is_somebody_else_is_no_proof():
+    moved = page("old-model-1 | January 14, 2027", url="https://evil.test/x")
+    p = registry.parse("example", FILE)
+    assert sunsets.check_entry(p, p.sunsets[0], moved) == []  # the provider's own server sent us there
+    p = registry.parse("example", FILE.replace("source: https://example.com/deprecations", "source: https://example.com/go?to=evil.test"))
+    assert "now leads to evil.test" in sunsets.check_entry(p, p.sunsets[0], moved)[0]
+    other = registry.parse("example", FILE.replace("source: https://example.com", "source: https://evil.test"))
+    assert any("source is on evil.test, but no page of" in x for x in registry.problems(other))

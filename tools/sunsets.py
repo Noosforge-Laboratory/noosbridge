@@ -32,7 +32,7 @@ def fetch(urls) -> dict[str, Source | str]:
         for url in group:
             try:
                 final, reply = web.get(url)
-                out[url] = Source(url, watch.read(url, final, reply), url)
+                out[url] = Source(url, watch.read(url, final, reply), final)
             except watch.Unreadable as e:
                 out[url] = next((en for vi, en in REASONS.items() if vi in str(e)), str(e))
         return out
@@ -45,9 +45,12 @@ def _lines_with(source: Source, text: str) -> list[int]:
     return [i for i, line in enumerate(source.text.split("\n")) if pattern.search(line)]
 
 
-def check_entry(s: registry.Sunset, page: Source | str) -> list[str]:
+def check_entry(p: registry.Provider, s: registry.Sunset, page: Source | str) -> list[str]:
     if isinstance(page, str):
         return [f"could not read {s.source}: {page}"]
+    # A provider may move its pages to another host. But an address with a query can send people wherever its author wants, and on a shared host the owner counts.
+    if not registry.belongs(p, page.url) and ("?" in s.source or urlsplit(s.source).hostname.removeprefix("www.") in registry.SHARED):
+        return [f"{s.source} now leads to {registry.place(page.url)}, which is no page of {p.name}"]
     if not (quote := page.find(s.quote)):
         return [f"the quote is not on {s.source}"]
     lines = page.text.split("\n")
@@ -73,7 +76,7 @@ def check(args) -> int:
     found = [x for p in chosen for x in registry.problems(p)]
     if not args.offline:
         pages = fetch([u for p in chosen for u in (*p.pages, *(s.source for s in p.sunsets))])
-        found += [f"{p.slug}/{s.id}: {x}" for p in chosen for s in p.sunsets if not s.gone for x in check_entry(s, pages[s.source])]
+        found += [f"{p.slug}/{s.id}: {x}" for p in chosen for s in p.sunsets if not s.gone for x in check_entry(p, s, pages[s.source])]
         found += [f"{p.slug}: could not read {u}: {pages[u]}" for p in chosen for u in p.pages if isinstance(pages[u], str)]
     for line in found:
         print(line)
@@ -110,7 +113,7 @@ def look(providers, pages, today: dt.date) -> tuple[list, list, dict]:
                 continue
             if isinstance(pages[s.source], str):
                 unread[s.source] = pages[s.source]
-            elif why := check_entry(s, pages[s.source]):
+            elif why := check_entry(p, s, pages[s.source]):
                 broken.append((p.slug, s.id, "; ".join(why)))
         known = {s.date for s in p.sunsets}
         for url in p.pages:

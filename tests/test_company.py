@@ -46,8 +46,8 @@ def test_a_proven_and_confirmed_entry_needs_nobody():
     (replace(ACME, sunsets=(*ACME.sunsets, NEW)), {"acme/old-2": False}, "did not confirm"),
     (replace(ACME, sunsets=()), {}, "was removed"),
     (replace(ACME, homepage="https://evil.example"), {}, "homepage, country or pages changed"),
-    (replace(ACME, sunsets=(*ACME.sunsets, replace(NEW, source="https://evil.example/x"))), {"acme/old-2": True}, "new place: evil.example"),
-    (replace(ACME, pages=(*ACME.pages, "https://evil.example/x")), {}, "new place: evil.example"),
+    (replace(ACME, sunsets=(*ACME.sunsets, replace(NEW, source="https://evil.example/x"))), {"acme/old-2": True}, "was not given: https://evil.example/x"),
+    (replace(ACME, pages=(*ACME.pages, "https://evil.example/x")), {}, "was not given: https://evil.example/x"),
     (replace(ACME, sunsets=(*ACME.sunsets, replace(NEW, note="See www.evil.example"))), {"acme/old-2": True}, "a link or markup"),
     (replace(ACME, sunsets=(*ACME.sunsets, replace(NEW, instead="<b>x</b>"))), {"acme/old-2": True}, "a link or markup"),
     (replace(ACME, ignore=("2027",)), {"acme/ignore": True}, "too short"),
@@ -72,10 +72,10 @@ def test_new_providers_only_from_the_list_and_exactly_as_listed():
     assert "the file is gone" in judge([])[0]
 
 
-def test_places_where_anybody_can_write_are_told_apart():
-    shared = replace(ACME, pages=("https://raw.githubusercontent.com/acme/sdk/main/README.md",))
-    other = replace(shared, sunsets=(*ACME.sunsets, replace(NEW, source="https://raw.githubusercontent.com/attacker/x/main/README.md")))
-    assert any("new place: raw.githubusercontent.com/attacker" in w for w in judge([other], {"acme/old-2": True}, {"acme": shared}))
+def test_another_page_on_the_same_host_waits_too():
+    other = replace(ACME, sunsets=(*ACME.sunsets, replace(NEW, source="https://docs.acme.example/forum/a-post-by-anybody")))
+    assert any("was not given" in w for w in judge([other], {"acme/old-2": True}))
+    assert judge([replace(ACME, sunsets=(*ACME.sunsets, replace(NEW, source=f"{ACME.pages[0]}#models")))], {"acme/old-2": True}) == []
 
 
 def test_only_a_quote_that_is_gone_needs_nobody():

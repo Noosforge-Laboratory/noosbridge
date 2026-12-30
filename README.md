@@ -27,7 +27,7 @@
 
     uvx --from git+https://github.com/Noosforge-Laboratory/noosbridge noosbridge
 
-![A real run: four stop dates found in a small shop, each with the line, the replacement and the quote](docs/images/demo.gif)
+![A real run: four dates found in a small shop, each with the line, the replacement and the quote](docs/images/demo.gif)
 
 > **Status:** v0.3.0, an early version. The scan, the record and the website work. The AI roles of the company are built and tested, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
 
@@ -43,7 +43,7 @@
 |---|---|
 | **One command** | `noosbridge` reads your project and shows what has stopped, what stops soon, where you use it and what to use instead. Nothing leaves your computer |
 | **In CI** | A GitHub Action that marks the lines in a pull request, and fails the job if you want |
-| **An open record** | 339 stop dates of 74 providers, 220 of them still ahead: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE and more |
+| **An open record** | 339 dates of 74 providers, 220 of them still ahead on 30 December 2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE and more |
 | **A website** | [API departures](https://noosforge-laboratory.github.io/noosbridge/), like the board at an airport, with a calendar, RSS and JSON |
 | **A company of AI agents** | Roles that read the providers' pages, record dates, fix bugs, review each other and plan the next tasks. Fixed rules decide what goes live |
 | **For teams with many customers** | [Match a partner's notice against your customer list](docs/NOTICES.md), with a reason for each customer |

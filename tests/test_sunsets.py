@@ -358,6 +358,10 @@ def test_versions_in_manifests(tmp_path, name, text):
     ("build.gradle", "'a:" * 300_000), ("package.json", '{"dependencies": {"pay": "' + "1 || " * 100_000 + '"}}'), ("pyproject.toml", "a.b." * 100_000), ("a.py", "gpt-4o-mini:" + "a" * 900_000),
     ("setup.py", "install_requires=" + "[" * 900_000), ("setup.py", "r = [" + '"pay",' * 20_000 + "]\n" + "setup(install_requires=r)\n" * 10_000),
     ("setup.cfg", "[options]\ninstall_requires =\n  pay" + " " * 900_000 + "!"),
+    ("a.json", '{"shop": [' + '"2025-10", ' * 150_000 + '""]}'), ("a.py", "".join(f'm = "table-model-{n % 6}"\n' for n in range(75_000))), ("a.py", 'x = ["' + '", "'.join(["gpt-4o-mini"] * 100_000) + '"]'),
+    ("pyproject.toml", "[project]\ndependencies = [" + '"\\u0070ay==3.1", ' * 80_000 + "]"), ("package.json", '{"dependencies": {' + ", ".join(f'"a{n}": "npm:pay@3.1"' for n in range(60_000)) + "}}"),
+    ("build.gradle", "".join(f"group: 'com.pay', name: 'pay', version.ref = 'v{n}'\n" for n in range(30_000))),
+    ("pom.xml", "".join(f"<groupId>com.pay</groupId><artifactId>pay</artifactId><version>${{v{n}}}</version>\n" for n in range(20_000))),
 ])
 def test_nothing_hangs(tmp_path, name, text):
     started = time.process_time()
@@ -573,3 +577,37 @@ def test_the_real_record_can_be_searched(tmp_path):
     providers = registry.load_all()
     index = sunsets.Index(providers)
     assert all(index.words) and sum(map(len, index.words.values())) >= sum(len(s.find.tokens) + len(s.find.urls) for p in providers for s in p.sunsets)
+
+
+@pytest.mark.parametrize("name, text", [
+    ("a.py", 'from openai import AsyncOpenAI\nx = f(model="gpt-4o-mini")'), ("a.py", 'from langchain_openai import ChatOpenAI\nllm = ChatOpenAI(model="gpt-4o-mini")'), ("a.ts", 'import { ChatOpenAI } from "@langchain/openai";\nf({ model: "gpt-4o-mini" })'),
+    ("a.go", 'c := openai.NewClient(key)\nr := R{Model: "gpt-4o-mini"}'), ("a.rb", 'c = OpenAI::Client.new\nc.chat(parameters: { model: "gpt-4o-mini" })'), ("a.php", "$c = OpenAI::client($k);\n$c->chat()->create(['model' => 'gpt-4o-mini']);"),
+    ("A.java", 'import com.openai.client.okhttp.OpenAIOkHttpClient;\nvar p = b.model("gpt-4o-mini");'), (".env.example", "OPENAI_API_KEY=\nOPENAI_MODEL=gpt-4o-mini"),
+])
+def test_the_usual_ways_to_call_openai(tmp_path, name, text):
+    write(tmp_path, {name: text})
+    assert {f.sunset.id for f in sunsets.search([tmp_path], registry.load_all()).findings if f.real} == {"gpt-4o-gpt-4.1"}
+
+
+@pytest.mark.parametrize("text", [
+    'import OpenAI, { AzureOpenAI } from "openai";\nconst c = new AzureOpenAI({});\nc.chat({ model: "gpt-4o" })', 'from langchain_openai import AzureChatOpenAI\nm = AzureChatOpenAI(model="gpt-4o")',
+    'import openai\nc = openai.AzureOpenAI()\nc.chat(model="gpt-4o")',
+])
+def test_models_on_azure_have_the_dates_of_azure(tmp_path, text):
+    write(tmp_path, {"a.ts": text})
+    assert {f.provider.slug for f in sunsets.search([tmp_path], registry.load_all()).findings} <= {"azure-openai"}
+
+
+@pytest.mark.parametrize("name, text, found", [
+    ("a.py", 'from google import genai\nc = genai.Client()\nc.models.generate_content(model="gemini-2.5-flash")', True), ("a.ts", 'import { GoogleGenAI } from "@google/genai";\nai.models.generateContent({ model: "gemini-2.5-flash" })', True),
+    ("a.py", 'from google import genai\nc = genai.Client(vertexai=True)\nc.models.generate_content(model="gemini-2.5-flash")', False),
+])
+def test_gemini_and_not_vertex(tmp_path, name, text, found):
+    write(tmp_path, {name: text})
+    assert ("google-gemini" in {f.provider.slug for f in sunsets.search([tmp_path], registry.load_all()).findings if f.real}) == found
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows does not allow such names")
+def test_a_file_name_is_no_command_for_github(run):
+    _, out, _ = run(files={"::stop-commands::x.py": 'm = "gpt-4o-mini"\n', "a ##[add-mask]e.py": 'm = "gpt-4o-mini"\n'})
+    assert "./::stop-commands::x.py" in out and "##[" not in out and not any(line.strip().startswith("::") for line in out.splitlines())

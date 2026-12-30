@@ -16,7 +16,7 @@ nav_code: [GitHub, GitHub]
 
 # Home
 home_title: ["API departures: the day each API, version or AI model stops", "Lịch ngừng API: ngày từng API, phiên bản, mô hình AI ngừng hoạt động"]
-lead: ["APIs, versions and AI models that have a published stop date, each with the provider's own words as proof.", "Các API, phiên bản và mô hình AI đã có ngày ngừng được công bố, mỗi mục kèm nguyên văn của nhà cung cấp làm bằng chứng."]
+lead: ["APIs, versions and AI models with a published end date, each with the provider's own words as proof.", "Các API, phiên bản và mô hình AI đã có ngày kết thúc được công bố, mỗi mục kèm nguyên văn của nhà cung cấp làm bằng chứng."]
 n_providers: ["{n} providers", "{n} nhà cung cấp"]
 n_providers_1: ["{n} provider", "{n} nhà cung cấp"]
 n_entries: ["{n} dates", "{n} mốc ngày"]
@@ -51,7 +51,7 @@ get_feed: [RSS, RSS]
 get_json: [JSON, JSON]
 
 proof_title: [How a date is proven, Một ngày được chứng minh thế nào]
-proof_text: ["Every date comes from a page that the provider published, never from news sites or other blogs. We keep a short quote with the date in it. A program opens the page again every day and looks for those words; when they are gone or a new date appears, a person decides what changes here.", "Mọi ngày đều lấy từ trang do chính nhà cung cấp công bố, không lấy từ báo hay blog khác. Chúng tôi giữ một câu trích ngắn có ghi ngày. Mỗi ngày một chương trình mở lại trang đó để tìm đúng những chữ ấy; nếu chữ không còn hoặc có ngày mới, một người sẽ quyết định sửa gì ở đây."]
+proof_text: ["Every date comes from a page that the provider published, never from news sites or other blogs. We keep a short quote with the date in it. A program opens the page again every day and looks for those words; when they are gone or a new date appears, the entry is looked at again.", "Mọi ngày đều lấy từ trang do chính nhà cung cấp công bố, không lấy từ báo hay blog khác. Chúng tôi giữ một câu trích ngắn có ghi ngày. Mỗi ngày một chương trình mở lại trang đó để tìm đúng những chữ ấy; nếu chữ không còn hoặc có ngày mới, mục đó sẽ được xem lại."]
 proof_example: ["For example, {title}:", "Ví dụ, {title}:"]
 add_title: ["Something missing or wrong?", "Thiếu hoặc sai?"]
 add_text: ["Each provider is one text file. Add the page, the date and the quote, and a program checks them against the page.", "Mỗi nhà cung cấp là một tệp văn bản. Bạn thêm trang, ngày và câu trích, rồi chương trình đối chiếu với trang gốc."]

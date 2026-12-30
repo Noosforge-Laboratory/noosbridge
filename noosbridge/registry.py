@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass, field, fields
 from functools import cache
 from importlib import resources
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -83,6 +84,11 @@ class Provider:
 def _build(cls, data: dict, **extra):
     if unknown := set(data) - {f.name for f in fields(cls)}:
         raise ValueError(f"unknown field {', '.join(sorted(map(str, unknown)))}")
+    for f in fields(cls):
+        value, many = data.get(f.name), str(f.type).startswith("tuple")
+        if f.name in data and f.name not in extra and (many and not (isinstance(value, list) and not any(isinstance(v, (list, dict, type(None))) for v in value)) or not many and isinstance(value, (list, dict))
+                                                       or f.type in (str, str | None) and not isinstance(value, f.type)):
+            raise ValueError(f"{f.name} must be {'a list of texts' if many else 'one text'}")
     values = {k: tuple(map(str, v)) if isinstance(v, list) else v for k, v in data.items()}
     try:
         return cls(**{**values, **extra})
@@ -99,6 +105,23 @@ def parse(slug: str, text: str) -> Provider:
         except ValueError as e:
             raise ValueError(f"{slug}/{entry.get('id')}: {e}") from None
     return _build(Provider, data, slug=slug, sunsets=tuple(sunsets))
+
+
+# Hosts where anybody can write, and how many parts of the path name the owner there.
+SHARED = {"github.com": 1, "raw.githubusercontent.com": 1, "gist.github.com": 1, "gitlab.com": 1, "medium.com": 1, "sites.google.com": 2, "docs.google.com": 3, "pypi.org": 2, "npmjs.com": 2}
+
+
+def place(url: str) -> str:
+    """Who speaks at an address: the host, and on a shared host also the owner."""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower().removeprefix("www.")
+    return "/".join([host, *filter(None, parts.path.lower().split("/"))][:SHARED.get(host, 0) + 1])
+
+
+def belongs(p: Provider, url: str) -> bool:
+    """Whether an address is on the provider's homepage, one of its pages, or below one of those hosts."""
+    here, own = place(url), {place(u) for u in (p.homepage, *p.pages)}
+    return here in own or "/" not in here and any(here.endswith(f".{host}") for host in own)
 
 
 @cache
@@ -151,6 +174,7 @@ def problems(p: Provider) -> list[str]:
         need(s.effect in EFFECTS, at, f"effect must be one of {', '.join(EFFECTS)}")
         need(s.gone is None or isinstance(s.gone, dt.date), at, "gone must be a date")
         need(s.source.startswith("https://"), at, "source must start with https://")
+        need(belongs(p, s.source), at, f"source is on {place(s.source)}, but no page of {p.name} is. Add the page to `pages` if it is theirs")
         need(isinstance(s.checked, dt.date), at, "checked must be a date")
         need(len(s.instead or "") <= 160 and len(s.note or "") <= 200, at, "instead has at most 160 characters, note 200")
         try:

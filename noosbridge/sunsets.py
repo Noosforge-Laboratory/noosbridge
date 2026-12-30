@@ -303,9 +303,10 @@ REQUEST = re.compile(r"\b(?:curl|wget|https?|GET|POST|PUT|PATCH|DELETE)\s")
 EXAMPLE = re.compile(r"\be\.?g\b|\bexamples?\b|\bsuch as\b|\bví dụ\b", re.I)
 
 
-def _line_end(text: str, at: int) -> int:
-    end = text.find("\n", at)
-    return end if end >= 0 else len(text)
+def _line_end(text: str, at: int, most: int) -> int:
+    """Never far away: a file of one long line asks this for every name in it."""
+    end = text.find("\n", at, at + most)
+    return end if end >= 0 else min(len(text), at + most)
 
 
 def _before_prefix(before: str) -> str:
@@ -323,7 +324,7 @@ def _in_sentence(text: str, at: int, span) -> bool:
 
 def _only_a_date(text: str, at: int, name: str) -> bool:
     """Versions such as 2025-04 and 202509 look like any month in a report, so the word version or an address has to be near."""
-    return bool(DATED.fullmatch(name)) and not re.search(r"version|/api/", text[max(0, at - 160):_line_end(text, at)], re.I)
+    return bool(DATED.fullmatch(name)) and not re.search(r"version|/api/", text[max(0, at - 160):_line_end(text, at, 160)], re.I)
 
 
 def _is_mention(text: str, at: int, end: int, span) -> bool:
@@ -344,7 +345,7 @@ def _is_mention(text: str, at: int, end: int, span) -> bool:
         if words and before[-1:].isspace() and not words[-1].startswith("-") and not words[-1].endswith(tuple(":=,[{(|>&*")):  # follows a plain word
             return True
     if span and (m := CHOICES.search(before)):
-        choices = m[0] + re.split(r"[)\]}]", text[start:_line_end(text, at)], maxsplit=1)[0]
+        choices = m[0] + re.split(r"[)\]}]", text[max(start, at - 2000):_line_end(text, at, 2000)], maxsplit=1)[0]
         if len(re.findall(r"([\"'`])[\w./:@-]+\1", choices)) >= 4:  # so many in one line are families or choices, not the one in use
             return True
     if KEY.match(after) and not before.rstrip().endswith("?"):  # not a ? "x" : "y"
@@ -552,7 +553,7 @@ class Index:
         present = cache(lambda words: any(w in lower for w in words))  # many patterns share the same words
         found = [(at, end, p) for word in hits for p in self.words[word] if (not p.context or present(p.context)) and not present(p.unless) for at, end in p.test(text, lower)]
         if reader:
-            found += [(at, at, p) for key, at, spec in reader(text, self.packages) for p in self.packages[key] if _concerned(key.partition(":")[0], spec, p.since, p.below)]
+            found += [(at, at, p) for key, at, spec in islice(reader(text, self.packages), MAX_HITS) for p in self.packages[key] if _concerned(key.partition(":")[0], spec, p.since, p.below)]
         if not found:
             return
         found.sort(key=lambda x: x[0])
@@ -636,6 +637,7 @@ def _concerned(kind: str, spec: str | None, since: str | None, below: str | None
 
 
 def _find_name(text: str, name: str) -> int:
+    """Where a package stands. The parsed file does not say, and may have written the name in another way."""
     pattern = "[-_.]+".join(map(re.escape, re.split(r"[-_.]+", name)))
     m = re.search(rf"(?<![\w./@-]){pattern}(?![\w./-])", text, re.I)
     return m.start() if m else 0
@@ -686,10 +688,11 @@ def _pyproject(text, wanted):
     poetry = tables(tool, "poetry")
     keyed = [tables(poetry, "dependencies"), tables(poetry, "dev-dependencies"), *(tables(g, "dependencies") for g in tables(poetry, "group").values()),
              tables(data, "packages"), tables(data, "dev-packages")]  # the last two: Pipfile
+    place = cache(lambda key: _find_name(text, key.partition(":")[2]))
     for key, spec in [*(_requirement(x) for group in lists if isinstance(group, list) for x in group if isinstance(x, str)),
                       *((f"pypi:{_pypi(name)}", str(v.get("version", "") if isinstance(v, dict) else v)) for table in keyed for name, v in table.items())]:
         if key in wanted:
-            yield key, _find_name(text, key.partition(":")[2]), spec
+            yield key, place(key), spec
 
 
 def _setup_py(text, wanted):
@@ -761,25 +764,32 @@ def _nuget(text, wanted):
             yield key, m.start(1) + name.start(1), version[1] if version else m[2]
 
 
+def _first(pairs) -> dict[str, str]:
+    out = {}
+    for name, value in pairs:
+        out.setdefault(name, value)
+    return out
+
+
 def _maven(text, wanted):
+    properties = cache(lambda: _first(re.findall(r"<([\w.-]+)>\s{0,99}([^<>\s]{1,100})", text)))
     for m in _MAVEN.finditer(text):
         if (key := f"maven:{m[1]}:{m[2]}") in wanted:
             spec = m[3]
             if spec and (named := re.fullmatch(r"\$\{([\w.-]+)\}", spec)):
-                value = re.search(rf"<{re.escape(named[1])}>\s{{0,99}}([^<>\s]{{1,100}})", text)
-                spec = value and value[1]
+                spec = properties().get(named[1])
             yield key, m.start(1), spec
 
 
 def _gradle(text, wanted):
+    versions = cache(lambda: _first(re.findall(rf"^\s{{0,9}}([^\s=\"']+)\s{{0,9}}=\s{{0,9}}{_Q}([^\"'\n]+)", text, re.M)))
     for m in _GRADLE.finditer(text):
         if (key := f"maven:{m[1] or m[4]}:{m[2] or m[5]}") in wanted:
             spec = m[3]
             if not spec and (version := _GRADLE_VERSION.match(text, m.end())):
                 spec = version[2]
                 if version[1]:  # version.ref = "name" in a version catalogue
-                    value = re.search(rf"^\s{{0,9}}{re.escape(spec)}\s{{0,9}}=\s{{0,9}}{_Q}([^\"'\n]+)", text, re.M)
-                    spec = value and value[1]
+                    spec = versions().get(spec)
             yield key, m.start(1) if m[1] else m.start(4), spec
 
 
@@ -821,7 +831,7 @@ def _shown(folder: Path) -> str:
 def _places(matches):
     """One place per line for each entry, what is in code first."""
     code = sorted({(line, p.name) for p, line, where in matches if where == CODE})
-    tables = []  # (first line, last line)
+    tables = set()  # lines of tables
     for i, (line, _) in enumerate(code):
         names, last = set(), line
         for other, name in code[i:i + 200]:
@@ -830,10 +840,10 @@ def _places(matches):
             names.add(name)
             last = other
         if len(names) >= TABLE_NAMES:
-            tables.append((line, last))
+            tables.update(range(line, last + 1))
     best: dict[tuple, tuple] = {}
     for p, line, where in matches:
-        if where == CODE and any(a <= line <= b for a, b in tables):
+        if where == CODE and line in tables:
             where = MENTION
         key = p.provider.slug, p.sunset.id, line
         if key not in best or PLACES.index(where) < PLACES.index(best[key][2]):
@@ -862,7 +872,9 @@ def search(dirs, providers, progress=lambda files: None) -> Report:
             files += 1
             progress(files)
             if matches := list(index.matches(path.name, raw, _is_test(rel))):
-                file = clean(start + rel)
+                # GitHub's runner obeys lines that begin with :: or hold ##[, and anybody can name a file like that
+                file = clean(start + rel).replace("##[", "## [")
+                file = f"./{file}" if file.startswith("::") else file
                 for p, line, where in _places(matches):
                     found.setdefault((p.provider.slug, p.sunset.id), Finding(p.provider, p.sunset)).places.append(Place(file, line, p.name, where))
         for why, names in missed.items():

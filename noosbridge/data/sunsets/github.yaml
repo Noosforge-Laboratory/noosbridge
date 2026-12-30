@@ -5,6 +5,7 @@ pages:
   - https://docs.github.com/en/graphql/overview/breaking-changes
   - https://docs.github.com/en/rest/about-the-rest-api/api-versions
   - https://github.blog/changelog/label/deprecation/
+  - https://github.com/actions/runner-images
 sunsets:
   - id: rest-api-2022-11-28
     title: REST API version 2022-11-28
