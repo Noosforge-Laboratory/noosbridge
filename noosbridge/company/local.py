@@ -284,12 +284,17 @@ def check(args) -> int:
          f"gh api -X PUT repos/{repo}/actions/permissions/workflow -f default_workflow_permissions={rights.get('default_workflow_permissions', 'read')} -F can_approve_pull_request_reviews=true\n"
          "      (when the organization forbids it, its owner allows it first under Settings > Actions > General)")
     secrets = {s["name"]: where for where in ("", "/environments/company") for s in (_gh("api", f"repos/{repo}{where or '/actions'}/secrets") or {}).get("secrets", [])}
-    fix = f"claude setup-token      (in another terminal; it prints a token of your Claude plan)\n      gh api -X PUT repos/{repo}/environments/company --silent\n      gh secret set {turn.TOKEN} --env company --repo {repo}"
-    if info.get("private"):
-        fix += f"\n      (GitHub keeps secrets of an environment in private repositories only on paid plans. Without one: gh secret set {turn.TOKEN} --repo {repo})"
+    # In a private repository an environment keeps secrets only on paid plans, so there the secret belongs to the repository.
+    where = "" if info.get("private") else " --env company"
+    fix = (f"claude setup-token      (in another terminal; it prints a token of your Claude plan)\n      " + (f"gh api -X PUT repos/{repo}/environments/company --silent\n      " if where else "")
+           + f"gh secret set {turn.TOKEN}{where} --repo {repo}")
     need(turn.TOKEN in secrets, "the AI roles have a token of your Claude plan", fix)
     variables = {v["name"]: v["value"] for v in (_gh("api", f"repos/{repo}/actions/variables") or {}).get("variables", [])}
     need(variables.get("COMPANY") == "on", "the company is switched on", f"gh variable set COMPANY --body on --repo {repo}      (do this last; `--body off` stops everything)")
+    last = (_gh("run", "list", "--repo", repo, "--limit", "1", "--json", "databaseId,conclusion") or [{}])[0]
+    if last.get("conclusion") == "failure" and any("payments have failed" in (n.get("message") or "") for j in (_gh("api", f"repos/{repo}/actions/runs/{last['databaseId']}/jobs") or {}).get("jobs", [])[:1]
+                                                   for n in _gh("api", f"repos/{repo}/check-runs/{j['id']}/annotations") or []):
+        need(False, "GitHub starts the jobs of this repository", "GitHub did not start the last run: a payment failed or the spending limit is reached. See Settings > Billing. Public repositories run for free")
     return _end(gaps)
 
 

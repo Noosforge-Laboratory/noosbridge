@@ -52,3 +52,41 @@ jobs:
       - shell: bash
         env: {OUTCOME: "${{ steps.strict.outcome }}"}
         run: test "$OUTCOME" = failure
+  # A company from nothing, in a project whose documents are wrong in three places. No token here, so a script plays the writer and nothing is published.
+  company:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: read, issues: read, pull-requests: read}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false, path: engine}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: |
+          python -m pip install -q ./engine
+          cp -r engine/examples/company/. .
+          git init -q -b main . && echo engine >> .git/info/exclude
+          git config user.name test && git config user.email test@localhost
+          git add -A && git commit -qm "One"
+          noosbridge company new docs --engine o/r/step@v1
+          noosbridge company new record --engine o/r/step@v1
+          sed -i 's/^look_for: ""/look_for: "[/' record/example.yaml  # so that the second line has work too
+          git add -A && git commit -qm "Add the company"
+      - {id: look, uses: ./engine/step, with: {do: look, line: docs, switch: "on"}}
+      - id: write
+        run: |
+          rm -rf company-work
+          sed -i 's/guid\.md/guide.md/; s/#set-up/#setup/; s/app\.py/main.py/' README.md
+          git add -A && git diff --cached --binary HEAD > "$RUNNER_TEMP/change.patch" && git reset -q --hard
+          echo "patch=$(sha256sum "$RUNNER_TEMP/change.patch" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with: {name: docs-write, path: "${{ runner.temp }}/change.patch"}
+      - {id: prove, uses: ./engine/step, with: {do: prove, line: docs, state: "${{ steps.look.outputs.state }}", patch: "${{ steps.write.outputs.patch }}"}}
+      - run: rm -rf company-work "$RUNNER_TEMP"/in "$RUNNER_TEMP"/out && git reset -q --hard
+      - {id: review, uses: ./engine/step, with: {do: review, line: docs, state: "${{ steps.look.outputs.state }}", patch: "${{ steps.write.outputs.patch }}"}}
+      - run: test "$(git diff HEAD --stat | wc -l)" -gt 0 && rm -rf company-work "$RUNNER_TEMP"/{in,out,company} && git reset -q --hard
+      - {id: other, uses: ./engine/step, with: {do: look, line: record, switch: "on"}}
+      - run: rm -rf company-work "$RUNNER_TEMP"/out
+      - {id: rest, uses: ./engine/step, with: {do: write, line: record, state: "${{ steps.other.outputs.state }}"}}
+      - env: {SEEN: "${{ steps.look.outputs.go }} ${{ steps.prove.outputs.good }} ${{ steps.review.outputs.passed }} ${{ steps.other.outputs.go }} ${{ steps.rest.outputs.ran }}"}
+        run: echo "$SEEN" && test "$SEEN" = "true true false true false"

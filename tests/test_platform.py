@@ -539,6 +539,12 @@ def test_check_names_every_gap_and_changes_nothing(zero, monkeypatch, capsys):
     def gh(*args):
         asked.append(args)
         address = args[-1]
+        if args[:2] == ("run", "list"):
+            return [{"databaseId": 5, "conclusion": "success" if ready else "failure"}]
+        if address.startswith("repos/a/zero/actions/runs/5/jobs"):
+            return {"jobs": [{"id": 6}]}
+        if address == "repos/a/zero/check-runs/6/annotations":
+            return [{"message": "The job was not started because recent account payments have failed"}]
         if args[:2] == ("api", "-H"):
             return (zero / address.partition("/contents/")[2].partition("?")[0]).read_text("utf-8") if ready else None
         if address == "repos/a/zero":
@@ -548,11 +554,11 @@ def test_check_names_every_gap_and_changes_nothing(zero, monkeypatch, capsys):
     monkeypatch.setattr(local, "_gh", gh)
     assert main(["company", "check"]) == 1
     out = capsys.readouterr().out
-    for words in ("git push origin main", "can_approve_pull_request_reviews=true", "gh secret set CLAUDE_CODE_OAUTH_TOKEN --env company", "only on paid plans", "gh variable set COMPANY --body on"):
+    for words in ("git push origin main", "can_approve_pull_request_reviews=true", "gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo a/zero", "a payment failed", "gh variable set COMPANY --body on"):
         assert words in out
     ready["x"] = 1
     assert main(["company", "check"]) == 0 and "The company can work." in capsys.readouterr().out
-    assert all(a[0] == "api" and not {"-X", "--method", "-f", "-F"} & set(a) for a in asked)
+    assert all((a[0] == "api" or a[:2] == ("run", "list")) and not {"-X", "--method", "-f", "-F"} & set(a) for a in asked)
     (zero / config.FILE).write_text((zero / config.FILE).read_text("utf-8").replace("problems: 10", "schedule: '1 1 * * *'").replace('    schedule: "', '    problems: 5 # "'), "utf-8")
     assert main(["company", "check"]) == 1 and "noosbridge company sync" in capsys.readouterr().out
 
