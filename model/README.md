@@ -6,7 +6,7 @@ It reads a short text and says whether it announces that something stops. It is 
 
 ## What it learned from
 
-35,813 lines from the change logs of 1,152 open projects with the licenses MIT, Apache-2.0 and BSD-3-Clause. The authors put each line under a heading such as Removed, Deprecated, Added or Fixed, and the heading is the label. [projects.txt](projects.txt) has every project with the commit and the license. No text and no label comes from an AI.
+35,777 lines from the change logs of 1,152 open projects with the licenses MIT, Apache-2.0 and BSD-3-Clause. The authors put each line under a heading such as Removed, Deprecated, Added or Fixed, and the heading is the label. [projects.txt](projects.txt) has every project with the commit and the license. No text and no label comes from an AI.
 
 ## Scores
 
