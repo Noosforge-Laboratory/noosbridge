@@ -197,6 +197,7 @@ def hub(tmp_path, monkeypatch):
     git(tmp_path, "init", "-q", "-b", "main", str(here))
     for name, text in {"noosbridge/__init__.py": '__version__ = "0.3.0"\n', "noosbridge/a.py": "x = 1\n", "noosbridge/data/sunsets/acme.yaml": FILE.lstrip(), "action.yml": "x\n",
                        "pyproject.toml": '[project]\nversion = "0.3.0"\n', "CHANGELOG.md": "# Changelog\n\n## [Unreleased]\n\n## [0.3.0] - 2026-12-30\n\n### Added\n\n- x\n",
+                       "uv.lock": '[[package]]\nname = "noosbridge"\nversion = "0.3.0"\n',
                        "tools/sunsets.py": "import sys\nprint('bad: the quote is gone') if 'broken' in open('noosbridge/data/sunsets/' + sys.argv[2] + '.yaml').read() else None\nprint('sum')\nsys.exit('broken' in open('noosbridge/data/sunsets/' + sys.argv[2] + '.yaml').read())\n"}.items():
         (here / name).parent.mkdir(parents=True, exist_ok=True)
         (here / name).write_bytes(text.encode())
@@ -259,6 +260,7 @@ def test_new_code_reaches_the_action_only_with_a_release(hub, monkeypatch):
     assert ("release", "create", "v0.3.1") in [c[:3] for c in hub.calls]
     git(hub.path, "fetch", "-q", "--force", "--tags", "origin")
     assert hub.commit("refs/tags/v0") == hub.commit("refs/heads/main") and 'version = "0.3.1"' in hub.at("v0", "pyproject.toml")
+    assert 'version = "0.3.1"' in hub.at("v0", "uv.lock")
     assert "## [Unreleased]\n\n## [0.3.1] - " in hub.at("v0", "CHANGELOG.md")
 
 

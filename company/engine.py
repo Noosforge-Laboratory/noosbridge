@@ -565,6 +565,7 @@ def release(args) -> None:
     major, minor, patch = map(int, old.groups())
     new = f"{major}.{minor + 1}.0" if "### Added" in m[1] else f"{major}.{minor}.{patch + 1}"
     for path, before, after in (("pyproject.toml", old[0], f'version = "{new}"'), ("noosbridge/__init__.py", f'"{".".join(old.groups())}"', f'"{new}"'),
+                                ("uv.lock", f'name = "noosbridge"\n{old[0]}', f'name = "noosbridge"\nversion = "{new}"'),
                                 ("CHANGELOG.md", "## [Unreleased]\n", f"## [Unreleased]\n\n## [{new}] - {dt.date.today()}\n")):
         content = Path(path).read_text("utf-8")
         assert content.count(before) == 1, path
