@@ -14,8 +14,10 @@ language: en
 sources:
   - "Lines of the change logs of public projects under the licenses MIT, Apache-2.0 and BSD-3-Clause, listed in sources.txt. Their authors put each line under a heading such as Removed or Fixed, and that heading is the label. No label comes from an AI."
   - "Release notes of Google Cloud until 2025, by Google, under CC BY 4.0, with the kind that Google gave each note. Marks and links were removed, and long notes were cut."
+  - "3,244 of the texts are copies of a text about an end, in which a fixed list put another word for the end, such as sunset for removed. The copy keeps its label."
   - "Only for the tests, and not learned: the public list of Azure updates by Microsoft, with its own mark for retirements, and the release notes of Google Cloud from 2026."
 limits:
   - "English only."
-  - "It is least sure of sentences that say sunset. To keep 95% of the announcements on the pages of 74 providers, somebody still reads 72% of the lines that a search for words finds."
+  - "It can miss an announcement. On the pages of 74 providers it kept 128 of 134 while somebody read 54% of the lines that a search for words finds, and all 134 with 70% of them."
+  - "It is least sure of sentences without a usual word for an end, such as 'will stop populating', and of dates that move."
   - "It judges a text, not the truth of it. Read the page of the provider before you act."
