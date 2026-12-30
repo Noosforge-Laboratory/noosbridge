@@ -86,6 +86,55 @@ def test_a_yes_merges_exactly_what_was_seen(hub):
     assert said[said.index("--author-email") + 1] == "5+me@users.noreply.github.com" and "Company-Change: docs" in said[said.index("--body") + 1]
 
 
+@pytest.fixture
+def shy(hub, monkeypatch):
+    """An account whose address without a mailbox GitHub refuses in a merge. Gives also what GitHub knows, to be changed."""
+    meta, pr, done = hub
+    known = {"pulls": {"mergeable_state": "clean", "merge_commit_sha": "t" * 40, "base": {"ref": "main"}}, "main": "m" * 40, "parents": ["m" * 40, HEAD]}
+    before, do = local._gh, panel._do
+
+    def gh(*args):
+        if args[-1].endswith("/pulls/12"):
+            return known["pulls"]
+        if args[-1].endswith("/git/ref/heads/main"):
+            return {"object": {"sha": known["main"]}}
+        if args[-1].endswith("/git/commits/" + "t" * 40):
+            return {"tree": {"sha": "e" * 40}, "parents": [{"sha": x} for x in known["parents"]]}
+        return before(*args)
+
+    def refuse(meta, *args):
+        if args[:2] == ("pr", "merge"):
+            raise InputError(known.get("said", "GitHub said no: GraphQL: Invalid email address (mergePullRequest)"))
+        do(meta, *args)
+        if args[2] == "PATCH":
+            pr["state"] = "MERGED"
+        return '{"sha": "' + "n" * 40 + '"}'
+    monkeypatch.setattr(local, "_gh", gh)
+    monkeypatch.setattr(panel, "_do", refuse)
+    monkeypatch.setattr(panel.time, "sleep", lambda s: None)
+    return meta, known, done
+
+
+def test_a_yes_never_brings_a_private_address_into_the_history(shy):
+    meta, _, done = shy
+    panel.decide({**meta, "number": 12, "head": HEAD, "approve": True})
+    commit, ref, branch = done
+    assert commit[:4] == ("api", "-X", "POST", "repos/a/zero/git/commits") and [x for x in commit if x.startswith("parents")] == ["parents[]=" + "m" * 40, "parents[]=" + HEAD]
+    assert [x for x in commit if "email" in x] == ["author[email]=5+me@users.noreply.github.com", "committer[email]=5+me@users.noreply.github.com"] and "tree=" + "e" * 40 in commit
+    assert ref[2:4] == ("PATCH", "repos/a/zero/git/refs/heads/main") and "sha=" + "n" * 40 in ref and "force=false" in ref
+    assert branch[2:] == ("DELETE", "repos/a/zero/git/refs/heads/company/docs")
+
+
+@pytest.mark.parametrize("change", [{"said": "GitHub said no: not mergeable"}, {"main": "x" * 40}, {"parents": ["m" * 40, "b" * 40]}, {"parents": []}, {"main": None},
+                                    *({"pulls": {"mergeable_state": s, "merge_commit_sha": "t" * 40, "base": {"ref": "main"}}} for s in ("blocked", "dirty", "draft", "behind", "unknown", None))])
+def test_what_github_would_not_merge_is_not_merged_by_hand(shy, change):
+    meta, known, done = shy
+    known.update(change)
+    with pytest.raises(InputError):
+        panel.decide({**meta, "number": 12, "head": HEAD, "approve": True})
+    assert not done
+
+
 def test_a_no_closes_it(hub):
     panel.decide({**hub[0], "number": 12, "head": HEAD, "approve": False})
     assert [d[:3] for d in hub[2]] == [("pr", "close", "12")]
