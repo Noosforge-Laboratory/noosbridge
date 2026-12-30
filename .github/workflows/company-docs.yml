@@ -1,0 +1,78 @@
+# Made by `noosbridge company sync` from company/company.yaml. Change that file and run it again.
+name: company-docs
+on:
+  schedule: [{cron: "33 22 * * *"}]
+  workflow_dispatch:
+permissions: {}
+concurrency: {group: company-docs}
+jobs:
+  # What is wrong today? Runs the check of the project and knows no secrets.
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions: {contents: read, issues: read, pull-requests: read}
+    outputs: {go: "${{ steps.step.outputs.go }}", state: "${{ steps.step.outputs.state }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - id: step
+        uses: Noosforge-Laboratory/noosbridge/step@v0.4.0
+        with: {do: look, line: docs, switch: "${{ vars.COMPANY }}", until: "${{ vars.COMPANY_UNTIL }}"}
+  # An AI role that reads and edits files. No shell, no web, no rights on GitHub.
+  write:
+    needs: look
+    if: needs.look.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions: {contents: read}
+    environment: {name: company, deployment: false}
+    outputs: {ran: "${{ steps.step.outputs.ran }}", spent: "${{ steps.step.outputs.spent }}", patch: "${{ steps.step.outputs.patch }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - id: step
+        uses: Noosforge-Laboratory/noosbridge/step@v0.4.0
+        with: {do: write, line: docs, state: "${{ needs.look.outputs.state }}", token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}"}
+  # The check again, with the change in the project. Knows no secrets.
+  prove:
+    needs: [look, write]
+    if: needs.write.outputs.ran == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions: {contents: read}
+    outputs: {good: "${{ steps.step.outputs.good }}", solved: "${{ steps.step.outputs.solved }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - id: step
+        uses: Noosforge-Laboratory/noosbridge/step@v0.4.0
+        with: {do: prove, line: docs, state: "${{ needs.look.outputs.state }}", patch: "${{ needs.write.outputs.patch }}"}
+  # A second AI role that did not see the reasons of the first one.
+  review:
+    needs: [look, write, prove]
+    if: needs.prove.outputs.good == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions: {contents: read}
+    environment: {name: company, deployment: false}
+    outputs: {passed: "${{ steps.step.outputs.passed }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - id: step
+        uses: Noosforge-Laboratory/noosbridge/step@v0.4.0
+        with: {do: review, line: docs, state: "${{ needs.look.outputs.state }}", patch: "${{ needs.write.outputs.patch }}", token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}"}
+  # Fixed rules decide what may go live and what waits for a person. No AI, and no code of the project.
+  publish:
+    needs: [look, write, prove, review]
+    if: ${{ !cancelled() && (needs.write.outputs.spent == 'true' || needs.prove.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions: {contents: write, pull-requests: write, issues: write, actions: write}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {fetch-depth: 0}
+      - id: step
+        uses: Noosforge-Laboratory/noosbridge/step@v0.4.0
+        with: {do: publish, line: docs, state: "${{ needs.look.outputs.state }}", patch: "${{ needs.write.outputs.patch }}", good: "${{ needs.prove.outputs.good }}", solved: "${{ needs.prove.outputs.solved }}", passed: "${{ needs.review.outputs.passed }}"}

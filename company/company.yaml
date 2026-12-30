@@ -1,25 +1,20 @@
-# The company in numbers: who works here, with what, and where it stops by itself. The engine reads this file.
-name: API departures
-mission: Everyone who depends on an API learns in time that it stops, with proof.
+# What this company does, who works in it, and where it stops by itself. After a change: noosbridge company sync
+name: "NoosBridge"
+mission: "What NoosBridge says about itself is true, in both languages."
 owner: nhdnhut
-code_alone: false       # true: code goes live without a person when tests, reviewer and rules agree. New dates always do
 limits:
-  leave_week: 0.75      # rest when this part of the weekly limit of the owner's Claude plan is used
+  leave_week: 0.75      # the company rests when this part of the weekly limit of your Claude plan is used
   leave_now: 0.80       # the same for the five-hour limit
-  waiting: 3            # with so many changes that wait for a person, tasks from strangers are left alone
-  waiting_most: 8       # and with so many, all work on the code stops
-  waiting_days: 30      # nobody decided in this time: the change is closed, and the work goes on
-  ideas: 5              # the planner adds none while so many tasks are open
-  rest_days: 7          # the engineer rests this long after a change had to be taken back
-  entries_a_day: 25     # changed entries of one provider in one go
-  files: 12             # size of one code change
-  lines: 400
-  soak_days: 3          # a release waits until the newest code is this old
-order: [false alarm, wrong date, bug, chosen, idea]   # issue labels, most urgent first; `idea` comes from the planner
-roles:                  # usd is the list price at which a turn is cut off; on a subscription nothing is billed
-  data:          {model: sonnet, turns: 80, usd: 4, write: true}
-  data-reviewer: {model: opus, turns: 40, usd: 3, schema: data}
-  engineer:      {model: opus, turns: 80, usd: 6, write: true}
-  reviewer:      {model: opus, turns: 50, usd: 4, schema: review}
-  planner:       {model: opus, turns: 60, usd: 4, schema: tasks}
-  lead:          {model: sonnet, turns: 12, usd: 1}
+  files: 10             # a bigger change waits for a person
+  lines: 300
+  removed: 60
+  waiting_days: 30      # a change that nobody decides on is closed after this time
+work:
+  docs:                 # the documents say what is true: links work, files and options exist, translations match
+    check: noosbridge company docs README.md README.vi.md CONTRIBUTING.md docs --commands noosbridge
+    may_change: [README.md, README.vi.md, CONTRIBUTING.md, docs/]
+    writer:   {model: sonnet, turns: 60, usd: 3}
+    reviewer: {model: opus, turns: 40, usd: 3}
+    schedule: "33 22 * * *"   # UTC
+    alone: false        # true: a change goes live without you when the check, the reviewer and the fixed rules all agree
+    problems: 10        # at most this many in one go

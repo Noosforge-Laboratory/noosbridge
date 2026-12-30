@@ -1,7 +1,7 @@
 name: One turn of an AI role
 description: Lets one role of the company work on the files, without a shell, the web or a GitHub token. Keeps its patch and its answer.
 inputs:
-  role: {description: A role from company/company.yaml, required: true}
+  role: {description: A role from company/departures.yaml, required: true}
   prompt: {description: What to do now, required: true}
   token: {description: Token of the owner's Claude plan, required: true}
   artifact: {description: Name for the result, required: true}

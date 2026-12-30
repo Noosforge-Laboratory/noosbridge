@@ -12,6 +12,7 @@ from dataclasses import replace
 from urllib.parse import urldefrag
 
 from noosbridge import registry
+from noosbridge.company.judge import ADDRESS, COMMENT, LINK, MACHINERY, SECRET, addresses
 
 DATA = "noosbridge/data/sunsets/"
 
@@ -23,7 +24,6 @@ def places(p: registry.Provider) -> set[str]:
 
 STOP_WORD = re.compile(r"deprecat|retir|sunset|shut|discontinu|remov|end[- ]of|no longer|stop|ngừng|dừng|kết thúc", re.I)
 MARKUP = re.compile(r"https?:|www\.|[<>\[\]`]|\.(?:com|net|org|io|xyz|ru|cn|test)/", re.I)
-COMMENT = re.compile(r"(?:^|\s)#")
 
 
 def judge_data(old: dict[str, registry.Provider], new: dict[str, registry.Provider], verdicts: dict[str, bool], known: list[dict],
@@ -88,9 +88,9 @@ def judge_data(old: dict[str, registry.Provider], new: dict[str, registry.Provid
 
 # --- Code ---
 
-# Settings that tools obey, in any folder. A change there is refused, and no later step even unpacks it.
 NETWORK = {"server", "mcp_server", "watch", "drafts"}  # our own modules that open connections
-CLOSED = re.compile(r"(?:\.github|company)/|action\.yml$|pyproject\.toml$|uv\.lock$|LICENSE$|(?:.*/)?(?:\.[^/]*(?:/|$)|CLAUDE\.md$|AGENTS\.md$|pytest\.ini$|tox\.ini$|setup\.(?:py|cfg)$)|.*\.(?:sh|bat|cmd|ps1|exe|so|dll|pyd|pyc|pyo|pth|whl|zip)$", re.I)
+# The machinery of any company, and here also the engine itself. A change there is refused, and no later step even unpacks it.
+CLOSED = re.compile(rf"(?:noosbridge/company|step)/|uv\.lock$|LICENSE$|{MACHINERY}", re.I)
 OPEN = re.compile(r"(?:noosbridge|tests|tools|site|docs|examples)/(?:[\w-][\w.-]*/)*[\w-][\w.-]*\.(?:py|md|yaml|yml|js|css|html|txt|csv|json)|README(?:\.vi)?\.md|CHANGELOG\.md|CONTRIBUTING\.md")
 # What the publishing jobs import while they hold a token, and what decides whether a change is good.
 KERNEL = {"noosbridge/__init__.py", "noosbridge/registry.py", "noosbridge/watch.py", "noosbridge/vendors.py", "noosbridge/names.py", "noosbridge/drafts.py", "noosbridge/customers.py",
@@ -121,13 +121,6 @@ REACH = re.compile(r"__\w+__|open|read_\w+|write\w*|unlink|remove(?:dirs)?|rmtre
                    r"setattr|syspath_prepend|chdir|skip\w*|xfail|exit|importorskip|hookimpl|autouse|connect\w*|urlopen|urlretrieve|request|Web|fetch", re.ASCII)
 FINE_IN_TESTS = {"write_text", "write_bytes", "read_text", "read_bytes", "mkdir", "setattr", "syspath_prepend", "chdir"}
 HEADING = re.compile(r"^## .*$", re.M)
-SECRET = re.compile(r"sk-ant-|gh[pousr]_\w{20}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")
-LINK = re.compile(r"(?:https?|ftp|wss?|git\+\w+|ssh|file|data|javascript):\\*/?|\\*/\\*/(?=[\w-]+\.)|www\.|\b(?:pip|pipx|uvx?|npm|npx|curl|wget)\s+(?:install|tool|run|-|https?)", re.I)
-ADDRESS = re.compile(r"(?<![\w.])(?:https?:)?//([\w-]+(?:\.[\w-]+)*\.[a-z]{2,})(?::\d+)?(/[\w.~-]*)?", re.I)
-
-
-def addresses(text: str) -> set[str]:
-    return {registry.place(f"https://{m[1]}{m[2] or ''}") for m in ADDRESS.finditer(text)}
 
 
 def own_names(source: str) -> set[str]:

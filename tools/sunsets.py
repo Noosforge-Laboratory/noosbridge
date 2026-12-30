@@ -8,36 +8,15 @@ import argparse
 import datetime as dt
 import re
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from noosbridge import registry, watch  # noqa: E402
+from noosbridge import registry  # noqa: E402
+from noosbridge.company.pages import fetch  # noqa: E402
 from noosbridge.drafts import Source  # noqa: E402
 
 NEAR = 80  # lines between a quote and the names it covers: one table or section
-REASONS = {"máy chủ": "the server refused or did not answer", "robots.txt": "robots.txt does not allow it", "JavaScript": "the page has no text without JavaScript or a login",
-           "đăng nhập": "the page needs a login", "không phải https": "the page moved to an address without https", "trả về kiểu": "the page is not HTML, JSON, YAML or plain text"}
-
-
-def fetch(urls) -> dict[str, Source | str]:
-    """url -> its text, or the reason it could not be read. Hosts in parallel, one request at a time for each host."""
-    hosts: dict[str, list[str]] = {}
-    for url in dict.fromkeys(urls):
-        hosts.setdefault(urlsplit(url).hostname, []).append(url)
-
-    def work(group):
-        web, out = watch.Web(), {}
-        for url in group:
-            try:
-                final, reply = web.get(url)
-                out[url] = Source(url, watch.read(url, final, reply), final)
-            except watch.Unreadable as e:
-                out[url] = next((en for vi, en in REASONS.items() if vi in str(e)), str(e))
-        return out
-    with ThreadPoolExecutor(12) as pool:
-        return {k: v for part in pool.map(work, hosts.values()) for k, v in part.items()}
 
 
 def _lines_with(source: Source, text: str) -> list[int]:

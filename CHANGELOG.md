@@ -4,6 +4,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+### Added
+
+- `noosbridge company`: a company of AI roles for your own repository. `new` writes it from a template (documents, a record of facts, or tasks from issues), `try` plays one day on your machine and publishes nothing, `check` lists what is missing on GitHub, `sync`, `status` and `task` do the rest.
+- `noosbridge company docs`: finds dead and moved links, files, ports and options that no longer exist, and translations with missing parts. `noosbridge company record` finds quotes that are gone from their page.
+- Two MCP tools: `company_status`, and `draft_company_task`, which writes a task for a person to read and hand over.
+- A second company in this repository, made with `noosbridge company new docs`.
+
+### Changed
+
+- The engine that every company needs is now part of the package, in `noosbridge/company`. The numbers of the first company moved to `company/departures.yaml`.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

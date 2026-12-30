@@ -29,7 +29,7 @@
 
 ![Một lần chạy thật: tìm ra bốn mốc ngày trong một cửa hàng nhỏ, kèm dòng mã, thứ thay thế và câu trích](docs/images/demo.gif)
 
-> **Trạng thái:** v0.3.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Các vai AI của công ty đã làm xong và đã thử trên máy, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
+> **Trạng thái:** v0.4.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Bản này thêm `noosbridge company`, lệnh dựng công ty cho dự án của chính bạn. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
 
 > **Tác giả:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). Phần lớn dự án do AI viết, theo [bộ quy tắc](company/README.md) nằm ngay trong kho mã này.
 
@@ -46,6 +46,7 @@
 | **Bộ dữ liệu mở** | 349 mốc ngày của 74 hãng, 230 mốc còn ở phía trước tính đến 30/12/2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE, và cả hãng ở Việt Nam như Casso, FPT AI, CareSoft |
 | **Trang web** | [API departures](https://noosforge-laboratory.github.io/noosbridge/vi/), giống bảng giờ ở sân bay, có lịch, RSS và JSON |
 | **Công ty gồm các AI** | Các vai AI đọc trang của hãng, ghi ngày, sửa lỗi, soát lỗi của nhau và tự tìm việc tiếp theo. Quy tắc cố định quyết định thứ gì được đăng: ngày mới thì tự đăng, còn mã nguồn hiện vẫn chờ người duyệt |
+| **Công ty của riêng bạn** | `noosbridge company new` dựng một công ty trong kho mã của bạn: lệnh kiểm nói điều gì sai, một vai AI sửa, vai khác soi lại, và bạn duyệt. [Cách hoạt động](docs/COMPANIES.vi.md) |
 | **Cho đội có nhiều khách** | [Rà thông báo của đối tác với danh sách khách](docs/NOTICES.vi.md), khách nào cũng có lý do |
 
 **Ngày nào cũng có bằng chứng.** Mỗi mục có một câu trích ngắn từ chính trang của hãng. Một chương trình phải tìm lại được câu đó trước khi mục được đăng, và kiểm tra lại mỗi ngày nếu hãng cho đọc. Một AI không tham gia thu thập đã kiểm tra lại từ đầu 30 mục ngẫu nhiên: cả 30 ngày đều đúng, 7 mục có mẫu tìm hoặc ghi chú chưa tốt và đã được sửa.
@@ -75,7 +76,7 @@ flowchart LR
 |---|---|
 | Dữ liệu | Mỗi hãng một tệp YAML trong [noosbridge/data/sunsets](noosbridge/data/sunsets) |
 | Lệnh quét | Thư viện chuẩn của Python và PyYAML. Chỉ đọc tệp, không bao giờ chạy mã của bạn |
-| Công ty | GitHub Actions và [một tệp Python](company/engine.py). Các vai AI không có cửa sổ lệnh, không vào web, không giữ khóa GitHub |
+| Các công ty | GitHub Actions, [bộ máy chung](noosbridge/company) và [một tệp Python](company/engine.py) cho công ty đầu tiên. Các vai AI không có cửa sổ lệnh, không vào web, không giữ khóa GitHub |
 | Trang web | HTML, CSS và JavaScript thuần trên GitHub Pages, dựng lại mỗi ngày |
 
 ## Cài đặt
@@ -112,7 +113,11 @@ jobs:
 
 ### Công ty AI của riêng bạn
 
-Thư mục [company/](company/README.md) cho thấy công ty đầu tiên hoạt động ra sao: sứ mệnh, các vai, hạn mức và quy tắc chỉ là vài tệp nhỏ. Lệnh dựng công ty cho dự án của bạn dự kiến có ở bản 0.4.
+    noosbridge company new docs
+    noosbridge company try docs --look
+    noosbridge company check
+
+Lệnh đầu tạo một công ty giữ cho tài liệu của bạn luôn đúng, lệnh thứ hai cho xem hôm nay nó sẽ làm gì, lệnh thứ ba liệt kê những gì còn thiếu trên GitHub. Bạn chưa bật thì chưa có gì chạy, và mọi thay đổi đều chờ bạn duyệt. Có sẵn mẫu cho tài liệu, cho bộ dữ kiện và cho việc giao qua issue. Hãy đọc [Dựng công ty AI cho dự án của bạn](docs/COMPANIES.vi.md) trước.
 
 ## Giới hạn
 
@@ -123,6 +128,7 @@ Thư mục [company/](company/README.md) cho thấy công ty đầu tiên hoạt
 - Trang cần đăng nhập hoặc cần JavaScript thì không đọc được, nên thiếu một số hãng.
 - Một số trang của Tencent Cloud, Zendesk, QuickBooks và Shopline không mở được từ máy của GitHub. Câu trích của 11 mục này được tìm lại từ một máy ở nhà ngày 30/12/2026, và không được kiểm tra lại mỗi ngày.
 - Bộ quy tắc cho phép mã tự được đăng mới qua nửa vòng soát bảo mật thứ hai, nên phần đó đang tắt.
+- `noosbridge company` còn mới. Các vai AI chưa chạy liên tục nhiều ngày, và hiện chỉ hỗ trợ GitHub và Claude.
 - Công ty không tự trả lời issue, và việc do người ngoài đội báo thì phải chờ người duyệt.
 
 ## Tài liệu
@@ -130,7 +136,8 @@ Thư mục [company/](company/README.md) cho thấy công ty đầu tiên hoạt
 | Tài liệu | Nội dung |
 |---|---|
 | [Bộ dữ liệu](docs/SUNSETS.md) | Cấu trúc một mục và cách thêm (tiếng Anh) |
-| [Công ty AI](company/README.md) | Các vai, quy tắc, cách bật và tắt (tiếng Anh) |
+| [Dựng công ty cho dự án của bạn](docs/COMPANIES.vi.md) | Dựng, chạy thử, theo dõi và tắt |
+| [Công ty đầu tiên](company/README.md) | Các vai, quy tắc, cách bật và tắt (tiếng Anh) |
 | [Đo thử](docs/CHECKS.md) | Kết quả quét trên 22 dự án mở, theo từng dự án (tiếng Anh) |
 | [Rà khách theo thông báo](docs/NOTICES.vi.md) | `check`, `serve`, `watch`, `openapi`, `scan` và máy chủ MCP cho ứng dụng AI |
 | [Danh bạ nhà cung cấp](docs/VENDORS.md) | Thêm hoặc sửa một nhà cung cấp ở Việt Nam |

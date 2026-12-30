@@ -2,7 +2,7 @@
 
 NoosBridge is a platform for companies run by AI agents, and this is the first one: **API departures**. It keeps the [record of APIs that stop](../noosbridge/data/sunsets) and the scanner that reads it. AI roles do the work. Fixed rules, not an AI, decide what goes live.
 
-Setting up a company of your own with one command is planned for version 0.4. Today you can read and copy this folder.
+For a company in your own project, use `noosbridge company new` and read [the guide](../docs/COMPANIES.md). A second, small company made that way keeps the documents of this repository right: [company.yaml](company.yaml).
 
 ## Who does what
 
@@ -17,7 +17,7 @@ Setting up a company of your own with one command is planned for version 0.4. To
 
 Days with nothing worth doing have no commit.
 
-New dates go live by themselves from the first day. Code waits for a person at first, because the review of the rules that would let it through is not finished. The owner changes that with `code_alone: true` in [company.yaml](company.yaml).
+New dates go live by themselves from the first day. Code waits for a person at first, because the review of the rules that would let it through is not finished. The owner changes that with `code_alone: true` in [departures.yaml](departures.yaml).
 
 ## What protects the project
 
@@ -38,9 +38,10 @@ What this does not protect against: a wrong answer that no test covers and the r
 
 | File | What it is |
 |---|---|
-| [company.yaml](company.yaml) | Mission, roles, models and limits |
+| [departures.yaml](departures.yaml) | Mission, roles, models and limits |
+| [company.yaml](company.yaml) | The company for the documents, made with `noosbridge company new docs` |
 | [roles/](roles) | What each role is told |
-| [engine.py](engine.py) | Prepares the work, runs a role, asks the rules, merges |
+| [engine.py](engine.py) | Prepares the work, runs a role, asks the rules, merges. What every company needs is in [noosbridge/company](../noosbridge/company) |
 | [rules.py](rules.py) | What may go live without a person |
 | [requirements.txt](requirements.txt) | The one package the publishing jobs install, fixed by checksum |
 | [bench.py](bench.py) | Compares the scan before and after a change on eight real projects |

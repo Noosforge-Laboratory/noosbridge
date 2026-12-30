@@ -29,7 +29,7 @@
 
 ![A real run: four dates found in a small shop, each with the line, the replacement and the quote](docs/images/demo.gif)
 
-> **Status:** v0.3.0, an early version. The scan, the record and the website work. The AI roles of the company are built and tested, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
+> **Status:** v0.4.0, an early version. The scan, the record and the website work. New is `noosbridge company`, which sets up a company for your own project. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
 
 > **Author:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). AI agents write most of this project. They work under the [rules](company/README.md) in this repository.
 
@@ -46,6 +46,7 @@
 | **An open record** | 349 dates of 74 providers, 230 of them still ahead on 30 December 2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE and more |
 | **A website** | [API departures](https://noosforge-laboratory.github.io/noosbridge/), like the board at an airport, with a calendar, RSS and JSON |
 | **A company of AI agents** | Roles that read the providers' pages, record dates, fix bugs, review each other and plan the next tasks. Fixed rules decide what goes live: new dates by themselves, code for now only after a person has said yes |
+| **Your own company** | `noosbridge company new` sets one up in your repository: a check says what is wrong, one AI role repairs it, another one doubts it, and you approve. [How it works](docs/COMPANIES.md) |
 | **For teams with many customers** | [Match a partner's notice against your customer list](docs/NOTICES.md), with a reason for each customer |
 
 **Every date has a proof.** An entry holds a short quote from the provider's own page. A program finds that quote again before the entry goes live, and every day after that where the provider lets it. An AI agent that had not collected them checked 30 random entries again from scratch: all 30 dates were right, and 7 entries had a weak pattern or note, which are fixed.
@@ -75,7 +76,7 @@ flowchart LR
 |---|---|
 | Record | One YAML file per provider in [noosbridge/data/sunsets](noosbridge/data/sunsets) |
 | Scan | Python standard library, plus PyYAML. It reads files and never runs your code |
-| Company | GitHub Actions and [one Python file](company/engine.py). The AI roles have no shell, no web and no GitHub token |
+| Companies | GitHub Actions, a [common engine](noosbridge/company) and [one Python file](company/engine.py) for the first company. The AI roles have no shell, no web and no GitHub token |
 | Website | Plain HTML, CSS and JavaScript on GitHub Pages, built again every day |
 
 ## Install
@@ -112,7 +113,11 @@ jobs:
 
 ### Your own AI company
 
-You can read how the first company works in [company/](company/README.md): its mission, roles, limits and rules are a few small files. A command that sets up a company for your own project is planned for version 0.4.
+    noosbridge company new docs
+    noosbridge company try docs --look
+    noosbridge company check
+
+The first command writes a company that keeps your documents right, the second one shows what it would work on today, and the third one lists what is still missing on GitHub. Nothing starts before you switch it on, and every change waits for your approval. There are templates for documents, for records of facts and for tasks from issues. Read [A company for your project](docs/COMPANIES.md) first.
 
 ## Limits
 
@@ -123,6 +128,7 @@ You can read how the first company works in [company/](company/README.md): its m
 - Pages that need a login or JavaScript cannot be read, so some providers are left out.
 - Some pages of Tencent Cloud, Zendesk, QuickBooks and Shopline do not open on the computers of GitHub. The quotes of these 11 entries were found from a computer at home on 30 December 2026, and are not checked again every day.
 - The rules that would let code go live without a person have had only half of their second security review, so that is switched off.
+- `noosbridge company` is new. Its AI roles have not run for days on end yet, and only GitHub and Claude are supported.
 - The company cannot answer issues by itself, and work on an issue from outside the team waits for a person.
 
 ## Documentation
@@ -130,7 +136,8 @@ You can read how the first company works in [company/](company/README.md): its m
 | Document | Content |
 |---|---|
 | [The record](docs/SUNSETS.md) | The format of an entry, and how to add one |
-| [The company](company/README.md) | Roles, rules, and how to switch it on and off |
+| [A company for your project](docs/COMPANIES.md) | Set one up, try it, watch it, stop it |
+| [The first company](company/README.md) | Roles, rules, and how to switch it on and off |
 | [Checks](docs/CHECKS.md) | The scan on 22 open projects, project by project |
 | [Customer notices](docs/NOTICES.md) | `check`, `serve`, `watch`, `openapi`, `scan` and the MCP server for AI apps |
 | [Vendors in Vietnam](docs/VENDORS.md) | Add or correct a vendor (in Vietnamese) |

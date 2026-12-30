@@ -1,0 +1,11 @@
+about: What this file collects, in one sentence.
+# The pages that are watched. Every entry needs a source on one of these hosts.
+pages: []
+# A line on these pages with one of these words needs an entry, or a text under `ignore`. A regular expression.
+look_for: ""
+ignore: []
+entries: []
+# - id: example-1
+#   title: The fact in one plain sentence.
+#   quote: The words of the page, letter by letter
+#   source: https://example.com/page
