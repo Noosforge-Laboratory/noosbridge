@@ -95,6 +95,19 @@ sunsets:
       context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
       unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI_ENDPOINT, AzureKeyCredential]
     checked: 2026-12-30
+  - id: gpt-4o-mini-transcribe-2025-03-20
+    title: Snapshot gpt-4o-mini-transcribe-2025-03-20
+    kind: model
+    date: 2027-01-20
+    quote: "Jan 20, 2027 | gpt-4o-mini-transcribe-2025-03-20 | Deprecated | gpt-4o-mini-transcribe-2025-12-15"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-4o-mini-transcribe-2025-12-15
+    note: The replacement stops on February 26, 2027. gpt-transcribe lasts longer.
+    find:
+      tokens: [gpt-4o-mini-transcribe-2025-03-20]
+      context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]
+      unless: [openai.azure.com, AzureOpenAI, AzureChatOpenAI, AZURE_OPENAI_ENDPOINT, AzureKeyCredential]
+    checked: 2026-12-30
   - id: whisper-1
     title: Transcription models whisper-1, gpt-4o-transcribe and gpt-4o-mini-transcribe
     kind: model
@@ -102,7 +115,6 @@ sunsets:
     quote: "Feb 26, 2027 | whisper-1 | Deprecated | gpt-live-transcribe or gpt-transcribe | Aug 26, 2026"
     source: https://developers.openai.com/api/docs/deprecations
     instead: gpt-live-transcribe or gpt-transcribe
-    note: The older snapshot gpt-4o-mini-transcribe-2025-03-20 already stops on January 20, 2027.
     find:
       tokens: [whisper-1, gpt-4o-transcribe, gpt-4o-transcribe-diarize, gpt-4o-mini-transcribe, gpt-4o-mini-transcribe-2025-12-15]
       context: [api.openai.com, import openai, from openai import, openai.OpenAI, new OpenAI, "OpenAI::Client", openai.NewClient, com.openai, langchain_openai, "@langchain/openai", "@ai-sdk/openai", OPENAI_API_KEY]

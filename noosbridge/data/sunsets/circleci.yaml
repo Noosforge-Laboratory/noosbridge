@@ -9,6 +9,7 @@ ignore:
   - image.tag
   - kong image
   - circleci/kong
+  - (deprecated, removed 1 Feb 2027)  # the endpoints of api-v1-trigger-rerun
 sunsets:
   - id: tests-run-command
     title: The command "circleci tests run"

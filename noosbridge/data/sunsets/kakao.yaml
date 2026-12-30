@@ -5,6 +5,7 @@ pages:
   - https://devtalk.kakao.com/c/notice/108
 ignore:
   - "2027년 4월 2일(금) 제공 종료됩니다. 종료에 앞서 2027년 1월 2일(토)부터 신규 이용을 중단" # Daum Search closes to new users; both dates are pinned so a changed end date still shows
+  - 신규 제휴 신청을 2027년 1월 24일(일)부터 중단  # the bot API only closes to new partners
 sunsets:
   - id: shipping-address-v1
     title: Retrieve shipping address API v1

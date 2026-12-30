@@ -6,6 +6,7 @@ pages:
 ignore:  # GovCloud rows, and the date on which Claude Opus 4.5 only gets more expensive
   - us-gov-
   - February 23, 2027
+  - October 8, 2026 | April 8, 2027 | January 8, 2027  # Claude Sonnet 4.5 gets more expensive on the last of these days
 sunsets:
   - id: claude-opus-4-1
     title: Claude Opus 4.1 on Bedrock
@@ -124,4 +125,12 @@ sunsets:
     note: From February 23, 2027 the price may be higher.
     find:
       tokens: ["anthropic.claude-opus-4-5-20251101-v1:0"]
+    checked: 2026-12-30
+  - id: marengo-embed-3-0-seoul
+    title: TwelveLabs Marengo Embed 3.0 on Bedrock, only in Seoul (ap-northeast-2)
+    kind: model
+    date: 2027-03-22
+    quote: "twelvelabs.marengo-embed-3-0-v1:0 | ap-northeast-2 | September 22, 2026 | March 22, 2027"
+    source: https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html
+    note: The scan does not look for it, because other regions keep the model.
     checked: 2026-12-30

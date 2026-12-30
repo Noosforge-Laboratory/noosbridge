@@ -89,3 +89,53 @@ sunsets:
     find:
       packages: ["go:github.com/aws/aws-sdk-go"]
     checked: 2026-12-30
+  - id: devops-guru
+    title: "Amazon DevOps Guru"
+    kind: api
+    date: 2027-09-29
+    quote: "Amazon DevOps Guru | September 29, 2026 | September 29, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: backint-sap-ase
+    title: "AWS Backint Agent for SAP ASE"
+    kind: sdk
+    date: 2027-09-29
+    quote: "AWS Backint Agent for SAP ASE | September 29, 2026 | September 29, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: ams-advanced
+    title: "AWS Managed Services (AMS) Advanced"
+    kind: feature
+    date: 2027-06-30
+    quote: "AWS Managed Services (AMS) Advanced | June 30, 2026 | June 30, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    instead: AMS Accelerate, AWS Support Plan (Unified Operations) or a partner
+    checked: 2026-12-30
+  - id: repost-private
+    title: "AWS re:Post Private"
+    kind: api
+    date: 2027-06-30
+    quote: "AWS re:Post Private | June 30, 2026 | June 30, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: rds-custom-oracle
+    title: "Amazon RDS Custom for Oracle"
+    kind: feature
+    date: 2027-03-31
+    quote: "Amazon RDS Custom for Oracle | March 31, 2026 | March 31, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: service-management-connector
+    title: "AWS Service Management Connector"
+    kind: feature
+    date: 2027-03-31
+    quote: "AWS Service Management Connector | March 31, 2026 | March 31, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: mgn-agentless
+    title: "Agentless replication in AWS Transform MGN"
+    kind: feature
+    date: 2027-12-15
+    quote: "Agentless replication feature on AWS Transform MGN | December 15, 2026 | December 15, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30

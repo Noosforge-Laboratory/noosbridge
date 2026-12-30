@@ -106,7 +106,12 @@ def read(args) -> int:
 
 def _covers(s: registry.Sunset, line: str) -> bool:
     names = (s.quote, *s.find.tokens, *(registry.PACKAGE.fullmatch(p)["name"].partition(":")[2] for p in s.find.packages))
-    return any(name.lower() in line.lower() for name in names)
+    low = line.lower()
+    if any(name.lower() in low for name in names):
+        return True
+    # The overview page of a provider often has the title and not the quote, which is from a page of details. Models are too much alike for that.
+    words = set() if s.find.tokens else set(re.findall(r"[\w.-]{4,}|[\w.-]*\d[\w.-]*", s.title.lower()))
+    return sum(w in low for w in words) >= max(1, 0.6 * len(words)) and all(w in low for w in words if re.search(r"\d", w))
 
 
 def look(providers, pages, today: dt.date) -> tuple[list, list, dict]:

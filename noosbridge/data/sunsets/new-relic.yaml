@@ -5,6 +5,8 @@ pages:
   - https://docs.newrelic.com/eol/
 ignore:
   - December 23, 2026 | June 22, 2027
+  - December 15, 2026 | July 15, 2027  # the title of the notice is in the next line, and both are recorded
+  - July 28, 2026 | July 31, 2027
 sunsets:
   - id: rest-api-v2
     title: New Relic REST API v2 and Deployments v0 API

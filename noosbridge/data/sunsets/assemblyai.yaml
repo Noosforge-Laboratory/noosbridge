@@ -3,6 +3,8 @@ category: ai
 homepage: https://www.assemblyai.com
 pages:
   - https://www.assemblyai.com/docs/deprecations
+ignore:
+  - universal-3-5-pro | Deprecated | November 17, 2026 | February 1, 2027 | assemblyai-stt-3-7-realtime-agent  # in the note of universal-3-5-pro
 sunsets:
   - id: voice-agent-api
     title: Voice Agent API
@@ -22,6 +24,17 @@ sunsets:
     note: The provider calls the date tentative. Requests then go to the replacement instead of failing.
     find:
       tokens: [universal-streaming-english, universal-streaming-multilingual]
+    checked: 2026-12-30
+  - id: universal-3-pro
+    title: Universal-3 Pro for recorded audio
+    kind: model
+    date: 2027-02-01
+    quote: "universal-3-pro | Deprecated | November 17, 2026 | February 1, 2027 | assemblyai-stt-3-7"
+    source: https://www.assemblyai.com/docs/deprecations
+    instead: assemblyai-stt-3-7
+    note: The provider calls the date tentative.
+    find:
+      tokens: [universal-3-pro]
     checked: 2026-12-30
   - id: universal-3-5-pro
     title: Universal-3.5 Pro for recorded audio

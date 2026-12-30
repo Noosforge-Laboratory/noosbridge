@@ -9,6 +9,8 @@ ignore:
   - Existing blueprint assignments
   - Phase 3
   - postponed the retirement
+  - Phase 4 (retired, January 31, 2027)
+  - Preview, retiring Jan 31, 2027
 sunsets:
   - id: document-intelligence-v3.0
     title: Document Intelligence (Form Recognizer) REST API v3.0 (2022-08-31)
