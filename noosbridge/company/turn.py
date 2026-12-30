@@ -40,8 +40,8 @@ def claude(folder: str | Path, prompt: str, *flags: str, seconds: int = 1500) ->
     return found
 
 
-def turn(name: str, role: dict, text: str, prompt: str, folder: str | Path, out: Path, limits: dict, schema: dict | None = None, local: bool = False) -> dict:
-    """role: model, turns, usd and write. Leaves answer.md, answer.json (with a schema) and usage.json in `out`.
+def turn(name: str, role: dict, text: str, prompt: str, folder: str | Path, out: Path, limits: dict, schema: dict | None = None, local: bool = False, tools=None) -> dict:
+    """role: model, turns, usd and write. tools: gives the flags for tools of other services, and is asked only when the role really starts. Leaves answer.md, answer.json (with a schema) and usage.json in `out`.
     Gives ran (it worked and finished), rested (it did not start), spent (it used up its turns or its money before the end) and passed (a reviewer found nothing)."""
     out.mkdir(parents=True, exist_ok=True)
     rest = {"ran": False, "rested": True, "spent": False, "passed": False}
@@ -58,6 +58,8 @@ def turn(name: str, role: dict, text: str, prompt: str, folder: str | Path, out:
              "--append-system-prompt", text, "--model", role["model"], "--effort", "high", "--max-turns", str(role["turns"]), "--max-budget-usd", str(role["usd"])]
     if schema:
         flags += ["--json-schema", json.dumps(schema)]
+    if tools:
+        flags += tools()
     started = time.time()
     found = claude(folder, prompt, *flags)
     result = found["result"]

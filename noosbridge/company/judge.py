@@ -7,8 +7,10 @@ is never touched.
 import re
 from collections import Counter
 
-from .. import registry
+from .. import InputError, registry
+from . import tools
 from .config import Line
+from .hub import HIDDEN, SECRET
 
 # Settings that tools obey, in any folder. A change there is refused, and no later step even unpacks it.
 MACHINERY = (r"(?:\.github|company)/|(?:.*/)?(?:\.[^/]*(?:/|$)|CLAUDE\.md$|AGENTS\.md$|GEMINI\.md$|action\.ya?ml$|pyproject\.toml$|pytest\.ini$|tox\.ini$|setup\.(?:py|cfg)$)|"
@@ -18,7 +20,6 @@ WORDS = re.compile(r".*\.(?:md|txt|rst|csv|ya?ml|json)", re.I)
 # Files with such an ending that a program obeys all the same.
 SETTINGS = re.compile(r"(?:.*/)?(?:[^/]*(?:config|settings|compose|lock|package|manifest|workflow|pipeline|schema|requirements|constraints)[^/]*|_[^/]*|mkdocs\.ya?ml|composer\.json|"
                       r"vercel\.json|netlify\.\w+|openapi\.\w+|renovate\.json|tasks\.json|launch\.json|CMakeLists\.txt|robots\.txt|codecov\.ya?ml|book\.\w+)", re.I)
-SECRET = re.compile(r"sk-ant-|gh[pousr]_\w{20}|github_pat_|hf_\w{20}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")
 LINK = re.compile(r"(?:https?|ftp|wss?|git\+\w+|ssh|file|data|javascript):\\*/?|\\*/\\*/(?=[\w-]+\.)|www\.|\b(?:pip|pipx|uvx?|npm|npx|curl|wget)\s+(?:install|tool|run|-|https?)", re.I)
 ADDRESS = re.compile(r"(?<![\w.])(?:https?:)?//([\w-]+(?:\.[\w-]+)*\.[a-z]{2,})(?::\d+)?(/[\w.~-]*)?", re.I)
 TAG = re.compile(r"<[a-z!/?][^<>]*>?", re.I)
@@ -54,6 +55,14 @@ def judge(line: Line, files: dict[str, tuple[str | None, str | None]], modes: se
     if not line.alone:
         person.append("company.yaml says that this line waits for a person")
     for path, (before, after) in files.items():
+        if path.startswith(tools.CALLS):
+            try:
+                calls = tools.judge(line, path, before, after)
+            except InputError as e:
+                refuse.append(str(e))
+            else:
+                person.append("after your yes it calls other services: " + ", ".join(dict.fromkeys(f"{c['service']} {c['tool']}" for c in calls)))
+            continue
         if CLOSED.match(path) or not inside(path, line.may_change):
             refuse.append(f"{path} is not in may_change, or belongs to the machinery")
             continue
@@ -69,7 +78,7 @@ def judge(line: Line, files: dict[str, tuple[str | None, str | None]], modes: se
         if not WORDS.fullmatch(path) or SETTINGS.fullmatch(path):
             person.append(f"{path} is code or a setting, and those always wait for a person")
             continue
-        if "\0" in after or re.search(r"[\u202a-\u202e\u2066-\u2069\u200b-\u200f\ufeff]", fresh):
+        if "\0" in after or HIDDEN.search(fresh):
             person.append(f"{path} contains signs that nobody can see")
         strange = addresses(fresh) - known
         if strange or LINK.search(ADDRESS.sub(" ", fresh)):

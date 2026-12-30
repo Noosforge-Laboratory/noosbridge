@@ -29,7 +29,7 @@
 
 ![Một lần chạy thật: tìm ra bốn mốc ngày trong một cửa hàng nhỏ, kèm dòng mã, thứ thay thế và câu trích](docs/images/demo.gif)
 
-> **Trạng thái:** v0.4.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Bản này thêm `noosbridge company`, lệnh dựng công ty cho dự án của chính bạn. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
+> **Trạng thái:** v0.5.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Bản này thêm bảng điều khiển các công ty, và cho vai AI dùng công cụ của dịch vụ khác. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
 
 > **Tác giả:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). Phần lớn dự án do AI viết, theo [bộ quy tắc](company/README.md) nằm ngay trong kho mã này.
 
@@ -47,6 +47,8 @@
 | **Trang web** | [API departures](https://noosforge-laboratory.github.io/noosbridge/vi/), giống bảng giờ ở sân bay, có lịch, RSS và JSON |
 | **Công ty gồm các AI** | Các vai AI đọc trang của hãng, ghi ngày, sửa lỗi, soát lỗi của nhau và tự tìm việc tiếp theo. Quy tắc cố định quyết định thứ gì được đăng: ngày mới thì tự đăng, còn mã nguồn hiện vẫn chờ người duyệt |
 | **Công ty của riêng bạn** | `noosbridge company new` dựng một công ty trong kho mã của bạn: lệnh kiểm nói điều gì sai, một vai AI sửa, vai khác soi lại, và bạn duyệt. [Cách hoạt động](docs/COMPANIES.vi.md) |
+| **Bảng điều khiển** | `noosbridge serve` cho xem mọi công ty trên máy bạn: việc chờ duyệt kèm thay đổi và bằng chứng, các lượt chạy gần nhất, phần gói Claude đã dùng. Duyệt, từ chối, tắt ngay ở đó |
+| **Công cụ qua MCP** | Vai AI hỏi được GitHub, Hugging Face và dịch vụ khác. Thứ chúng muốn ghi hoặc gửi thì chờ bạn đồng ý, rồi một bước không có AI mới thực hiện |
 | **Cho đội có nhiều khách** | [Rà thông báo của đối tác với danh sách khách](docs/NOTICES.vi.md), khách nào cũng có lý do |
 
 **Ngày nào cũng có bằng chứng.** Mỗi mục có một câu trích ngắn từ chính trang của hãng. Một chương trình phải tìm lại được câu đó trước khi mục được đăng, và kiểm tra lại mỗi ngày nếu hãng cho đọc. Một AI không tham gia thu thập đã kiểm tra lại từ đầu 30 mục ngẫu nhiên: cả 30 ngày đều đúng, 7 mục có mẫu tìm hoặc ghi chú chưa tốt và đã được sửa.
@@ -116,8 +118,11 @@ jobs:
     noosbridge company new docs
     noosbridge company try docs --look
     noosbridge company check
+    noosbridge serve
 
-Lệnh đầu tạo một công ty giữ cho tài liệu của bạn luôn đúng, lệnh thứ hai cho xem hôm nay nó sẽ làm gì, lệnh thứ ba liệt kê những gì còn thiếu trên GitHub. Bạn chưa bật thì chưa có gì chạy, và mọi thay đổi đều chờ bạn duyệt. Có sẵn mẫu cho tài liệu, cho bộ dữ kiện và cho việc giao qua issue. Hãy đọc [Dựng công ty AI cho dự án của bạn](docs/COMPANIES.vi.md) trước.
+Lệnh đầu tạo một công ty giữ cho tài liệu của bạn luôn đúng, lệnh thứ hai cho xem hôm nay nó sẽ làm gì, lệnh thứ ba liệt kê những gì còn thiếu trên GitHub. Lệnh cuối mở bảng điều khiển. Bạn chưa bật thì chưa có gì chạy, và mọi thay đổi đều chờ bạn duyệt. Có sẵn mẫu cho tài liệu, cho bộ dữ kiện, cho việc giao qua issue và cho việc trả lời issue. Hãy đọc [Dựng công ty AI cho dự án của bạn](docs/COMPANIES.vi.md) trước.
+
+![Bảng điều khiển với dữ liệu ví dụ: một thay đổi chờ duyệt, kèm câu trả lời issue chỉ được gửi sau khi đồng ý](docs/images/panel.vi.png)
 
 ## Giới hạn
 
@@ -129,7 +134,7 @@ Lệnh đầu tạo một công ty giữ cho tài liệu của bạn luôn đún
 - Một số trang của Tencent Cloud, Zendesk, QuickBooks và Shopline không mở được từ máy của GitHub. Câu trích của 11 mục này được tìm lại từ một máy ở nhà ngày 30/12/2026, và không được kiểm tra lại mỗi ngày.
 - Bộ quy tắc cho phép mã tự được đăng mới qua nửa vòng soát bảo mật thứ hai, nên phần đó đang tắt.
 - `noosbridge company` còn mới. Các vai AI chưa chạy liên tục nhiều ngày, và hiện chỉ hỗ trợ GitHub và Claude.
-- Công ty không tự trả lời issue, và việc do người ngoài đội báo thì phải chờ người duyệt.
+- Công ty không bao giờ tự trả lời issue: nó chỉ soạn, còn người gửi. Việc do người ngoài đội báo thì phải chờ người duyệt.
 
 ## Tài liệu
 

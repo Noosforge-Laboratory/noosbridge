@@ -28,6 +28,7 @@ noosbridge company check
 | `docs` | Keeps documents right: dead and moved links, files and options that no longer exist, translations with missing parts | The check finds fewer problems and no new one |
 | `record` | Keeps facts from public pages, each with the words that prove it | Every quote is found again on its page |
 | `tasks` | Does what you write in issues with the label `company: tasks` | Nothing can, so you approve every change |
+| `answers` | Drafts an answer when you write "Draft an answer to issue 12" in an issue with the label `company: answers` | Nothing can, so each answer is sent only after your yes |
 
 One company can have several lines of work: run `new` again with another template. For your own check, change `check` in `company/company.yaml` to any command that ends with 0 when nothing is wrong, and with 1 after printing one problem per line. After a change of that file run `noosbridge company sync`.
 
@@ -53,12 +54,42 @@ A task is worked on only when the owner, a member of the organization or a colla
 
 With `tests: tests.yml` a line also starts your own workflow on the change, before you have seen it. Name one that uses no secrets.
 
+## Tools of other services
+
+A line of work can use tools of other services through [MCP](https://modelcontextprotocol.io). You name each tool in `company/company.yaml`:
+
+```yaml
+    tools:
+      github:
+        server: https://api.githubcopilot.com/mcp/x/issues
+        token: GITHUB_TOKEN
+        read: [issue_read, list_issues]
+        propose: [add_issue_comment]
+      huggingface:
+        server: https://huggingface.co/mcp
+        read: [hub_repo_details, hf_fs]
+```
+
+- A tool under `read` answers at once. The service has to declare that the tool only reads, otherwise the role does not start.
+- A tool under `propose` does nothing at first. The call is written into the pull request, where you read every word of it. After you merge, a job without AI makes the call once. If it fails, nothing is tried again by itself.
+- The role never holds a token. A program of NoosBridge stands between the role and the service, passes on only the tools you named, and writes down what was asked.
+- `token` is the name of a secret on GitHub, never the token itself. `GITHUB_TOKEN` is there in every workflow, and after a merge it can only write to issues. For another service, store a token that can only read in the environment `company`, and one that may write in `company-tools`. `noosbridge company check` prints the commands.
+- A question leaves your project. In a private repository, connect only services that you would show the project to.
+
+To try such a line on your machine, install NoosBridge with its MCP part. `try` asks the services, but makes none of the proposed calls:
+
+    uv tool install "noosbridge[mcp] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
+    GITHUB_TOKEN=$(gh auth token) noosbridge company try answers --task "Draft an answer to issue 12"
+
 ## Watch it, stop it
 
+    noosbridge serve
     noosbridge company status
     gh variable set COMPANY --body off
 
-The first command shows the last runs, what waits for you and what could not be solved. The second one stops all lines. For a trial, set the variable `COMPANY_UNTIL` to the last day, such as `2027-01-31`. The company also rests by itself when 75% of the weekly limit of your plan is used; `limits` in `company/company.yaml` changes that.
+The first command opens NoosBridge in your browser. Under AI companies it lists every company you have used on this machine: what waits for you with its change, tests and reasons, the last runs, and how much of your Claude plan the roles used. You approve, refuse, switch on and switch off there. The page works only on this machine and with your own account of `gh`. What you approve is exactly what you saw: when the change is replaced meanwhile, the page asks you to read it again.
+
+The second command shows the last runs, what waits for you and what could not be solved. The third one stops all lines. For a trial, set the variable `COMPANY_UNTIL` to the last day, such as `2027-01-31`. The company also rests by itself when 75% of the weekly limit of your plan is used; `limits` in `company/company.yaml` changes that.
 
 ## From another AI app
 
@@ -74,4 +105,4 @@ No tool approves a change or switches a company on or off.
 - Private repositories use up the minutes of your GitHub plan. Public ones run for free.
 - A check proves only what it looks at. `docs` does not know whether a sentence is true.
 - Pages that need a login or JavaScript cannot be read by `docs` and `record`.
-- Texts from pages and issues can try to steer a role. The roles cannot send anything, and the rules do not listen to them, but read a change before you approve it.
+- Texts from pages, issues and tools can try to steer a role. A role cannot send anything by itself, and the rules do not listen to such texts, but read a change and its calls before you approve them.

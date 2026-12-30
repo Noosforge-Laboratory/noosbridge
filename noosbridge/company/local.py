@@ -6,15 +6,16 @@ import shutil
 import subprocess
 import tempfile
 import zlib
+from dataclasses import replace
 from importlib import resources
 from pathlib import Path
 
 from .. import InputError
-from . import config, cycle, hub, judge, turn, workflow
+from . import config, cycle, hub, judge, tools, turn, workflow
 
 DRAFTS = "company-work/tasks"  # where an AI app leaves tasks for a person to read
 TEMPLATES = {"docs": "keeps links, files, options and translations in the documents right", "record": "keeps facts from public pages, each with the words that prove it",
-             "tasks": "does the tasks that you write in issues; you approve every change"}
+             "tasks": "does the tasks that you write in issues; you approve every change", "answers": "drafts answers to issues; each is sent only after your yes"}
 
 
 def _git(root: Path, *args: str, check: bool = False) -> str:
@@ -81,7 +82,7 @@ def new(args) -> int:
     if name == "docs" and not _places(root):
         raise InputError("This project has no README.md and no docs folder yet, so there is nothing to keep right.")
     base = _base(root)
-    places = {"docs": _places(root), "tasks": _sources(root) or ["src/"]}.get(name, [])
+    places = {"docs": _places(root), "tasks": _sources(root) or ["src/"], "answers": [p for p in _places(root) if p.endswith("/")] or ["docs/"]}.get(name, [])
     minute = zlib.crc32(f"{repo or root.name}/{name}".encode()) % 50 + 5  # not all companies of the world in the same minute
     block = _template(f"{name}.yaml").format(places=" ".join(p.rstrip("/") for p in places), list=", ".join(places), minute=minute)
     if file.is_file():
@@ -118,23 +119,22 @@ def _sync(root: Path, company: config.Company, engine: str | None) -> None:
     step = engine or workflow.engine()
     if not re.fullmatch(r"[\w.-]+/[\w./-]+@[\w./-]+(  # \S+)?", step):
         raise InputError("--engine looks like owner/repository/step@version")
-    old = 0
-    for line in company.work.values():
-        path = root / workflow.path(line)
-        text = workflow.render(company, line, root, step)
+    old, wanted = 0, workflow.files(company, root, step)
+    for name, text in wanted.items():
+        path = root / name
         old += path.is_file() and path.read_text("utf-8") == text
         if not path.is_file() or path.read_text("utf-8") != text:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, "utf-8", newline="\n")
-            print(f"wrote {workflow.path(line)}")
-    if old == len(company.work):
+            print(f"wrote {name}")
+    if old == len(wanted):
         print("The workflows are up to date.")
     for name in _strays(root, company):
         print(f"{name} belongs to no line of work any more. Delete it when you do not need it.")
 
 
 def _strays(root: Path, company: config.Company) -> list[str]:
-    known = {workflow.path(x) for x in company.work.values()}
+    known = workflow.files(company, root, "")
     return [n for f in sorted((root / ".github/workflows").glob("company-*.yml")) if (n := f.relative_to(root).as_posix()) not in known and f.read_text("utf-8", "replace").startswith("# Made by `noosbridge company sync`")]
 
 
@@ -157,6 +157,8 @@ def attempt(args) -> int:
     names = [n for n in dict.fromkeys(listed) if n and (root / n).is_file() and not (root / n).is_symlink()]
     if not names:
         raise InputError("Git keeps no files here yet. Run `git add` for the files of the project first.")
+    if line.tools and not args.look:
+        tools.offer(line)  # says now what is missing, and not after the first turn has begun
     with tempfile.TemporaryDirectory(prefix="company-", ignore_cleanup_errors=True) as tmp:
         copy, aside = Path(tmp, root.name or "project"), Path(tmp, "aside")
         for n in names:
@@ -166,12 +168,12 @@ def attempt(args) -> int:
             _git(copy, *command, check=True)
         os.chdir(copy)
         try:
-            return _attempt(company, line, copy, aside, root / "company-work/try" / line.name, args)
+            return _attempt(company, line, copy, aside, root / "company-work/try" / line.name, args, repository(root))
         finally:
             os.chdir(root)
 
 
-def _attempt(company: config.Company, line: config.Line, copy: Path, aside: Path, keep: Path, args) -> int:
+def _attempt(company: config.Company, line: config.Line, copy: Path, aside: Path, keep: Path, args, repo: str = "") -> int:
     work = cycle.WORK
     before = cycle.find(line, copy, work / "material")
     print(*[f"- {p}" for p in before], sep="\n")
@@ -188,7 +190,7 @@ def _attempt(company: config.Company, line: config.Line, copy: Path, aside: Path
     def role(which: str) -> dict:
         shutil.move(copy / ".git", aside / "git")  # Git reads commands from there, so it is out of reach meanwhile
         try:
-            return cycle.ask(line, which, aside, copy, aside / which, company.limits, local=True)
+            return cycle.ask(line, which, aside, copy, aside / which, company.limits, local=True, repo=repo)
         finally:
             shutil.rmtree(copy / ".git", ignore_errors=True)
             shutil.move(aside / "git", copy / ".git")
@@ -199,6 +201,11 @@ def _attempt(company: config.Company, line: config.Line, copy: Path, aside: Path
         return 1
     out = aside / "writer"
     subprocess.run(["git", "add", "-A"], check=True)
+    if (out / "calls.json").is_file():
+        waiting = copy / tools.CALLS / f"{line.name}-0-0.json"
+        waiting.parent.mkdir(exist_ok=True)
+        shutil.copy2(out / "calls.json", waiting)
+        subprocess.run(["git", "add", "-f", str(waiting)], check=True)
     subprocess.run(["git", "reset", "-q", "HEAD", "--", "company-work"], check=True)
     patch = subprocess.run(["git", "diff", "--cached", "--binary", "HEAD"], check=True, capture_output=True).stdout
     keep.mkdir(parents=True, exist_ok=True)
@@ -213,7 +220,7 @@ def _attempt(company: config.Company, line: config.Line, copy: Path, aside: Path
     if refuse:
         print("On GitHub this would be refused:\n" + "\n".join(f"- {x}" for x in refuse))
         return 1
-    good, _, proof = cycle.verdict(line, was, cycle.find(line, copy, work / "material-after"))
+    good, _, proof = cycle.verdict(line, was, cycle.find(line, copy, work / "material-after"), bool(calls := tools.of(line, files)))
     print(proof)
     if not good:
         print("\nOn GitHub this would not go on: the check does not find it better.")
@@ -227,6 +234,8 @@ def _attempt(company: config.Company, line: config.Line, copy: Path, aside: Path
         print(f"- {p['file']}: {p['input']} -> {p['goes_wrong']}")
     person += ([] if review["passed"] else ["the reviewer still sees a problem" if review["ran"] else "there is no review"]) + (["no program can prove that a task is done"] if line.tasks else [])
     print("\nOn GitHub this would " + ("wait for a person, because:\n" + "\n".join(f"- {x}" for x in dict.fromkeys(person)) if person else "go live by itself."))
+    if calls:
+        print(f"\nAfter a yes these calls would be made. Here nothing was called:\n{tools.tell(calls)}")
     print(f"\nThe change is in {keep.relative_to(keep.parents[2]).as_posix()}/change.patch. To use it: git apply company-work/try/{line.name}/change.patch")
     return 0
 
@@ -254,17 +263,26 @@ def check(args) -> int:
         return bool(good)
     print(f"{company.name}: {', '.join(company.work)}\n")
     step, versions = f"{workflow.HOME}/step@x", set()
-    for line in company.work.values():
-        path = root / workflow.path(line)
-        text = path.read_text("utf-8") if path.is_file() else ""
+    for name, wanted in workflow.files(company, root, step).items():
+        text = (root / name).read_text("utf-8") if (root / name).is_file() else ""
         versions.add(workflow.used(text))
-        need(workflow.same(text, workflow.render(company, line, root, step)), f"{workflow.path(line)} fits to {config.FILE}", "noosbridge company sync")
+        need(workflow.same(text, wanted), f"{name} fits to {config.FILE}", "noosbridge company sync")
+    for line in company.work.values():
         for name, why in ((line.tests, "tests"), *((w, "after_merge") for w in line.after_merge)):
             if name:
                 file = root / ".github/workflows" / name
                 need(file.is_file() and "workflow_dispatch" in file.read_text("utf-8", "replace"), f"{name} ({why}) can be started by hand", f"Add `workflow_dispatch:` under `on:` in .github/workflows/{name}")
         for place in line.may_change:
             need((root / place).exists(), f"{place} is there, for the line {line.name}", f"Create {place}, or take it out of may_change in {config.FILE}")
+        for service in line.tools:
+            if service.token and not os.environ.get(service.token):
+                print(f"         {service.name} was not asked, because {service.token} is not on this machine")
+                continue
+            try:
+                tools.offer(replace(line, tools=(service,)))
+                need(True, f"{service.name} has the tools of the line {line.name}", "")
+            except InputError as e:
+                need(False, f"{service.name} has the tools of the line {line.name}", str(e))
     if own := {v for v in versions if v}:
         print(f"         the workflows run NoosBridge {', '.join(sorted(own))}; `noosbridge company sync` moves them to this version")
     for name in _strays(root, company):
@@ -275,7 +293,7 @@ def check(args) -> int:
     info = _gh("api", f"repos/{repo}")
     if not need(isinstance(info, dict), "this machine can ask GitHub", "gh auth login"):
         return _end(gaps)
-    paths = [config.FILE, *map(workflow.path, company.work.values())]
+    paths = [config.FILE, *workflow.files(company, root, step)]
     here = {p: (root / p).read_text("utf-8").replace("\r", "") if (root / p).is_file() else "" for p in paths}
     need(all(_gh_file(repo, p, company.base) == text for p, text in here.items()), f"the branch {company.base} on GitHub has the same files", f"git add company .github .gitignore && git commit -m \"Add the company\" && git push origin {company.base}")
     need(info["default_branch"] == company.base, f"{company.base} is the default branch, where GitHub looks for schedules", f"Write base: {info['default_branch']} in {config.FILE}, then noosbridge company sync")
@@ -284,12 +302,23 @@ def check(args) -> int:
     need(rights.get("can_approve_pull_request_reviews"), "workflows may open pull requests",
          f"gh api -X PUT repos/{repo}/actions/permissions/workflow -f default_workflow_permissions={rights.get('default_workflow_permissions', 'read')} -F can_approve_pull_request_reviews=true\n"
          "      (when the organization forbids it, its owner allows it first under Settings > Actions > General)")
-    secrets = {s["name"]: where for where in ("", "/environments/company") for s in (_gh("api", f"repos/{repo}{where or '/actions'}/secrets") or {}).get("secrets", [])}
+    def stored(environment: str) -> set[str]:
+        return {s["name"] for where in ("/actions", f"/environments/{environment}") for s in (_gh("api", f"repos/{repo}{where}/secrets") or {}).get("secrets", [])}
     # In a private repository an environment keeps secrets only on paid plans, so there the secret belongs to the repository.
     where = "" if info.get("private") else " --env company"
     fix = ("claude setup-token      (in another terminal; it prints a token of your Claude plan)\n      " + (f"gh api -X PUT repos/{repo}/environments/company --silent\n      " if where else "")
            + f"gh secret set {turn.TOKEN}{where} --repo {repo}")
+    secrets = stored("company")
     need(turn.TOKEN in secrets, "the AI roles have a token of your Claude plan", fix)
+    services = [s for x in company.work.values() for s in x.tools if s.token and s.token != "GITHUB_TOKEN"]
+    for s in services:
+        need(s.token in secrets, f"the AI roles can ask {s.name}", f"gh secret set {s.token}{where} --repo {repo}      (for {s.name}: one that can only read)")
+    if later := [s for s in services if s.propose]:
+        after = "" if info.get("private") else " --env company-tools"
+        kept = stored("company-tools") if after else secrets
+        for s in later:
+            need(s.token in kept, f"calls to {s.name} can be made after your yes", (f"gh api -X PUT repos/{repo}/environments/company-tools --silent\n      " if after else "")
+                 + f"gh secret set {s.token}{after} --repo {repo}      (for {s.name}: one that may do what the line proposes, and nothing else)")
     variables = {v["name"]: v["value"] for v in (_gh("api", f"repos/{repo}/actions/variables") or {}).get("variables", [])}
     need(variables.get("COMPANY") == "on", "the company is switched on", f"gh variable set COMPANY --body on --repo {repo}      (do this last; `--body off` stops everything)")
     last = (_gh("run", "list", "--repo", repo, "--limit", "1", "--json", "databaseId,conclusion") or [{}])[0]
@@ -318,6 +347,7 @@ def _end(gaps: list[tuple[str, str]]) -> int:
 def status(root: Path) -> dict:
     """What a company does now, as far as this account may see it."""
     company, repo = config.load(root), repository(root)
+    lines = {x.branch for x in company.work.values()}
     out = {"name": company.name, "mission": company.mission, "repository": repo, "on": None, "lines": []}
     variables = _gh("api", f"repos/{repo}/actions/variables") if repo else None
     if variables is not None:
@@ -329,10 +359,15 @@ def status(root: Path) -> dict:
         runs = (_gh("run", "list", "--repo", repo, "--workflow", workflow.path(line).rpartition("/")[2], "--limit", "1", "--json", "status,conclusion,createdAt,url") if repo else None) or []
         mine = [p for p in changes if p["headRefName"] == line.branch and not p["isCrossRepository"]]
         out["lines"].append({
-            "name": line.name, "check": line.check, "may_change": list(line.may_change), "alone": line.alone, "schedule_utc": line.schedule, "last_run": runs[0] if runs else None,
+            "name": line.name, "check": line.check, "may_change": list(line.may_change), "alone": line.alone, "tools": {s.name: {"reads": list(s.read), "waits_for_you": list(s.propose)} for s in line.tools}, "schedule_utc": line.schedule, "last_run": runs[0] if runs else None,
             "waiting": [{k: p[k] for k in ("number", "title", "url")} for p in mine if p["state"] == "OPEN"],
             "merged": sum(p["state"] == "MERGED" for p in mine), "closed_by_a_person": sum(p["state"] == "CLOSED" for p in mine),
             "stuck": next((i["url"] for i in issues if i["title"] == f"Stuck: {line.name}"), None)})
+    if any(s.propose for x in company.work.values() for s in x.tools):
+        runs = (_gh("run", "list", "--repo", repo, "--workflow", workflow.AFTER.rpartition("/")[2], "--limit", "1", "--json", "status,conclusion,createdAt,url") if repo else None) or []
+        out["last_calls"] = runs[0] if runs else None
+    # Changes of other roles in the same project, such as those of a company that brings an engine of its own.
+    out["others"] = [{k: p[k] for k in ("number", "title", "url")} for p in changes if p["state"] == "OPEN" and not p["isCrossRepository"] and p["headRefName"].startswith("company/") and p["headRefName"] not in lines]
     return out
 
 
@@ -342,6 +377,10 @@ def show(args) -> int:
         print(json.dumps(data, ensure_ascii=False, indent=2))
         return 0
     print(f"{data['name']}: {'GitHub does not say whether it is on' if data['on'] is None else 'on' if data['on'] else 'off'}" + (f", until {data['until']}" if data.get("until") else ""))
+    for p in data["others"]:
+        print(f"  open: {p['title']}  {p['url']}")
+    if last := data.get("last_calls"):
+        print(f"  last calls to other services: {last['createdAt'][:16].replace('T', ' ')} {last['conclusion'] or last['status']}  {last['url']}")
     for x in data["lines"]:
         last = x["last_run"]
         print(f"\n{x['name']}  ({'may go live alone' if x['alone'] else 'waits for you'}, {x['schedule_utc']} UTC)\n  last run: " + (f"{last['createdAt'][:16].replace('T', ' ')} {last['conclusion'] or last['status']}  {last['url']}" if last else "none"))

@@ -7,6 +7,7 @@ import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -127,6 +128,12 @@ def test_only_certain_news_about_a_link_is_a_problem(tmp_path, monkeypatch):
     assert vouched == {"https://docs.c.dev/y"}
     states = dict.fromkeys(states, ("no host", ""))  # no network here: that says nothing about the links
     assert docs.check(tmp_path, ["README.md"])[0] == []
+
+
+@pytest.mark.parametrize("url, final, state", [("https://a.dev/x", "https://a.dev/y", "moved"), ("https://a.dev", "https://a.dev/docs/2026/intro", "ok"), ("https://a.dev/", "https://www.a.dev/en", "ok"), ("https://a.dev/", "https://b.dev/", "moved")])
+def test_a_home_page_may_lead_elsewhere_in_the_house(monkeypatch, url, final, state):
+    monkeypatch.setattr(docs.watch, "_send", lambda *a: SimpleNamespace(status=301))
+    assert docs._ask(SimpleNamespace(_follow=lambda u: (final, SimpleNamespace(status=200))), url)[0] == state
 
 
 # --- The check for a record ---

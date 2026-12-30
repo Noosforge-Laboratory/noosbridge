@@ -28,6 +28,7 @@ noosbridge company check
 | `docs` | Giữ tài liệu đúng: liên kết hỏng hoặc đã dời, tệp và tuỳ chọn không còn, bản dịch thiếu phần | Lệnh kiểm thấy ít vấn đề hơn và không có vấn đề mới |
 | `record` | Giữ các dữ kiện lấy từ trang công khai, mục nào cũng có câu trích | Câu trích nào cũng tìm lại được trên trang |
 | `tasks` | Làm việc bạn viết trong issue có nhãn `company: tasks` | Không máy nào chứng minh được, nên bạn duyệt mọi thay đổi |
+| `answers` | Soạn câu trả lời khi bạn viết "Soạn câu trả lời cho issue 12" trong issue có nhãn `company: answers` | Không máy nào chứng minh được, nên câu nào cũng chỉ được gửi sau khi bạn duyệt |
 
 Một công ty có thể có nhiều dòng việc: chạy lại `new` với mẫu khác. Muốn dùng lệnh kiểm riêng, đổi `check` trong `company/company.yaml` thành lệnh bất kỳ, miễn là nó kết thúc bằng 0 khi không có gì sai, và bằng 1 sau khi in mỗi vấn đề một dòng. Đổi tệp đó xong thì chạy `noosbridge company sync`.
 
@@ -53,12 +54,42 @@ Một việc chỉ được làm khi người viết là chủ kho, thành viên
 
 Với `tests: tests.yml`, dòng việc còn chạy quy trình kiểm thử của bạn trên thay đổi, trước khi bạn xem. Hãy chọn quy trình không dùng bí mật nào.
 
+## Công cụ của dịch vụ khác
+
+Một dòng việc có thể dùng công cụ của dịch vụ khác qua [MCP](https://modelcontextprotocol.io). Bạn ghi tên từng công cụ trong `company/company.yaml`:
+
+```yaml
+    tools:
+      github:
+        server: https://api.githubcopilot.com/mcp/x/issues
+        token: GITHUB_TOKEN
+        read: [issue_read, list_issues]
+        propose: [add_issue_comment]
+      huggingface:
+        server: https://huggingface.co/mcp
+        read: [hub_repo_details, hf_fs]
+```
+
+- Công cụ ghi ở `read` trả lời ngay. Dịch vụ phải khai rằng công cụ đó chỉ đọc, nếu không thì vai AI không bắt đầu.
+- Công cụ ghi ở `propose` lúc đầu chưa làm gì cả. Lệnh gọi được ghi vào pull request để bạn đọc từng chữ. Bạn ghép xong thì một bước không có AI mới gọi, đúng một lần. Nếu hỏng, nó không tự thử lại.
+- Vai AI không bao giờ cầm token. Một chương trình của NoosBridge đứng giữa vai và dịch vụ, chỉ chuyển những công cụ bạn đã ghi tên, và ghi lại mọi câu đã hỏi.
+- `token` là tên của một bí mật trên GitHub, không phải chính token. `GITHUB_TOKEN` có sẵn trong mọi quy trình, và sau khi ghép nó chỉ ghi được vào issue. Với dịch vụ khác, hãy lưu một token chỉ đọc trong môi trường `company`, và một token được ghi trong `company-tools`. Lệnh `noosbridge company check` in sẵn các lệnh cần chạy.
+- Câu hỏi nào cũng rời khỏi dự án của bạn. Với kho riêng tư, chỉ nối những dịch vụ mà bạn sẵn lòng cho xem dự án.
+
+Muốn thử dòng việc như vậy trên máy, hãy cài NoosBridge kèm phần MCP. Lệnh `try` có hỏi các dịch vụ, nhưng không thực hiện lệnh gọi nào được đề xuất:
+
+    uv tool install "noosbridge[mcp] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
+    GITHUB_TOKEN=$(gh auth token) noosbridge company try answers --task "Soạn câu trả lời cho issue 12"
+
 ## Theo dõi và tắt
 
+    noosbridge serve
     noosbridge company status
     gh variable set COMPANY --body off
 
-Lệnh đầu cho xem các lượt chạy gần nhất, việc chờ bạn và việc không giải được. Lệnh sau dừng mọi dòng việc. Muốn chạy thử có hạn, đặt biến `COMPANY_UNTIL` là ngày cuối, ví dụ `2027-01-31`. Công ty cũng tự nghỉ khi gói của bạn đã dùng 75% hạn mức tuần; đổi mức này ở `limits` trong `company/company.yaml`.
+Lệnh đầu mở NoosBridge trong trình duyệt. Mục Các công ty AI liệt kê mọi công ty bạn đã dùng trên máy này: việc chờ duyệt kèm thay đổi, kiểm thử và lý do, các lượt chạy gần nhất, và các vai đã dùng bao nhiêu gói Claude của bạn. Bạn duyệt, từ chối, bật và tắt ngay ở đó. Trang chỉ mở được trên máy này và dùng tài khoản `gh` của bạn. Thứ được duyệt đúng là thứ bạn đã xem: nếu thay đổi bị thay giữa chừng, trang sẽ yêu cầu bạn đọc lại.
+
+Lệnh thứ hai cho xem các lượt chạy gần nhất, việc chờ bạn và việc không giải được. Lệnh thứ ba dừng mọi dòng việc. Muốn chạy thử có hạn, đặt biến `COMPANY_UNTIL` là ngày cuối, ví dụ `2027-01-31`. Công ty cũng tự nghỉ khi gói của bạn đã dùng 75% hạn mức tuần; đổi mức này ở `limits` trong `company/company.yaml`.
 
 ## Từ ứng dụng AI khác
 
@@ -74,4 +105,4 @@ Không công cụ nào duyệt thay đổi hay bật tắt công ty thay bạn.
 - Kho riêng tư tốn số phút trong gói GitHub của bạn. Kho công khai chạy miễn phí.
 - Lệnh kiểm chỉ chứng minh những gì nó nhìn vào. `docs` không biết một câu có đúng sự thật không.
 - `docs` và `record` không đọc được trang cần đăng nhập hoặc cần JavaScript.
-- Chữ trên trang web và trong issue có thể tìm cách lái một vai AI. Các vai không gửi được gì ra ngoài và quy tắc không nghe theo chúng, nhưng bạn vẫn nên đọc thay đổi trước khi duyệt.
+- Chữ trên trang web, trong issue và do công cụ trả về có thể tìm cách lái một vai AI. Vai AI không tự gửi được gì, và quy tắc không nghe theo những chữ đó, nhưng bạn vẫn nên đọc thay đổi và các lệnh gọi trước khi duyệt.

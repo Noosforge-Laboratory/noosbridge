@@ -102,7 +102,8 @@ def _ask(web: watch.Web, url: str) -> tuple[str, str]:
             return "gone", str(reply.status)
         if reply.status != 200:
             return "unknown", str(reply.status)
-        if not _same(url, final) and "?" not in final and not DOWNLOAD.search(urlsplit(url).path) and not watch.LOGIN.search(final) and watch._send(url, watch.HEADERS).status in (301, 308):
+        home = urlsplit(url).path in ("", "/") and _related(url, final)  # a front door may lead to another room every month
+        if not home and not _same(url, final) and "?" not in final and not DOWNLOAD.search(urlsplit(url).path) and not watch.LOGIN.search(final) and watch._send(url, watch.HEADERS).status in (301, 308):
             return "moved", final
         return "ok", final
     except watch.Unreadable as e:
