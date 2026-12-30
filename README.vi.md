@@ -43,9 +43,9 @@
 |---|---|
 | **Một lệnh** | `noosbridge` đọc dự án của bạn, cho biết thứ gì đã ngừng, thứ gì sắp ngừng, bạn dùng nó ở đâu và nên thay bằng gì. Không có gì rời khỏi máy bạn |
 | **Trong CI** | GitHub Action đánh dấu đúng dòng trong pull request, và báo lỗi nếu bạn muốn |
-| **Bộ dữ liệu mở** | 339 mốc ngày của 74 hãng, 220 mốc còn ở phía trước tính đến 30/12/2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE, và cả hãng ở Việt Nam như Casso, FPT AI, CareSoft |
+| **Bộ dữ liệu mở** | 349 mốc ngày của 74 hãng, 230 mốc còn ở phía trước tính đến 30/12/2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE, và cả hãng ở Việt Nam như Casso, FPT AI, CareSoft |
 | **Trang web** | [API departures](https://noosforge-laboratory.github.io/noosbridge/vi/), giống bảng giờ ở sân bay, có lịch, RSS và JSON |
-| **Công ty gồm các AI** | Các vai AI đọc trang của hãng, ghi ngày, sửa lỗi, soát lỗi của nhau và tự tìm việc tiếp theo. Quy tắc cố định quyết định thứ gì được đăng |
+| **Công ty gồm các AI** | Các vai AI đọc trang của hãng, ghi ngày, sửa lỗi, soát lỗi của nhau và tự tìm việc tiếp theo. Quy tắc cố định quyết định thứ gì được đăng: ngày mới thì tự đăng, còn mã nguồn hiện vẫn chờ người duyệt |
 | **Cho đội có nhiều khách** | [Rà thông báo của đối tác với danh sách khách](docs/NOTICES.vi.md), khách nào cũng có lý do |
 
 **Ngày nào cũng có bằng chứng.** Mỗi mục có một câu trích ngắn từ chính trang của hãng. Một chương trình phải tìm lại được câu đó trước khi mục được đăng, và kiểm tra lại mỗi ngày. Một AI không tham gia thu thập đã kiểm tra lại từ đầu 30 mục ngẫu nhiên: cả 30 ngày đều đúng, 7 mục có mẫu tìm hoặc ghi chú chưa tốt và đã được sửa.
@@ -118,9 +118,10 @@ Thư mục [company/](company/README.md) cho thấy công ty đầu tiên hoạt
 
 - Không tìm thấy gì không có nghĩa là không dùng gì. Tên có thể nằm trong cơ sở dữ liệu, biến môi trường hoặc thư viện.
 - Bộ dữ liệu còn mới. Hãng chưa có ở đây vẫn có thể ngừng thứ gì đó.
-- 89 trong 339 mục không nhận ra được trong mã, ví dụ thiết lập của tài khoản. `--list` có liệt kê chúng.
+- 97 trong 349 mục không nhận ra được trong mã, ví dụ thiết lập của tài khoản. `--list` có liệt kê chúng.
 - Câu trích chứng minh chữ đó có trên trang, không chứng minh là đã hiểu đúng. Hãy mở nguồn trước khi lên kế hoạch theo một ngày.
 - Trang cần đăng nhập hoặc cần JavaScript thì không đọc được, nên thiếu một số hãng.
+- Bộ quy tắc cho phép mã tự được đăng mới qua nửa vòng soát bảo mật thứ hai, nên phần đó đang tắt.
 - Công ty không tự trả lời issue, và việc do người ngoài đội báo thì phải chờ người duyệt.
 
 ## Tài liệu

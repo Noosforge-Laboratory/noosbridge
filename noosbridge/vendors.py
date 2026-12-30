@@ -3,7 +3,7 @@
 Tên không có trong danh bạ sẽ vào nhóm "thiếu dữ liệu", không bị đoán.
 """
 import datetime as dt
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cache
 from importlib import resources
 

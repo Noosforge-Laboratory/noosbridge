@@ -43,9 +43,9 @@
 |---|---|
 | **One command** | `noosbridge` reads your project and shows what has stopped, what stops soon, where you use it and what to use instead. Nothing leaves your computer |
 | **In CI** | A GitHub Action that marks the lines in a pull request, and fails the job if you want |
-| **An open record** | 339 dates of 74 providers, 220 of them still ahead on 30 December 2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE and more |
+| **An open record** | 349 dates of 74 providers, 230 of them still ahead on 30 December 2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE and more |
 | **A website** | [API departures](https://noosforge-laboratory.github.io/noosbridge/), like the board at an airport, with a calendar, RSS and JSON |
-| **A company of AI agents** | Roles that read the providers' pages, record dates, fix bugs, review each other and plan the next tasks. Fixed rules decide what goes live |
+| **A company of AI agents** | Roles that read the providers' pages, record dates, fix bugs, review each other and plan the next tasks. Fixed rules decide what goes live: new dates by themselves, code for now only after a person has said yes |
 | **For teams with many customers** | [Match a partner's notice against your customer list](docs/NOTICES.md), with a reason for each customer |
 
 **Every date has a proof.** An entry holds a short quote from the provider's own page. A program finds that quote again before the entry goes live, and every day after that. An AI agent that had not collected them checked 30 random entries again from scratch: all 30 dates were right, and 7 entries had a weak pattern or note, which are fixed.
@@ -118,9 +118,10 @@ You can read how the first company works in [company/](company/README.md): its m
 
 - Finding nothing does not prove that nothing is used. A name can come from a database, an environment variable or a library.
 - The record is young. A provider that is missing here may still stop something.
-- 89 of the 339 entries cannot be recognised in code, for example account settings. `--list` shows them.
+- 97 of the 349 entries cannot be recognised in code, for example account settings. `--list` shows them.
 - A quote proves that the words are on the page, not that they were understood. Open the source before you plan work around a date.
 - Pages that need a login or JavaScript cannot be read, so some providers are left out.
+- The rules that would let code go live without a person have had only half of their second security review, so that is switched off.
 - The company cannot answer issues by itself, and work on an issue from outside the team waits for a person.
 
 ## Documentation
