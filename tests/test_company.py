@@ -186,7 +186,8 @@ def test_what_the_publishing_jobs_import_always_waits_for_a_person():
                            "print(*(m.__file__ for m in sys.modules.values() if getattr(m, '__file__', None)), sep='\\n')"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True)
     loaded = {Path(f).resolve().relative_to(ROOT).as_posix() for f in done.stdout.splitlines() if ROOT in Path(f).resolve().parents}
     loaded = {f for f in loaded if not f.startswith((".venv/", "company/"))}
-    assert "noosbridge/registry.py" in loaded and loaded <= rules.KERNEL, loaded - rules.KERNEL
+    open_ = {f for f in loaded if not rules.CLOSED.match(f)}
+    assert "noosbridge/registry.py" in loaded and "noosbridge/company/hub.py" in loaded and open_ <= rules.KERNEL, open_ - rules.KERNEL
 
 
 def test_words_of_strangers_stay_in_their_block():
@@ -232,8 +233,8 @@ def patch_of(repo, path, text):
 def test_a_patch_is_read_from_git_and_not_from_its_own_words(repo):
     patch = patch_of(repo, "noosbridge/a.py", b"x = 2\n")
     with pytest.raises(SystemExit, match="not the patch"):
-        engine.apply(patch, "0" * 64)
-    assert engine.apply(patch, hashlib.sha256(patch.read_bytes()).hexdigest())
+        engine.hub.apply(patch, "0" * 64)
+    assert engine.hub.apply(patch, hashlib.sha256(patch.read_bytes()).hexdigest())
     assert engine.staged() == ({"noosbridge/a.py": ("x = 1\n", "x = 2\n")}, {"100644"})
     assert (repo / "noosbridge/a.py").read_bytes() == b"x = 1\n"  # nothing of it is on the disk yet
 
@@ -295,7 +296,7 @@ def hub(tmp_path, monkeypatch):
     for args in (("config", "core.autocrlf", "false"), ("add", "-A"), ("commit", "-qm", "one"), ("tag", "v0"), ("remote", "add", "origin", str(remote)), ("push", "-q", "origin", "main", "v0")):
         git(here, *args)
     monkeypatch.chdir(here)
-    real, open_prs, issues, merged, state = engine.run, [], [], {}, {"labels": {}, "conflict": False, "closed": {}}
+    real, open_prs, issues, merged, state = engine.hub.run, [], [], {}, {"labels": {}, "conflict": False, "closed": {}}
 
     def row(number, branch):
         closed = state["closed"].get(branch)
@@ -329,8 +330,8 @@ def hub(tmp_path, monkeypatch):
         if cmd[1:3] == ("issue", "create"):
             issues.append(cmd[cmd.index("--title") + 1])
         return "[]" if "--json" in cmd else ""
-    monkeypatch.setattr(engine, "run", run)
-    monkeypatch.setattr(engine, "tests_of", lambda commit, patience: "success")
+    monkeypatch.setattr(engine.hub, "run", run)
+    monkeypatch.setattr(engine.hub, "tests_of", lambda commit, patience, workflow: "success")
     monkeypatch.setattr(engine, "candidates", lambda: KNOWN)
     return type("Hub", (), {"path": here, "calls": calls, "opened": open_prs, "issues": issues, "state": state, "at": staticmethod(lambda ref, path: real("git", "show", f"{ref}:{path}")),
                             "commit": staticmethod(lambda ref: real("git", "ls-remote", "origin", ref).split()[0])})
@@ -487,7 +488,7 @@ def test_what_cannot_be_merged_is_marked_and_said_once(hub, monkeypatch):
     for _ in range(3):
         change(hub, "noosbridge/a.py", b"x = 2\n")
         assert not engine.finish("code", "company/issue-4", "Fix", "Body", [])
-    monkeypatch.setattr(engine, "tests_of", lambda commit, patience: "failure")
+    monkeypatch.setattr(engine.hub, "tests_of", lambda commit, patience, workflow: "failure")
     change(hub, "noosbridge/a.py", b"x = 2\n")
     assert not engine.finish("code", "company/issue-4", "Fix", "Body", [])
     assert sum(c[:2] == ("pr", "comment") for c in hub.calls) == 1 and hub.state["labels"]["1"] == {engine.PERSON}
@@ -533,7 +534,7 @@ def test_nothing_starts_without_the_tag_that_publishing_needs(monkeypatch, capsy
     monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
     monkeypatch.delenv("COMPANY_UNTIL", raising=False)
     for tags, go in (([{"ref": "refs/tags/v0.3.0"}], "false"), ([{"ref": "refs/tags/v0"}, {"ref": "refs/tags/v0.3.0"}], "true")):
-        monkeypatch.setattr(engine, "gh", lambda *args, tags=tags: tags)
+        monkeypatch.setattr(engine.hub, "gh", lambda *args, tags=tags: tags)
         engine.go(type("Args", (), {"code": False}))
         assert f"go={go}" in capsys.readouterr().out
 
@@ -565,8 +566,8 @@ def test_an_ignored_text_must_not_hide_what_stops(text):
 @pytest.mark.parametrize("alone", [True, False, None, "yes"])
 def test_the_owner_decides_whether_code_goes_live_alone(hub, monkeypatch, alone):
     monkeypatch.setitem(engine.COMPANY, "code_alone", alone)
-    real = engine.gh
-    monkeypatch.setattr(engine, "gh", lambda *args: {"title": "Fix it"} if args[:2] == ("issue", "view") else real(*args))
+    real = engine.hub.gh
+    monkeypatch.setattr(engine.hub, "gh", lambda *args: {"title": "Fix it"} if args[:2] == ("issue", "view") else real(*args))
     change(hub, "docs/a.md", b"A plain text.\n")
     patch, answer = hub.path.parent / "code.patch", hub.path.parent / "answer.md"
     patch.write_bytes(subprocess.run(["git", "diff", "--cached", "--binary", "HEAD"], cwd=hub.path, check=True, capture_output=True).stdout)
