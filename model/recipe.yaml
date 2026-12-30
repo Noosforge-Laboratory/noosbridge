@@ -1,8 +1,8 @@
 # How the model learns. An AI role may change this file.
-base: distilbert/distilroberta-base
-revision: fb53ab8802853c8e4fbdbcd0529f21fc6f459b2b
+base: sentence-transformers/all-MiniLM-L6-v2    # small and quick. distilbert/distilroberta-base is four times as big and was 3 points better
+revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
 epochs: 3
-rate: 0.00003
+rate: 0.00005
 length: 96    # a longer text is cut, in tokens
 batch: 32
 rare: 5       # how much more a yes may count than a no, when there are few of them

@@ -5,7 +5,7 @@ data: python model/data.py
 rule: 'deprecat|sunset|end[ -]of[ -](?:life|support)|\beol\b|retir|discontinu|\bremov|shut ?down|no longer|will stop|\bdrop(?:s|ped)? support'
 keep: 0.95
 goals:
-  microsoft: [0.6, 0.7, 0.8]
+  microsoft: [0.6, 0.7, 0.8, 0.9]
   google: []
   projects: []
 hub: ""

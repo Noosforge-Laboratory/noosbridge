@@ -1,0 +1,33 @@
+# Made by `noosbridge company sync` from company/company.yaml. Change that file and run it again.
+# Trains a model after a merge, and publishes it when it is better than the rule and than the published one. No AI role takes part.
+name: company-models
+on:
+  push: {branches: [main], paths: ["model/**"]}
+  workflow_dispatch:
+permissions: {}
+concurrency: {group: company-models}
+jobs:
+  # Runs the commands of the project and knows no secrets.
+  train-model:
+    if: github.ref == 'refs/heads/main' && (vars.COMPANY == 'on' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions: {contents: read}
+    outputs: {made: "${{ steps.step.outputs.made }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - id: step
+        uses: Noosforge-Laboratory/noosbridge/step@61dd71a7332a560a4432e5f3f56af4913478c169  # v0.5.0
+        with: {do: train, line: model, needs: model}
+  publish-model:
+    needs: train-model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: read}
+    environment: {name: company-tools, deployment: false}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: Noosforge-Laboratory/noosbridge/step@61dd71a7332a560a4432e5f3f56af4913478c169  # v0.5.0
+        with: {do: put, line: model, needs: publish, made: "${{ needs.train-model.outputs.made }}", tools: '{"HF_TOKEN": ${{ toJSON(secrets.HF_TOKEN) }}}'}
