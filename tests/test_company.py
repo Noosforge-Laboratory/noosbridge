@@ -295,7 +295,12 @@ def hub(tmp_path, monkeypatch):
     for args in (("config", "core.autocrlf", "false"), ("add", "-A"), ("commit", "-qm", "one"), ("tag", "v0"), ("remote", "add", "origin", str(remote)), ("push", "-q", "origin", "main", "v0")):
         git(here, *args)
     monkeypatch.chdir(here)
-    real, open_prs, issues = engine.run, [], []
+    real, open_prs, issues, merged, state = engine.run, [], [], {}, {"labels": {}, "conflict": False, "closed": {}}
+
+    def row(number, branch):
+        closed = state["closed"].get(branch)
+        return {"number": number, "headRefName": branch, "createdAt": "2026-12-01T00:00:00Z", "isCrossRepository": False, "labels": [{"name": x} for x in state["labels"].get(str(number), ())],
+                "state": "MERGED" if str(number) in merged else "CLOSED" if closed else "OPEN", "closedAt": closed}
 
     def run(*cmd, **kw):
         if cmd[0] != "gh":
@@ -303,22 +308,31 @@ def hub(tmp_path, monkeypatch):
         calls.append(cmd[1:])
         if cmd[1:3] == ("pr", "create"):
             open_prs.append(cmd[cmd.index("--head") + 1])
+        if cmd[1:3] == ("pr", "edit") and "--add-label" in cmd:
+            state["labels"].setdefault(cmd[3], set()).add(cmd[-1])
+        if cmd[1:3] == ("pr", "view"):
+            return json.dumps({"mergeCommit": {"oid": merged[cmd[3]]}})
         if cmd[1:3] == ("pr", "merge"):
+            if state["conflict"]:
+                raise SystemExit("gh pr merge failed: not mergeable")
             head = open_prs[int(cmd[3]) - 1]
             subject, body = cmd[cmd.index("--subject") + 1], cmd[cmd.index("--body") + 1]
             real("git", "commit", "--amend", "--author", f"{engine.BOT[0]} <{engine.BOT[1]}>", "-m", subject, "-m", body)
             real("git", "push", "origin", f"{head}:main")
+            merged[cmd[3]] = real("git", "rev-parse", "HEAD").strip()
         if cmd[1:3] == ("pr", "list"):  # a stranger's fork has a branch of the same name for everything
-            rows = [{"number": i + 1, "headRefName": b, "createdAt": "2026-12-01T00:00:00Z", "isCrossRepository": False} for i, b in enumerate(open_prs)]
-            rows += [{**row, "number": 900 + i, "isCrossRepository": True} for i, row in enumerate(rows)] + [{"number": 999, "headRefName": "company/data-day", "createdAt": "2026-12-01T00:00:00Z", "isCrossRepository": True}]
-            return json.dumps([row for row in rows if "--head" not in cmd or row["headRefName"] == cmd[cmd.index("--head") + 1]])
+            rows = [row(i + 1, b) for i, b in enumerate(open_prs)]
+            rows += [{**r, "number": 900 + i, "isCrossRepository": True} for i, r in enumerate(rows)] + [{**row(999, "company/data-day"), "isCrossRepository": True}]
+            wanted = {"open": ("OPEN",), "closed": ("CLOSED", "MERGED"), "all": ("OPEN", "CLOSED", "MERGED")}[cmd[cmd.index("--state") + 1]]
+            label = cmd[cmd.index("--label") + 1] if "--label" in cmd else None
+            return json.dumps([r for r in rows if r["state"] in wanted and ("--head" not in cmd or r["headRefName"] == cmd[cmd.index("--head") + 1]) and (not label or label in {x["name"] for x in r["labels"]})])
         if cmd[1:3] == ("issue", "create"):
             issues.append(cmd[cmd.index("--title") + 1])
         return "[]" if "--json" in cmd else ""
     monkeypatch.setattr(engine, "run", run)
     monkeypatch.setattr(engine, "tests_of", lambda commit, patience: "success")
     monkeypatch.setattr(engine, "candidates", lambda: KNOWN)
-    return type("Hub", (), {"path": here, "calls": calls, "opened": open_prs, "at": staticmethod(lambda ref, path: real("git", "show", f"{ref}:{path}")),
+    return type("Hub", (), {"path": here, "calls": calls, "opened": open_prs, "issues": issues, "state": state, "at": staticmethod(lambda ref, path: real("git", "show", f"{ref}:{path}")),
                             "commit": staticmethod(lambda ref: real("git", "ls-remote", "origin", ref).split()[0])})
 
 
@@ -345,7 +359,8 @@ def test_good_data_goes_live_and_doubtful_data_waits(hub):
     git(hub.path, "fetch", "-q", "origin")
     assert "old-2" in hub.at("origin/main", "noosbridge/data/sunsets/acme.yaml")
     assert subprocess.run(["git", "cat-file", "-e", "origin/main:noosbridge/data/sunsets/beta.yaml"], cwd=hub.path, capture_output=True).returncode
-    assert hub.commit("refs/tags/v0") == hub.commit("refs/heads/main")  # only the record changed, so users of the action get it now
+    git(hub.path, "fetch", "-q", "--force", "--tags", "origin")
+    assert "old-2" in hub.at("v0", "noosbridge/data/sunsets/acme.yaml")  # users of the action get it now
 
 
 def test_new_code_reaches_the_action_only_with_a_release(hub, monkeypatch):
@@ -411,3 +426,151 @@ def test_a_refused_or_empty_change_is_marked(hub):
         hub.calls.clear()
         engine.publish_code(type("Args", (), {"patch": str(patch), "sha": hashlib.sha256(text).hexdigest(), "issue": "7", "trusted": "true", "passed": "true", "review": "none", "answer": "none"}))
         assert ("issue", "edit", "7", "--add-label", engine.STUCK) in hub.calls and not hub.opened
+
+
+def change(hub, path, text):
+    git(hub.path, "fetch", "-q", "--force", "--tags", "origin")
+    git(hub.path, "switch", "-q", "-C", "main", "origin/main")
+    (hub.path / path).parent.mkdir(parents=True, exist_ok=True)
+    (hub.path / path).write_bytes(text)
+    git(hub.path, "add", "-A")
+
+
+def test_new_dates_reach_the_action_without_the_code_that_still_waits(hub):
+    change(hub, "noosbridge/a.py", b"x = 2\n")
+    assert engine.finish("code", "company/issue-1", "Fix", "Body", [])
+    change(hub, "noosbridge/data/sunsets/acme.yaml", (FILE.lstrip() + entry_text("old-2")).encode())
+    assert engine.finish("data", "company/data-day", "Record: acme", "Body", [])
+    git(hub.path, "fetch", "-q", "--force", "--tags", "origin")
+    assert hub.at("v0", "noosbridge/a.py") == "x = 1\n" and "old-2" in hub.at("v0", "noosbridge/data/sunsets/acme.yaml") and hub.at("v0", "action.yml") == "x\n"
+    assert engine.new_dates() == ""  # nothing more to say
+
+
+def test_dates_wait_when_main_reads_the_record_in_another_way(hub):
+    change(hub, "noosbridge/registry.py", b"new = 1\n")
+    (hub.path / "noosbridge/data/sunsets/acme.yaml").write_bytes((FILE.lstrip() + entry_text("old-2")).encode())
+    git(hub.path, "add", "-A")
+    before = hub.commit("refs/tags/v0")
+    assert engine.finish("data", "company/data-day", "Record: acme", "Body", [])
+    assert hub.commit("refs/tags/v0") == before
+
+
+def test_code_that_arrives_during_a_release_waits_for_the_next_one(hub, monkeypatch):
+    change(hub, "noosbridge/a.py", b"x = 2\n")
+    assert engine.finish("code", "company/issue-1", "Fix", "Body", [])
+    monkeypatch.setitem(engine.LIMITS, "soak_days", 0)
+    real = engine.after_merge
+
+    def late(*args, **kw):
+        if not args and not kw:  # right after the merge of the release, somebody merges something
+            other = hub.path.parent / "other"
+            git(hub.path.parent, "clone", "-q", str(hub.path.parent / "remote.git"), str(other))
+            (other / "noosbridge/a.py").write_bytes(b"x = 'a second old'\n")
+            git(other, "commit", "-qam", "late")
+            git(other, "push", "-q", "origin", "main")
+        real(*args, **kw)
+    monkeypatch.setattr(engine, "after_merge", late)
+    engine.release(None)
+    git(hub.path, "fetch", "-q", "--force", "--tags", "origin")
+    assert hub.at("v0", "noosbridge/a.py") == "x = 2\n" and hub.at("origin/main", "noosbridge/a.py") == "x = 'a second old'\n"
+
+
+@pytest.mark.parametrize("damage", [(b"## [Unreleased]\n", b""), (b"## [Unreleased]\n", b"## [Unreleased]\n\n## [Unreleased]\n")])
+def test_a_damaged_change_log_is_loud(hub, damage):
+    change(hub, "CHANGELOG.md", (hub.path / "CHANGELOG.md").read_bytes().replace(*damage))
+    with pytest.raises(SystemExit, match="exactly one heading"):
+        engine.release(None)
+
+
+def test_what_cannot_be_merged_is_marked_and_said_once(hub, monkeypatch):
+    hub.state["conflict"] = True
+    for _ in range(3):
+        change(hub, "noosbridge/a.py", b"x = 2\n")
+        assert not engine.finish("code", "company/issue-4", "Fix", "Body", [])
+    monkeypatch.setattr(engine, "tests_of", lambda commit, patience: "failure")
+    change(hub, "noosbridge/a.py", b"x = 2\n")
+    assert not engine.finish("code", "company/issue-4", "Fix", "Body", [])
+    assert sum(c[:2] == ("pr", "comment") for c in hub.calls) == 1 and hub.state["labels"]["1"] == {engine.PERSON}
+
+
+def test_a_date_that_waits_does_not_stop_the_engineer(hub):
+    for branch in ("company/data-acme", "company/data-beta", "company/issue-9"):
+        change(hub, "noosbridge/a.py", branch.encode())
+        engine.finish("code", branch, "Fix", "Body", ["a reason"])
+    assert engine.waiting() == 1
+
+
+def test_a_failure_without_a_change_of_the_company_becomes_a_task(hub):
+    log = hub.path.parent / "tests.txt"
+    log.write_text("1 failed", "utf-8")
+    engine.health(type("Args", (), {"log": str(log)}))
+    assert hub.issues == ["The tests fail on main"] and any("bug" in c for c in hub.calls) and not hub.opened
+
+
+def test_the_task_of_a_change_that_was_taken_back_is_opened_again(hub):
+    change(hub, "noosbridge/a.py", b"x = 2\n")
+    assert engine.finish("code", "company/issue-12", "Fix", "Body", [])
+    change(hub, "docs/later.md", b"later")
+    log = hub.path.parent / "tests.txt"
+    log.write_text("1 failed", "utf-8")
+    git(hub.path, "reset", "-q", "--hard")
+    engine.health(type("Args", (), {"log": str(log)}))
+    assert ("issue", "reopen", "12") in [c[:3] for c in hub.calls] and ("issue", "edit", "12", "--add-label", engine.STUCK) in hub.calls
+
+
+def test_a_task_whose_change_a_person_closed_is_not_tried_again(hub):
+    for number, closed in (("5", dt.datetime.now(dt.UTC).isoformat()), ("6", "2026-01-01T00:00:00Z")):
+        change(hub, "noosbridge/a.py", number.encode())
+        engine.finish("code", f"company/issue-{number}", "Fix", "Body", ["a reason"])
+        hub.state["closed"][f"company/issue-{number}"] = closed
+    engine.tidy(type("Args", (), {"healthy": "true"}))
+    assert [c[2] for c in hub.calls if c[:2] == ("issue", "edit")] == ["5"]  # the other was decided long ago; without the label it may be tried again
+
+
+def test_nothing_starts_without_the_tag_that_publishing_needs(monkeypatch, capsys):
+    monkeypatch.setenv("COMPANY", "on")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "a/b")
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    monkeypatch.delenv("COMPANY_UNTIL", raising=False)
+    for tags, go in (([{"ref": "refs/tags/v0.3.0"}], "false"), ([{"ref": "refs/tags/v0"}, {"ref": "refs/tags/v0.3.0"}], "true")):
+        monkeypatch.setattr(engine, "gh", lambda *args, tags=tags: tags)
+        engine.go(type("Args", (), {"code": False}))
+        assert f"go={go}" in capsys.readouterr().out
+
+
+GIVEN = "import os\n\nTARGET = 'report.html'\nLIMIT = 3\n\ndef where(name):\n    return name + '.html'\n\ndef save(folder, text):\n    path = folder / where(TARGET)\n    path.write_text(text)\n\ndef other():\n    return LIMIT\n"
+
+
+@pytest.mark.parametrize("old, new, waits", [("'report.html'", "'other.html'", True), ("name + '.html'", "name", True), ("LIMIT = 3", "LIMIT = 4", False), ("return LIMIT", "return LIMIT + 1", False)])
+def test_whatever_leads_to_a_file_waits(old, new, waits):
+    """The path can be changed far away from the line that writes."""
+    assert GIVEN.count(old) == 1 and bool(code(before=GIVEN, after=GIVEN.replace(old, new))[1]) == waits
+
+
+@pytest.mark.parametrize("path", ["tests/helper.py", "tests/json.py", "tests/a/test_x.py"])
+def test_a_file_that_tests_could_load_waits(path):
+    assert code(path=path, before="", after="x = 1\n")[1]
+
+
+@pytest.mark.parametrize("after, waits", [("# C\n\n## [Unreleased]\n\n- y\n\n## [0.3.0]\n", False), ("# C\n\n## [0.3.0]\n", True), ("# C\n\n## [Unreleased]\n\n## [9.0.0]\n\n## [0.3.0]\n", True)])
+def test_the_headings_of_the_change_log_stay(after, waits):
+    assert bool(rules.judge_code({"CHANGELOG.md": ("# C\n\n## [Unreleased]\n\n## [0.3.0]\n", after)}, {"100644"}, set(), OWN.get, 12, 400)[1]) == waits
+
+
+@pytest.mark.parametrize("text", ["will be retired", "January 14, 2027", "are deprecated"])
+def test_an_ignored_text_must_not_hide_what_stops(text):
+    assert any("could hide" in w for w in judge([replace(ACME, ignore=(text,))], {"acme/ignore": True}))
+
+
+@pytest.mark.parametrize("alone", [True, False, None, "yes"])
+def test_the_owner_decides_whether_code_goes_live_alone(hub, monkeypatch, alone):
+    monkeypatch.setitem(engine.COMPANY, "code_alone", alone)
+    real = engine.gh
+    monkeypatch.setattr(engine, "gh", lambda *args: {"title": "Fix it"} if args[:2] == ("issue", "view") else real(*args))
+    change(hub, "docs/a.md", b"A plain text.\n")
+    patch, answer = hub.path.parent / "code.patch", hub.path.parent / "answer.md"
+    patch.write_bytes(subprocess.run(["git", "diff", "--cached", "--binary", "HEAD"], cwd=hub.path, check=True, capture_output=True).stdout)
+    answer.write_text("Done.", "utf-8")
+    git(hub.path, "reset", "-q", "--hard")
+    engine.publish_code(type("Args", (), {"patch": str(patch), "sha": hashlib.sha256(patch.read_bytes()).hexdigest(), "issue": "7", "trusted": "true", "passed": "true", "review": "none", "answer": str(answer)}))
+    assert any(c[:2] == ("pr", "merge") for c in hub.calls) == (alone is True)

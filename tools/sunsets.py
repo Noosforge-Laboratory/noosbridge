@@ -104,6 +104,11 @@ def read(args) -> int:
     return 0
 
 
+def _covers(s: registry.Sunset, line: str) -> bool:
+    names = (s.quote, *s.find.tokens, *(registry.PACKAGE.fullmatch(p)["name"].partition(":")[2] for p in s.find.packages))
+    return any(name.lower() in line.lower() for name in names)
+
+
 def look(providers, pages, today: dt.date) -> tuple[list, list, dict]:
     """(entries whose proof is gone, dated lines nobody has recorded or ignored, pages that could not be read)"""
     broken, new, unread = [], [], {}
@@ -121,7 +126,9 @@ def look(providers, pages, today: dt.date) -> tuple[list, list, dict]:
                 unread[url] = pages[url]
                 continue
             for line in dict.fromkeys(pages[url].text.split("\n")):
-                ahead = {d for d in registry.dates_in(line) if len(d) == 10 and d > today.isoformat()} - known
+                ahead = {d for d in registry.dates_in(line) if len(d) == 10 and d > today.isoformat()}
+                # A day that is on the record already may stand for one more thing. In a table every row is a thing of its own.
+                ahead -= {d for d in ahead & known if " | " not in line or any(_covers(s, line) for s in p.sunsets if s.date == d)}
                 if ahead and not any(text in line for text in p.ignore):
                     new.append((p.slug, sorted(ahead), line[:160], url))
     return broken, new, unread

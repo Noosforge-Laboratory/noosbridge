@@ -21,6 +21,7 @@ def places(p: registry.Provider) -> set[str]:
     return {registry.place(u) for u in (p.homepage, *p.pages, *(s.source for s in p.sunsets))}
 
 
+STOP_WORD = re.compile(r"deprecat|retir|sunset|shut|discontinu|remov|end[- ]of|no longer|stop|ngừng|dừng|kết thúc", re.I)
 MARKUP = re.compile(r"https?:|www\.|[<>\[\]`]|\.(?:com|net|org|io|xyz|ru|cn|test)/", re.I)
 COMMENT = re.compile(r"(?:^|\s)#")
 
@@ -57,6 +58,8 @@ def judge_data(old: dict[str, registry.Provider], new: dict[str, registry.Provid
         if added := [t for t in p.ignore if t not in (before.ignore if before else ())]:
             if any(len(t.strip()) < 8 for t in added):
                 why.append(f"{slug}: a new text in `ignore` is too short")
+            if any(STOP_WORD.search(t) for t in added) or any(t in s.quote for t in added for s in p.sunsets):
+                why.append(f"{slug}: a new text in `ignore` could hide a line about something that stops")
             if verdicts.get(f"{slug}/ignore") is not True:
                 why.append(f"{slug}: the reviewer did not confirm the new texts in `ignore`")
         now = {s.id: s for s in p.sunsets}
@@ -117,6 +120,7 @@ REACH = re.compile(r"__\w+__|open|read_\w+|write\w*|unlink|remove(?:dirs)?|rmtre
                    r"(?:gi|cr|ag|tb|f)_\w+|obj|parser|os|sys|subprocess|shutil|builtins|importlib|socket|ssl|io|codecs|pickle|marshal|ctypes|posix|nt|inspect|types|gc|threading|"
                    r"setattr|syspath_prepend|chdir|skip\w*|xfail|exit|importorskip|hookimpl|autouse|connect\w*|urlopen|urlretrieve|request|Web|fetch", re.ASCII)
 FINE_IN_TESTS = {"write_text", "write_bytes", "read_text", "read_bytes", "mkdir", "setattr", "syspath_prepend", "chdir"}
+HEADING = re.compile(r"^## .*$", re.M)
 SECRET = re.compile(r"sk-ant-|gh[pousr]_\w{20}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")
 LINK = re.compile(r"(?:https?|ftp|wss?|git\+\w+|ssh|file|data|javascript):\\*/?|\\*/\\*/(?=[\w-]+\.)|www\.|\b(?:pip|pipx|uvx?|npm|npx|curl|wget)\s+(?:install|tool|run|-|https?)", re.I)
 ADDRESS = re.compile(r"(?<![\w.])(?:https?:)?//([\w-]+(?:\.[\w-]+)*\.[a-z]{2,})(?::\d+)?(/[\w.~-]*)?", re.I)
@@ -137,7 +141,7 @@ def own_names(source: str) -> set[str]:
     return found
 
 
-WRITES = re.compile(r"open|write_\w+|unlink|remove(?:dirs)?|rmtree|rename|touch|mkdir|makedirs")
+WRITES = re.compile(r"open|write_\w+|unlink|removedirs|rmtree|rename|touch|mkdir|makedirs")  # not remove: lists have it too, and os.remove shows as a use of os
 
 
 def writers(tree: ast.AST) -> dict[str, str]:
@@ -159,6 +163,55 @@ def _parts(statement: ast.stmt) -> tuple[list[ast.AST], str]:
     return nodes, f"{type(statement).__name__} {' | '.join(texts)}"
 
 
+# Here the arguments decide what happens: which file, which program, which address.
+STRONG = re.compile(r"open|write_\w+|unlink|removedirs|rmtree|rename|touch|mkdir|makedirs|\w*link_to|symlink|system|popen|Popen|exec\w*|\w*spawn\w*|fork\w*|kill\w*|startfile|putenv|getenv|environb?|"
+                    r"eval|__import__|import_module|urlopen|urlretrieve|request|connect\w*")
+
+
+def _names(node: ast.AST) -> set[str]:
+    return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+
+def origins(tree: ast.Module, writing: dict[str, str]) -> set[str]:
+    """Where the arguments of strong calls come from: every definition in this file that leads to them. A path or a command can also
+    be changed far away from the call that uses it, for example in a constant."""
+    top: dict[str, list[ast.stmt]] = {}
+    for node in tree.body:
+        for name in {node.name} if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) else {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}:
+            top.setdefault(name, []).append(node)
+    imported = {a.asname or a.name.partition(".")[0] for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
+
+    def strong(func: ast.expr) -> bool:
+        if isinstance(func, ast.Name):
+            return bool(STRONG.fullmatch(func.id)) or func.id in writing or func.id == "compile"
+        return isinstance(func, ast.Attribute) and (bool(STRONG.fullmatch(func.attr)) or func.attr in writing
+                                                    or func.attr in ("remove", "replace") and isinstance(func.value, ast.Name) and func.value.id in imported)
+    found = set()
+    for scope in tree.body:
+        local: dict[str, list[ast.stmt]] = {"self": [scope]} if isinstance(scope, ast.ClassDef) else {}
+        for statement in ast.walk(scope):
+            if isinstance(statement, ast.stmt) and statement is not scope:
+                for n in _parts(statement)[0]:
+                    if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store):
+                        local.setdefault(n.id, []).append(statement)
+        queue, seen = [], set()
+        for n in ast.walk(scope):
+            if isinstance(n, ast.Call) and strong(n.func):
+                method = isinstance(n.func, ast.Attribute) and n.func.attr.startswith("write_")  # what is written is no path
+                queue += _names(n.func.value) if method else _names(n)
+            elif isinstance(n, ast.Subscript) and isinstance(n.value, ast.Attribute) and STRONG.fullmatch(n.value.attr):
+                queue += _names(n)
+        while queue:
+            if (name := queue.pop()) in seen:
+                continue
+            seen.add(name)
+            for node in (*local.get(name, ()), *top.get(name, ())):
+                whole = node in tree.body
+                found.add(f"{name} = {ast.unparse(node) if whole else _parts(node)[1]}")
+                queue += _names(node) if whole else {n.id for n in _parts(node)[0] if isinstance(n, ast.Name)}
+    return found
+
+
 def powers(source: str, own: Callable[[str], str | None], test: bool = False) -> Counter:
     """Everything in a Python file that the lists above do not know, with the text of the statement it stands in: the same call with
     other arguments is another power. A function that writes files counts as a whole. own: name of one of our modules -> its source."""
@@ -167,6 +220,8 @@ def powers(source: str, own: Callable[[str], str | None], test: bool = False) ->
     modules: dict[str, tuple[str, set[str] | None]] = {}  # name in this file -> (module, names it may use from it; None is every public one)
     found, writing = Counter(), {} if test else writers(tree)
     found.update(f"{name}, which writes files: {text}" for name, text in writing.items())
+    if not test:
+        found.update(f"what a strong call is given: {text}" for text in origins(tree, writing))
 
     def ours(module: str) -> set[str]:
         text = own(module)
@@ -257,6 +312,10 @@ def judge_code(files: dict[str, tuple[str | None, str | None]], modes: set[str],
         test = path.startswith("tests/")
         if test and before and any(line.strip() for line in old - new):
             person.append(f"{path}: lines of a test were changed or removed")
+        if test and not re.fullmatch(r"tests/test_\w+\.py", path):
+            person.append(f"{path} is not a file of tests, but tests may load it")
+        if path == "CHANGELOG.md" and (HEADING.findall(before or "") != HEADING.findall(after) or after.count("\n## [Unreleased]\n") != 1):
+            person.append("CHANGELOG.md: the headings of the versions changed, and releases need them")
         if path.endswith(".py"):
             try:
                 more = powers(after, own, test) - powers(before or "", own, test)

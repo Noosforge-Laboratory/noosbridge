@@ -64,10 +64,11 @@ def go(args) -> None:
     until, why = os.environ.get("COMPANY_UNTIL", ""), ""
     if os.environ.get("COMPANY") != "on":
         why = "the variable COMPANY is not 'on'"
+    elif not any(r["ref"] == "refs/tags/v0" for r in gh("api", f"repos/{os.environ['GITHUB_REPOSITORY']}/git/matching-refs/tags/v0")):
+        why = "the tag v0 is missing, and publishing needs it"
     elif until and dt.date.today().isoformat() > until:
         why = f"COMPANY_UNTIL ended on {until}"
-    elif args.code and (resting := [i for i in gh("issue", "list", "--label", REST, "--state", "open", "--json", "number,createdAt")
-                                    if dt.datetime.now(dt.UTC) - dt.datetime.fromisoformat(i["createdAt"]) < dt.timedelta(days=LIMITS["rest_days"])]):
+    elif args.code and (resting := gh("issue", "list", "--label", REST, "--state", "open", "--json", "number")):  # tidy closes it
         why = f"a change was taken back, see issue {resting[0]['number']}"
     elif args.code and waiting() >= LIMITS["waiting_most"]:
         why = f"{LIMITS['waiting_most']} changes already wait for a person"
@@ -76,13 +77,17 @@ def go(args) -> None:
 
 
 def waiting() -> int:
-    """Changes that wait for a person."""
-    return len(gh("pr", "list", "--state", "open", "--label", PERSON, "--limit", "100", "--json", "number"))
+    """Changes of the code that wait for a person. A date that waits holds up nobody else."""
+    return sum(p["headRefName"].startswith("company/issue-") for p in ours("--state", "open", "--label", PERSON))
+
+
+def days_since(time: str | None) -> float:
+    return (dt.datetime.now(dt.UTC) - dt.datetime.fromisoformat(time)) / dt.timedelta(days=1) if time else 0
 
 
 def ours(*flags: str) -> list[dict]:
     """Pull requests from branches of this repository. Anybody can name a branch of a fork like ours."""
-    return [p for p in gh("pr", "list", *flags, "--limit", "1000", "--json", "number,headRefName,createdAt,isCrossRepository") if not p["isCrossRepository"]]
+    return [p for p in gh("pr", "list", *flags, "--limit", "1000", "--json", "number,headRefName,createdAt,closedAt,state,labels,isCrossRepository") if not p["isCrossRepository"]]
 
 
 def branches() -> set[str]:
@@ -286,8 +291,8 @@ def pick(args) -> None:
         rank = min((ORDER.index(x) for x in labels if x in ORDER), default=None)
         if rank is None or labels & {STUCK, PERSON} or f"company/issue-{i['number']}" in begun:
             continue
-        if ours("--state", "all", "--head", f"company/issue-{i['number']}"):
-            continue  # somebody closed the change for it
+        if any(days_since(p["closedAt"]) < 2 for p in ours("--state", "closed", "--head", f"company/issue-{i['number']}")):
+            continue  # done or turned down a moment ago; housekeeping sorts it out
         repo = os.environ["GITHUB_REPOSITORY"]
         full = gh("api", f"repos/{repo}/issues/{i['number']}")
         # Nobody can register a name with brackets, so this really is the planner. A label alone proves nothing.
@@ -306,8 +311,9 @@ def pick(args) -> None:
     output(issue=issue["number"], trusted=trusted)
 
 
-def finish(kind: str, branch: str, title: str, body: str, person: list[str], labels: tuple[str, ...] = (), patience: int = 1200) -> bool:
-    """Commit the index to a branch, open the pull request and merge it when all tests pass and no rule asks for a person."""
+def finish(kind: str, branch: str, title: str, body: str, person: list[str], labels: tuple[str, ...] = (), patience: int = 1200) -> str:
+    """Commit the index to a branch, open the pull request and merge it when all tests pass and no rule asks for a person.
+    Gives the commit on main, or nothing."""
     run("git", "config", "user.name", BOT[0])
     run("git", "config", "user.email", BOT[1])
     WORK.mkdir(exist_ok=True)
@@ -322,29 +328,40 @@ def finish(kind: str, branch: str, title: str, body: str, person: list[str], lab
         run("gh", "pr", "edit", str(there[0]["number"]), "--title", title, "--body-file", str(WORK / "body.md"))
     else:
         run("gh", "pr", "create", "--base", "main", "--head", branch, "--title", title, "--body-file", str(WORK / "body.md"))
-    number = str(ours("--state", "open", "--head", branch)[0]["number"])
+    pr = ours("--state", "open", "--head", branch)[0]
+    number = str(pr["number"])
+
+    def leave(why: str) -> str:
+        """For a person. The comment comes once, not on every day on which it fails again."""
+        run("gh", "label", "create", PERSON, "--force")
+        run("gh", "pr", "edit", number, "--add-label", PERSON)
+        if PERSON not in {x["name"] for x in pr["labels"]}:
+            run("gh", "pr", "comment", number, "--body", f"{why} The company does not merge this.")
+        return ""
     for label in (*labels, *([PERSON] if person else [])):
         run("gh", "label", "create", label, "--force")
         run("gh", "pr", "edit", number, "--add-label", label)
     # A push with the workflow token starts no tests by itself, so they are started by hand on the same commit.
     run("gh", "workflow", "run", "tests.yml", "--ref", branch)
     if person:
-        return False
+        return ""
     state = tests_of(head, patience)
     print(f"tests of {head[:9]}: {state}")
     if state != "success":
-        run("gh", "label", "create", PERSON, "--force")
-        run("gh", "pr", "edit", number, "--add-label", PERSON)
-        run("gh", "pr", "comment", number, "--body", f"The tests ended with: {state}. The company does not merge this.")
-        return False
-    # The last line is how the company knows its own changes later. No AI writes it.
-    run("gh", "pr", "merge", number, "--squash", "--delete-branch", "--match-head-commit", head, "--subject", title,
-        "--body", f"Merged by the company after the tests passed on {head}.\n\n{MARK}: {kind}")
+        return leave(f"The tests ended with: {state}.")
+    # The last lines are how the company knows its own changes later. No AI writes them.
+    issue = re.fullmatch(r"company/issue-(\d+)", branch)
+    try:
+        run("gh", "pr", "merge", number, "--squash", "--delete-branch", "--match-head-commit", head, "--subject", title,
+            "--body", f"Merged by the company after the tests passed on {head}.\n\n{MARK}: {kind}" + (f"\n{ISSUE}: {issue[1]}" if issue else ""))
+    except SystemExit as e:  # for example a conflict with something that was merged in the meantime
+        print(e)
+        return leave("GitHub could not merge it.")
     after_merge()
-    return True
+    return gh("pr", "view", number, "--json", "mergeCommit")["mergeCommit"]["oid"]
 
 
-MARK = "Company-Change"
+MARK, ISSUE = "Company-Change", "Company-Issue"
 
 
 def tests_of(commit: str, patience: int) -> str:
@@ -360,14 +377,31 @@ def tests_of(commit: str, patience: int) -> str:
 PROGRAM = ("noosbridge", "action.yml", "pyproject.toml", f":(exclude){DATA}")
 
 
-def after_merge(released: bool = False) -> None:
-    """The website follows main. The tag v0, which runs in the workflows of other people, follows the record, but it gets new code
-    only with a release, that is when the code has been on main for some days."""
+def after_merge(released: str = "") -> None:
+    """The website follows main. The tag v0 runs in the workflows of other people: it gets new dates at once, and new code only with a
+    release, that is when the code has been on main for some days. released: the commit of a release."""
     run("git", "fetch", "--force", "--tags", "origin", "main")
-    if released or not run("git", "diff", "--name-only", "refs/tags/v0", "origin/main", "--", *PROGRAM):
-        run("git", "push", "--force", "origin", "origin/main:refs/tags/v0")
+    if released or (released := new_dates()):
+        run("git", "push", "--force", "origin", f"{released}:refs/tags/v0")
     # Workflows do not start by themselves after a merge by the workflow token.
     run("gh", "workflow", "run", "site.yml", "--ref", "main")
+
+
+def new_dates() -> str:
+    """A commit with the program of v0 and the record of main. Nothing when they are the same, or when main has changed how the record
+    is read: then the dates wait for the release."""
+    if not run("git", "tag", "--list", "v0").strip() or run("git", "diff", "--name-only", "refs/tags/v0", "origin/main", "--", "noosbridge/registry.py"):
+        return ""
+    if not run("git", "diff", "--name-only", "refs/tags/v0", "origin/main", "--", DATA):
+        return ""
+    WORK.mkdir(exist_ok=True)
+    index = (WORK / "v0.index").resolve()
+    index.unlink(missing_ok=True)
+    env = {**os.environ, "GIT_INDEX_FILE": str(index)}
+    run("git", "read-tree", "refs/tags/v0", env=env)
+    run("git", "rm", "-r", "-q", "-f", "--cached", "--", DATA, env=env)
+    run("git", "read-tree", f"--prefix={DATA}", f"origin/main:{DATA.rstrip('/')}", env=env)
+    return run("git", "commit-tree", run("git", "write-tree", env=env).strip(), "-p", "refs/tags/v0^{commit}", "-m", "The record of main").strip()
 
 
 def publish_data(args) -> None:
@@ -397,7 +431,7 @@ def publish_data(args) -> None:
             good.append(slug)
     start = run("git", "rev-parse", "HEAD").strip()
 
-    def publish(slugs: list[str], branch: str, person: list[str]) -> bool:
+    def publish(slugs: list[str], branch: str, person: list[str]) -> str:
         run("git", "switch", "--detach", "--discard-changes", start)
         for path in (f"{DATA}{slug}.yaml" for slug in slugs):
             Path(path).unlink(missing_ok=True)
@@ -410,13 +444,17 @@ def publish_data(args) -> None:
         return finish("data", branch, f"Record: {', '.join(slugs)[:60]}", body, person, ("record",))
     for slug, why in bad.items():
         publish([slug], f"company/data-{slug}", why)
-    output(merged=bool(good) and publish(good, "company/data-day", []))
+    output(merged=bool(good) and bool(publish(good, "company/data-day", [])))
 
 
 def stuck(args) -> None:
     """The company tried this issue and has nothing to show. Without the label it would try the same again every day."""
+    mark_stuck(args.issue)
+
+
+def mark_stuck(issue: str) -> None:
     run("gh", "label", "create", STUCK, "--force", "--description", "The company tried and could not do it. Remove the label to try again")
-    run("gh", "issue", "edit", args.issue, "--add-label", STUCK)
+    run("gh", "issue", "edit", issue, "--add-label", STUCK)
 
 
 def own_source(module: str) -> str | None:
@@ -434,6 +472,8 @@ def publish_code(args) -> None:
     if refuse:
         print("refused:\n" + "\n".join(refuse))
         return stuck(args)
+    if COMPANY.get("code_alone") is not True:
+        person.append("company.yaml says that code waits for a person")
     if args.trusted != "true":
         person.append("the task was written by somebody outside the team")
     review = json.loads(Path(args.review).read_text("utf-8")) if Path(args.review).is_file() else None
@@ -443,39 +483,44 @@ def publish_code(args) -> None:
     title = gh("issue", "view", args.issue, "--json", "title")["title"]
     body = (f"Closes #{args.issue}\n\nWritten by an AI role, reviewed by a second one that did not see the first one's reasons.\n\n{plain(Path(args.answer).read_text('utf-8'))}\n"
             + (f"\nWhat the reviewer found last:\n\n{plain(problems)}\n" if problems else ""))
-    output(merged=finish("code", f"company/issue-{args.issue}", re.sub(r"[^\w .,:()/'-]", "", title)[:70].strip() or f"Issue {args.issue}", body, person))
+    output(merged=bool(finish("code", f"company/issue-{args.issue}", re.sub(r"[^\w .,:()/'-]", "", title)[:70].strip() or f"Issue {args.issue}", body, person)))
 
 
 def health(args) -> None:
-    """After the tests failed on main: take back the newest code change of the company, if it is younger than two weeks, and let the engineer rest."""
+    """After the tests failed on main: take back the newest code change of the company, if it is younger than two weeks, and let the
+    engineer rest. When no such change is there, the cause is somewhere else, and the engineer gets it as a task."""
     log = run("git", "log", "--first-parent", "-n", "60", "--since=14 days ago", "--fixed-strings", f"--author={BOT[1]}",
-              f"--format=%H%x09%(trailers:key={MARK},valueonly,separator=%x20)%x09%s", "HEAD").splitlines()
-    changes = [line.split("\t", 2) for line in log]
-    back = {kind.removeprefix("revert ") for _, kind, _ in changes if kind.startswith("revert ")}
-    mine = [(commit, title) for commit, kind, title in changes if kind == "code" and commit not in back]
+              f"--format=%H%x09%(trailers:key={MARK},valueonly,separator=%x20)%x09%(trailers:key={ISSUE},valueonly,separator=%x20)%x09%s", "HEAD").splitlines()
+    changes = [line.split("\t", 3) for line in log]
+    back = {kind.removeprefix("revert ") for _, kind, _, _ in changes if kind.startswith("revert ")}
+    mine = [(commit, issue, title) for commit, kind, issue, title in changes if kind == "code" and commit not in back]
     WORK.mkdir(exist_ok=True)
     tail = Path(args.log).read_text("utf-8", "replace")[-3000:]
-    run("gh", "label", "create", REST, "--force", "--description", "The engineer rests for a week. Close the issue to end it now")
-    commit, title = mine[0] if mine else ("", "")
+    commit, issue, title = mine[0] if mine else ("", "", "")
+    label = REST if mine else "bug"
+    run("gh", "label", "create", label, "--force", *(["--description", "The engineer rests for a week. Close the issue to end it now"] if mine else []))
     about = f"Taken back: {title}" if mine else "The tests fail on main"
-    if about not in {i["title"] for i in gh("issue", "list", "--label", REST, "--state", "open", "--json", "title")}:  # once, not every day
-        why = f"The tests fail on main, so {commit} is being taken back." if mine else "No change of the company explains it."
-        run("gh", "issue", "create", "--title", about, "--label", REST, "--body", f"{why}\n\n{plain(tail)}")
+    if about not in {i["title"] for i in gh("issue", "list", "--label", label, "--state", "open", "--limit", "200", "--json", "title")}:  # once, not every day
+        why = f"The tests fail on main, so {commit} is being taken back." if mine else "No change of the company explains it, so something outside may have changed: a day, a library, a tool."
+        run("gh", "issue", "create", "--title", about, "--label", label, "--body", f"{why}\n\n{plain(tail)}")
     if not mine:
         return
     # The change log stays out: releases have moved its lines since.
     (WORK / "back.patch").write_bytes(subprocess.run(["git", "diff", "--binary", commit, f"{commit}^", "--", ".", ":(exclude)CHANGELOG.md"], check=True, capture_output=True).stdout)
     run("git", "apply", "--index", "--3way", str(WORK / "back.patch"))
-    finish(f"revert {commit}", f"company/revert-{commit[:9]}", f"Take back: {title}", f"The tests fail on main. This takes back {commit}.", [])
+    if finish(f"revert {commit}", f"company/revert-{commit[:9]}", f"Take back: {title}", f"The tests fail on main. This takes back {commit}.", []) and issue:
+        run("gh", "issue", "reopen", issue, "--comment", f"The change for this made the tests fail on main, so {commit} was taken back.")
+        mark_stuck(issue)
 
 
 def release(args) -> None:
     """A new version when the program is not the one people use any more, main is healthy, and the newest code is at least three days old."""
     text = Path("CHANGELOG.md").read_text("utf-8")
-    m = re.search(r"(?ms)^## \[Unreleased\]\n(.*?)(?=^## \[)", text)
-    notes = m[1].strip() if m else ""
-    differs = run("git", "diff", "--name-only", "refs/tags/v0", "HEAD", "--", *PROGRAM)
-    if not m or not differs:
+    parts = re.findall(r"(?ms)^## \[Unreleased\]\n(.*?)(?=^## \[)", text)
+    if len(parts) != 1 or not run("git", "tag", "--list", "v0").strip():
+        raise SystemExit("A release needs the tag v0, and exactly one heading ## [Unreleased] above the versions in CHANGELOG.md.")
+    notes = parts[0].strip()
+    if not run("git", "diff", "--name-only", "refs/tags/v0", "HEAD", "--", *PROGRAM):
         return print("nothing to release")
     newest = run("git", "log", "-n", "1", f"--format=%ct %(trailers:key={MARK},valueonly,separator=%x20)", "HEAD", "--", *PROGRAM).strip()
     if time.time() - int(newest.split()[0]) < LIMITS["soak_days"] * 86400 and " revert " not in newest:  # a mistake that was taken back goes out at once
@@ -492,24 +537,26 @@ def release(args) -> None:
         Path(path).write_text(content.replace(before, after), "utf-8", newline="\n")
         run("git", "add", path)
     WORK.mkdir(exist_ok=True)
-    if finish("release", f"company/release-{new}", f"Release {new}", f"Version {new}.\n\n{notes}", []):
+    if commit := finish("release", f"company/release-{new}", f"Release {new}", f"Version {new}.\n\n{notes}", []):
+        run("git", "fetch", "origin", "main")
+        if run("git", "diff", "--name-only", "HEAD", commit, "--", *PROGRAM):
+            return print("other code reached main at the same moment, so this waits for the next release")
         (WORK / "notes.md").write_text(notes or "Small fixes.", "utf-8")
-        run("gh", "release", "create", f"v{new}", "--target", "main", "--title", f"v{new}", "--notes-file", str(WORK / "notes.md"))
-        after_merge(released=True)
+        run("gh", "release", "create", f"v{new}", "--target", commit, "--title", f"v{new}", "--notes-file", str(WORK / "notes.md"))
+        after_merge(released=commit)
 
 
 def tidy(args) -> None:
     """Close what nobody decided for a month, so that the company does not get stuck when no person looks."""
     for pr in ours("--state", "open", "--label", PERSON):
-        age = dt.datetime.now(dt.UTC) - dt.datetime.fromisoformat(pr["createdAt"])
-        if not pr["headRefName"].startswith("company/") or age < dt.timedelta(days=LIMITS["waiting_days"]):
+        if not pr["headRefName"].startswith("company/") or days_since(pr["createdAt"]) < LIMITS["waiting_days"]:
             continue
         run("gh", "pr", "close", str(pr["number"]), "--delete-branch", "--comment", f"Nobody decided this in {LIMITS['waiting_days']} days, so the company closes it. Reopen it when you want it.")
-        if m := re.fullmatch(r"company/issue-(\d+)", pr["headRefName"]):
-            run("gh", "label", "create", STUCK, "--force")
-            run("gh", "issue", "edit", m[1], "--add-label", STUCK)
+    for pr in ours("--state", "closed"):  # closed by the lines above or by a person: the same task is not tried again
+        if (m := re.fullmatch(r"company/issue-(\d+)", pr["headRefName"])) and pr["state"] == "CLOSED" and days_since(pr["closedAt"]) < 2:
+            mark_stuck(m[1])
     for i in gh("issue", "list", "--label", REST, "--state", "open", "--json", "number,createdAt") if args.healthy == "true" else []:
-        if dt.datetime.now(dt.UTC) - dt.datetime.fromisoformat(i["createdAt"]) >= dt.timedelta(days=LIMITS["rest_days"]):
+        if days_since(i["createdAt"]) >= LIMITS["rest_days"]:
             run("gh", "issue", "close", str(i["number"]), "--comment", "The tests pass again and the rest is over.")
 
 

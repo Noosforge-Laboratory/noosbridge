@@ -80,17 +80,17 @@ jobs:
       - run: python company/engine.py publish-data --sha "$SHA" --today "$RUNNER_TEMP/in/work/slugs.json" --patch "$RUNNER_TEMP/in/write/change.patch" --answer "$RUNNER_TEMP/in/write/answer.md" --review "$RUNNER_TEMP/in/review/answer.json"
   # No AI worked today: it is switched off, rests or broke off. The dates are watched all the same, and an issue says what is new.
   tell:
-    needs: [prepare, write]
+    needs: [prepare, write, publish]
     if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: {contents: read, issues: write}
-    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", RAN: "${{ needs.write.outputs.ran }}"}
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", DONE: "${{ needs.publish.result == 'success' }}"}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with: {name: work, path: work}
-      - if: env.RAN == 'true'
-        run: echo "The company worked on the record today." > work/report.md
+      - if: env.DONE == 'true'  # what is left for a person: pages that nobody can read, not even the company
+        run: sed -i '/^## Pages that could not be read/,$!d' work/report.md
       - run: |
           gh label create record --force --color 1f5f8b --description "The open record of sunsets needs a look"
           number=$(gh issue list --label record --state open --author "app/github-actions" --json number --jq '.[0].number // empty')

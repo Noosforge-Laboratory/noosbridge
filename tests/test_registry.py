@@ -145,3 +145,13 @@ def test_a_source_that_is_somebody_else_is_no_proof():
     assert "now leads to evil.test" in sunsets.check_entry(p, p.sunsets[0], moved)[0]
     other = registry.parse("example", FILE.replace("source: https://example.com", "source: https://evil.test"))
     assert any("source is on evil.test, but no page of" in x for x in registry.problems(other))
+
+
+@pytest.mark.parametrize("line, told", [
+    ("| old-model-9 | January 14, 2027 |", True), ("| Old-Model-1 | x | January 14, 2027 |", False), ("Everything about January 14, 2027 in one sentence", False), ("New thing on January 15, 2027", True),
+])
+def test_a_second_thing_on_a_recorded_day_is_told_when_it_has_its_own_row(line, told):
+    p = registry.parse("example", FILE)
+    pages = {p.pages[0]: page("old-model-1 | January 14, 2027", line, url=p.pages[0])}
+    broken, new, unread = sunsets.look([p], pages, dt.date(2026, 12, 30))
+    assert not broken and not unread and [n[2] for n in new] == ([line] if told else [])

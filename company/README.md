@@ -10,12 +10,14 @@ Setting up a company of your own with one command is planned for version 0.4. To
 |---|---|---|
 | `data` | every day, 22:13 | Looks at the providers' pages, records new dates, adds at most one provider from [candidates.yaml](candidates.yaml) |
 | `data-reviewer` | after `data` | Checks each new entry against the page without knowing the reasons of `data` |
-| `engineer` | Sunday to Thursday, 22:43 | Does one issue, with a test. False alarms first, then wrong dates, bugs, what the owner chose, and ideas of the planner |
+| `engineer` | Sunday to Wednesday, 22:43 | Does one issue, with a test. False alarms first, then wrong dates, bugs, what the owner chose, and ideas of the planner |
 | `reviewer` | after `engineer` | Tries to break the change. The engineer gets one more round |
 | `planner` | Sunday, 23:23 | Gives the engineer up to three tasks |
 | `lead` | Sunday, 23:23 | Writes a report of one page for the owner, in Vietnamese |
 
 Days with nothing worth doing have no commit.
+
+New dates go live by themselves from the first day. Code waits for a person at first, because the review of the rules that would let it through is not finished. The owner changes that with `code_alone: true` in [company.yaml](company.yaml).
 
 ## What protects the project
 
@@ -27,7 +29,7 @@ Days with nothing worth doing have no commit.
 - **Every date is proven.** Before an entry goes live, a program finds its quote on the provider's page again.
 - **Words of strangers never lead to a merge.** An issue from outside the team is worked on, but the result waits for a person. Texts from pages and issues are marked as material, not as instructions.
 - **Mistakes are taken back.** Every day the tests run on `main`. If they fail, the newest code change of the company is reverted and the engineer rests for a week. A task that led to nothing gets a label and is not tried again until you remove it.
-- **Users of the GitHub Action get code late on purpose.** The tag `v0` gets new dates at once, and new code only with a release, at least three days after it was merged. A change that is taken back reaches them at once.
+- **Users of the GitHub Action get code late on purpose.** The tag `v0` gets new dates at once, and new code only with a release, on Sundays and at least three days after it was merged. A change that is taken back reaches them at once.
 - **It stops by itself.** The roles rest when 75% of the weekly limit of the owner's Claude plan is used. They cannot spend money, post anywhere or answer anybody.
 
 What this does not protect against: a wrong answer that no test covers and the reviewer does not see. Please [report it](https://github.com/Noosforge-Laboratory/noosbridge/issues/new?template=wrong.yml).

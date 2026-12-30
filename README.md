@@ -50,7 +50,7 @@
 
 **Every date has a proof.** An entry holds a short quote from the provider's own page. A program finds that quote again before the entry goes live, and every day after that. An AI agent that had not collected them checked 30 random entries again from scratch: all 30 dates were right, and 7 entries had a weak pattern or note, which are fixed.
 
-**False alarms are treated as bugs.** We ran the scan on 22 well-known open projects with 170,000 files. It marked about 240 places as used in code. We looked at them: all but about ten really use the thing, and those ten are names in tables or old data.
+**False alarms are treated as bugs.** We ran the scan on [22 well-known open projects](docs/CHECKS.md) with 170,000 files. It marked about 250 places as used in code. We looked at them: all but about ten really use the thing, and those ten are names in tables or old data.
 
 ## Architecture
 
@@ -129,6 +129,7 @@ You can read how the first company works in [company/](company/README.md): its m
 |---|---|
 | [The record](docs/SUNSETS.md) | The format of an entry, and how to add one |
 | [The company](company/README.md) | Roles, rules, and how to switch it on and off |
+| [Checks](docs/CHECKS.md) | The scan on 22 open projects, project by project |
 | [Customer notices](docs/NOTICES.md) | `check`, `serve`, `watch`, `openapi`, `scan` and the MCP server for AI apps |
 | [Vendors in Vietnam](docs/VENDORS.md) | Add or correct a vendor (in Vietnamese) |
 | [Changelog](CHANGELOG.md) | What changed in each version |

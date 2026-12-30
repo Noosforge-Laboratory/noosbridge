@@ -2,6 +2,7 @@
 name: API departures
 mission: Everyone who depends on an API learns in time that it stops, with proof.
 owner: nhdnhut
+code_alone: false       # true: code goes live without a person when tests, reviewer and rules agree. New dates always do
 limits:
   leave_week: 0.75      # rest when this part of the weekly limit of the owner's Claude plan is used
   leave_now: 0.80       # the same for the five-hour limit

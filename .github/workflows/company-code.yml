@@ -1,6 +1,6 @@
 name: company-code
 on:
-  schedule: [{cron: "43 22 * * 0-4"}]  # 05:43 in Vietnam, Monday to Friday
+  schedule: [{cron: "43 22 * * 0-3"}]  # 05:43 in Vietnam, Monday to Thursday. Three quiet nights follow, so that a release can go out on Sunday
   workflow_dispatch:
 permissions: {}
 concurrency: {group: company-code}

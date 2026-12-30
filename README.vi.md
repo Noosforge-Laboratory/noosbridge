@@ -50,7 +50,7 @@
 
 **Ngày nào cũng có bằng chứng.** Mỗi mục có một câu trích ngắn từ chính trang của hãng. Một chương trình phải tìm lại được câu đó trước khi mục được đăng, và kiểm tra lại mỗi ngày. Một AI không tham gia thu thập đã kiểm tra lại từ đầu 30 mục ngẫu nhiên: cả 30 ngày đều đúng, 7 mục có mẫu tìm hoặc ghi chú chưa tốt và đã được sửa.
 
-**Báo động giả được coi là lỗi.** Chúng tôi chạy lệnh quét trên 22 dự án mở nổi tiếng với 170.000 tệp. Lệnh đánh dấu khoảng 240 chỗ là đang dùng trong mã. Chúng tôi đã xem lại: chỉ khoảng mười chỗ không phải, đó là tên nằm trong bảng hoặc dữ liệu cũ.
+**Báo động giả được coi là lỗi.** Chúng tôi chạy lệnh quét trên [22 dự án mở nổi tiếng](docs/CHECKS.md) với 170.000 tệp. Lệnh đánh dấu khoảng 250 chỗ là đang dùng trong mã. Chúng tôi đã xem lại: chỉ khoảng mười chỗ không phải, đó là tên nằm trong bảng hoặc dữ liệu cũ.
 
 ## Kiến trúc
 
@@ -129,6 +129,7 @@ Thư mục [company/](company/README.md) cho thấy công ty đầu tiên hoạt
 |---|---|
 | [Bộ dữ liệu](docs/SUNSETS.md) | Cấu trúc một mục và cách thêm (tiếng Anh) |
 | [Công ty AI](company/README.md) | Các vai, quy tắc, cách bật và tắt (tiếng Anh) |
+| [Đo thử](docs/CHECKS.md) | Kết quả quét trên 22 dự án mở, theo từng dự án (tiếng Anh) |
 | [Rà khách theo thông báo](docs/NOTICES.vi.md) | `check`, `serve`, `watch`, `openapi`, `scan` và máy chủ MCP cho ứng dụng AI |
 | [Danh bạ nhà cung cấp](docs/VENDORS.md) | Thêm hoặc sửa một nhà cung cấp ở Việt Nam |
 | [Nhật ký thay đổi](CHANGELOG.md) | Mỗi phiên bản có gì mới (tiếng Anh) |
