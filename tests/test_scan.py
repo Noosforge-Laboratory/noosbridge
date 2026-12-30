@@ -272,7 +272,8 @@ def test_walk_is_safe(tmp_path):
     (root / "lien-ket.py").symlink_to(outside / "b.py")
     (root / "trong.py").symlink_to(root / "src/a.py")
     (root / "vong").symlink_to(root / "vong")
-    os.mkfifo(root / "ong")  # đọc vào là treo
+    if hasattr(os, "mkfifo"):  # Windows không có
+        os.mkfifo(root / "ong")  # đọc vào là treo
     before = {p: p.lstat().st_mtime_ns for p in root.rglob("*")}
     project = scan.Scanner(scan.plan(DIRECTORY)[0]).project(root)
     assert {(u.file, u.line) for u in project.usages} == {("src/a.py", 3), ("latin.php", 2), ("utf16.cs", 1), ("crlf.py", 2)}

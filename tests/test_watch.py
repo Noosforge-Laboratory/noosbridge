@@ -300,7 +300,7 @@ def test_send_timeouts(server, monkeypatch):
     with pytest.raises(Unreadable, match="không trả lời"):
         watch._send(f"{base}/cham", {})
     release.set()
-    with pytest.raises(Unreadable, match="kết nối hỏng"):
+    with pytest.raises(Unreadable, match="kết nối hỏng|không trả lời"):  # Windows chờ thay vì từ chối ngay
         watch._send("http://127.0.0.1:1/", {})
 
 
@@ -489,6 +489,7 @@ def test_choosing_vendors(site, run, monkeypatch):
 
 def test_default_state_folder(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setenv("XDG_STATE_HOME", "")
     monkeypatch.setattr(watch.sys, "platform", "linux")
     assert watch.default_state() == tmp_path / ".local/state/noosbridge/watch"
