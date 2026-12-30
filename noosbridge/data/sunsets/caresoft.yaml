@@ -1,0 +1,17 @@
+name: CareSoft
+category: business
+homepage: https://caresoft.vn
+country: VN
+pages:
+  - https://docs.caresoft.vn/danh-muc/restful-api-cua-caresoft/khach-hang
+sunsets:
+  - id: contacts-list-v1
+    title: Contact list v1 (GET /api/v1/contacts)
+    kind: endpoint
+    date: 2026-09-02
+    effect: replaced
+    quote: "API GET {{domain}}/api/v1/contacts sẽ kết thúc vào ngày 02/09/2026"
+    source: https://docs.caresoft.vn/danh-muc/restful-api-cua-caresoft/khach-hang
+    instead: GET /api/v2/contacts
+    note: Calls to v1 are passed on to v2 instead of failing. Creating and updating contacts stays on v1.
+    checked: 2026-12-30

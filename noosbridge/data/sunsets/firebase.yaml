@@ -1,0 +1,46 @@
+name: Firebase
+category: cloud
+homepage: https://firebase.google.com
+pages:
+  - https://firebase.google.com/support/releases?hl=en
+ignore:
+  - gemini-
+  - Gemini 2.5
+  - Firebase Studio
+sunsets:
+  - id: test-lab
+    title: Firebase Test Lab
+    kind: api
+    date: 2027-09-30
+    quote: "Test Lab is deprecated and will be fully shut down on September 30, 2027"
+    source: https://firebase.google.com/docs/test-lab?hl=en
+    instead: Developer Device Platform on Google Cloud
+    find:
+      urls: [testing.googleapis.com]
+    checked: 2026-12-30
+  - id: firebase-ml
+    title: Firebase ML
+    kind: api
+    date: 2027-06-15
+    quote: "Firebase ML is deprecated and will be shut down on June 15, 2027"
+    source: https://firebase.google.com/docs/ml?hl=en
+    checked: 2026-12-30
+  - id: extensions
+    title: Firebase Extensions
+    kind: feature
+    date: 2027-03-31
+    quote: "Firebase Extensions service is deprecated and will shut down on March 31, 2027"
+    source: https://firebase.google.com/docs/extensions?hl=en
+    instead: Function kits in Cloud Functions for Firebase
+    note: Installed extensions keep running, but they can no longer be updated, configured or removed with Firebase tools.
+    checked: 2026-12-30
+  - id: dynamic-links
+    title: Firebase Dynamic Links and its API
+    kind: api
+    date: 2027-01-11
+    quote: "On January 11th, 2027, Firebase Dynamic Links will shut down"
+    source: https://firebase.google.com/support/dynamic-links-faq?hl=en
+    note: Existing links stop working too, on page.link and on your own domains.
+    find:
+      urls: [firebasedynamiclinks.googleapis.com, "*.page.link"]
+    checked: 2026-12-30

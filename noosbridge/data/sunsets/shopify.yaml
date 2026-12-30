@@ -1,0 +1,133 @@
+name: Shopify
+category: commerce
+homepage: https://shopify.dev
+pages:
+  - https://shopify.dev/docs/api/usage/versioning.md
+ignore:
+  - "January 1, 2027 | January 16, 2028" # 2027-01 release day; its end date is recorded below
+sunsets:
+  - id: online-store-script-tags
+    title: Script tags on storefronts (ScriptTag API)
+    kind: feature
+    date: 2027-03-01
+    quote: "March 1, 2027: Shopify will stop injecting script tags into storefronts."
+    source: https://shopify.dev/changelog/online-store-script-tags-deprecation
+    instead: App embed blocks in a theme app extension, or a web pixel for analytics
+    note: Applies to every API version. Creating and updating script tags already fails since October 1, 2026.
+    find:
+      urls: ["/admin/api/{}/script_tags.json", "/admin/api/{}/script_tags"]
+      context: [shopify]
+      unless: ['type = "ui_extension"']
+    checked: 2026-12-30
+  - id: shopify-scripts
+    title: Shopify Scripts (Script Editor)
+    kind: feature
+    date: 2026-06-30
+    quote: "June 30, 2026—All Shopify Scripts will cease to execute entirely."
+    source: https://shopify.dev/changelog/posts/shopify-scripts-will-be-deprecated-on-june-30-2026
+    instead: Shopify Functions
+    checked: 2026-12-30
+  - id: api-2025-04
+    title: Shopify API version 2025-04
+    kind: version
+    effect: replaced
+    date: 2026-04-16
+    quote: "2025-04 | April 1, 2025 | April 16, 2026 15:00 UTC"
+    source: https://shopify.dev/docs/api/usage/versioning.md
+    note: Shopify then answers with the oldest version that still works, so results can change without an error. UI extensions keep working but cannot be deployed any more.
+    find:
+      tokens: ["2025-04"]
+      context: [shopify]
+      unless: ['type = "ui_extension"']
+    checked: 2026-12-30
+  - id: api-2025-07
+    title: Shopify API version 2025-07
+    kind: version
+    effect: replaced
+    date: 2026-07-16
+    quote: "2025-07 | July 1, 2025 | July 16, 2026 15:00 UTC"
+    source: https://shopify.dev/docs/api/usage/versioning.md
+    note: Shopify then answers with the oldest version that still works, so results can change without an error. UI extensions keep working but cannot be deployed any more.
+    find:
+      tokens: ["2025-07"]
+      context: [shopify]
+      unless: ['type = "ui_extension"']
+    checked: 2026-12-30
+  - id: api-2025-10
+    title: Shopify API version 2025-10
+    kind: version
+    effect: replaced
+    date: 2026-10-16
+    quote: "2025-10 | October 1, 2025 | October 16, 2026 15:00 UTC"
+    source: https://shopify.dev/docs/api/usage/versioning.md
+    note: Shopify then answers with the oldest version that still works, so results can change without an error. UI extensions keep working but cannot be deployed any more.
+    find:
+      tokens: ["2025-10"]
+      context: [shopify]
+      unless: ['type = "ui_extension"']
+    checked: 2026-12-30
+  - id: api-2026-01
+    title: Shopify API version 2026-01
+    kind: version
+    effect: replaced
+    date: 2027-01-16
+    quote: "2026-01 | January 1, 2026 | January 16, 2027 15:00 UTC"
+    source: https://shopify.dev/docs/api/usage/versioning.md
+    note: Shopify then answers with the oldest version that still works, so results can change without an error. UI extensions keep working but cannot be deployed any more.
+    find:
+      tokens: ["2026-01"]
+      context: [shopify]
+      unless: ['type = "ui_extension"']
+    checked: 2026-12-30
+  - id: api-2026-04
+    title: Shopify API version 2026-04
+    kind: version
+    effect: replaced
+    date: 2027-04-16
+    quote: "2026-04 | April 1, 2026 | April 16, 2027 15:00 UTC"
+    source: https://shopify.dev/docs/api/usage/versioning.md
+    note: Shopify then answers with the oldest version that still works, so results can change without an error. UI extensions keep working but cannot be deployed any more.
+    find:
+      tokens: ["2026-04"]
+      context: [shopify]
+      unless: ['type = "ui_extension"']
+    checked: 2026-12-30
+  - id: api-2026-07
+    title: Shopify API version 2026-07
+    kind: version
+    effect: replaced
+    date: 2027-07-16
+    quote: "2026-07 | July 1, 2026 | July 16, 2027 15:00 UTC"
+    source: https://shopify.dev/docs/api/usage/versioning.md
+    note: Shopify then answers with the oldest version that still works, so results can change without an error. UI extensions keep working but cannot be deployed any more.
+    find:
+      tokens: ["2026-07"]
+      context: [shopify]
+      unless: ['type = "ui_extension"']
+    checked: 2026-12-30
+  - id: api-2026-10
+    title: Shopify API version 2026-10
+    kind: version
+    effect: replaced
+    date: 2027-10-16
+    quote: "2026-10 | October 1, 2026 | October 16, 2027 15:00 UTC"
+    source: https://shopify.dev/docs/api/usage/versioning.md
+    note: Shopify then answers with the oldest version that still works, so results can change without an error. UI extensions keep working but cannot be deployed any more.
+    find:
+      tokens: ["2026-10"]
+      context: [shopify]
+      unless: ['type = "ui_extension"']
+    checked: 2026-12-30
+  - id: api-2027-01
+    title: Shopify API version 2027-01
+    kind: version
+    effect: replaced
+    date: 2028-01-16
+    quote: "2027-01 | January 1, 2027 | January 16, 2028 15:00 UTC"
+    source: https://shopify.dev/docs/api/usage/versioning.md
+    note: Shopify then answers with the oldest version that still works, so results can change without an error. UI extensions keep working but cannot be deployed any more.
+    find:
+      tokens: ["2027-01"]
+      context: [shopify]
+      unless: ['type = "ui_extension"']
+    checked: 2026-12-30

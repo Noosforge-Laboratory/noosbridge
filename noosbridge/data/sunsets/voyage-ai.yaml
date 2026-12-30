@@ -1,0 +1,64 @@
+name: Voyage AI
+category: ai
+homepage: https://www.voyageai.com
+pages:
+  - https://docs.voyageai.com/docs/choose-a-model
+ignore:  # the column "Deprecation Date"; models keep working until the "Retirement Date"
+  - "| 1 June 2027 | 1 December 2027 |"
+  - "| 1 June 2027 | 1 September 2027 |"
+  - "| 30 June 2027 | 30 December 2027 |"
+  - "| 13 August 2027 | 13 February 2028 |"
+sunsets:
+  - id: rerank-2.5
+    title: Reranker rerank-2.5
+    kind: model
+    date: 2027-09-01
+    quote: "rerank-2.5 | Legacy | 11 August 2025 | 29 September 2026 | 1 June 2027 | 1 September 2027"
+    source: https://docs.voyageai.com/docs/choose-a-model
+    instead: rerank-3
+    note: rerank-2.5-lite, rerank-2 and rerank-2-lite stop on the same day.
+    find:
+      tokens: [rerank-2.5]
+      context: [voyage]
+    checked: 2026-12-30
+  - id: voyage-3.5
+    title: Embedding models voyage-3.5, voyage-finance-2 and voyage-law-2
+    kind: model
+    date: 2027-12-01
+    quote: "voyage-3.5 | Legacy | | 15 January 2026 | 1 June 2027 | 1 December 2027 | voyage-4"
+    source: https://docs.voyageai.com/docs/choose-a-model
+    instead: voyage-4
+    note: voyage-3-large, voyage-3.5-lite, voyage-code-2 and voyage-multimodal-3 stop on the same day.
+    find:
+      tokens: [voyage-3.5, voyage-finance-2, voyage-law-2]
+    checked: 2026-12-30
+  - id: voyage-3-large
+    title: Embedding model voyage-3-large
+    kind: model
+    date: 2027-12-01
+    quote: "voyage-3-large | Legacy | | 15 January 2026 | 1 June 2027 | 1 December 2027 | voyage-4-large"
+    source: https://docs.voyageai.com/docs/choose-a-model
+    instead: voyage-4-large
+    find:
+      tokens: [voyage-3-large]
+    checked: 2026-12-30
+  - id: voyage-context-3
+    title: Embedding model voyage-context-3
+    kind: model
+    date: 2027-12-30
+    quote: "voyage-context-3 | Legacy | 1 August 2025 | 30 June 2026 | 30 June 2027 | 30 December 2027"
+    source: https://docs.voyageai.com/docs/choose-a-model
+    instead: voyage-context-4
+    find:
+      tokens: [voyage-context-3]
+    checked: 2026-12-30
+  - id: voyage-code-3
+    title: Embedding model voyage-code-3
+    kind: model
+    date: 2028-02-13
+    quote: "voyage-code-3 | Legacy | | 13 August 2026 | 13 August 2027 | 13 February 2028 | voyage-code-4"
+    source: https://docs.voyageai.com/docs/choose-a-model
+    instead: voyage-code-4
+    find:
+      tokens: [voyage-code-3]
+    checked: 2026-12-30

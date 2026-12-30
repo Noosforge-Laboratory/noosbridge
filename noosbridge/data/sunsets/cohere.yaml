@@ -1,0 +1,26 @@
+name: Cohere
+category: ai
+homepage: https://cohere.com
+pages:
+  - https://docs.cohere.com/docs/deprecations
+sunsets:
+  - id: parse-v5.0
+    title: Parse 5.0
+    kind: model
+    date: 2027-02-15
+    quote: "February 15, 2027 | parse-v5.0 | $1.50 / 1K pages | parse-v5.1"
+    source: https://docs.cohere.com/docs/deprecations
+    instead: parse-v5.1
+    find:
+      tokens: [parse-v5.0]
+    checked: 2026-12-30
+  - id: embed-v2.0
+    title: Embed v2.0 models
+    kind: model
+    date: 2026-04-04
+    quote: "Effective April 4th, 2026, the following models will be retired"
+    source: https://docs.cohere.com/docs/deprecations
+    instead: embed-v4.0, embed-english-v3.0 or embed-multilingual-v3.0
+    find:
+      tokens: [embed-english-v2.0, embed-english-light-v2.0, embed-multilingual-v2.0]
+    checked: 2026-12-30

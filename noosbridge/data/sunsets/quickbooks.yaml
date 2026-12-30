@@ -1,0 +1,14 @@
+name: Intuit QuickBooks
+category: business
+homepage: https://quickbooks.intuit.com
+pages:
+  - https://blogs.intuit.com/
+sunsets:
+  - id: webhooks-old-format
+    title: Old webhook format
+    kind: feature
+    date: 2026-05-15
+    quote: "All developers must complete migration to the new format by May 15, 2026"
+    source: https://blogs.intuit.com/2025/12/01/upcoming-changes-to-apis-and-tools-that-may-impact-your-application/
+    instead: Webhooks in the CloudEvents format
+    checked: 2026-12-30

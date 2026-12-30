@@ -1,0 +1,135 @@
+name: Meta
+category: social
+homepage: https://developers.facebook.com
+pages:
+  - https://developers.facebook.com/documentation/development/graph-api/changelog.md
+  - https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-api-changelog/versions.md
+sunsets:
+  - id: graph-api-v25.0
+    title: Graph API v25.0
+    kind: version
+    effect: replaced
+    date: 2028-07-29
+    quote: "[v25.0](https://developers.facebook.com/documentation/development/graph-api/changelog/version25.0) | February 18, 2026 | July 29, 2028"
+    source: https://developers.facebook.com/documentation/development/graph-api/changelog.md
+    note: Calls then get the oldest version that still works. Marketing API calls with this version stop earlier.
+    find:
+      tokens: [v25.0]
+      context: [graph.facebook.com]
+    checked: 2026-12-30
+  - id: graph-api-v24.0
+    title: Graph API v24.0
+    kind: version
+    effect: replaced
+    date: 2028-02-18
+    quote: "[v24.0](https://developers.facebook.com/documentation/development/graph-api/changelog/version24.0) | October 8, 2025 | February 18, 2028"
+    source: https://developers.facebook.com/documentation/development/graph-api/changelog.md
+    note: Calls then get the oldest version that still works. Marketing API calls with this version stop earlier.
+    find:
+      tokens: [v24.0]
+      context: [graph.facebook.com]
+    checked: 2026-12-30
+  - id: graph-api-v23.0
+    title: Graph API v23.0
+    kind: version
+    effect: replaced
+    date: 2027-10-08
+    quote: "[v23.0](https://developers.facebook.com/documentation/development/graph-api/changelog/version23.0) | May 29, 2025 | October 8, 2027"
+    source: https://developers.facebook.com/documentation/development/graph-api/changelog.md
+    note: Calls then get the oldest version that still works. Marketing API calls with this version stop earlier.
+    find:
+      tokens: [v23.0]
+      context: [graph.facebook.com]
+    checked: 2026-12-30
+  - id: graph-api-v22.0
+    title: Graph API v22.0
+    kind: version
+    effect: replaced
+    date: 2027-05-20
+    quote: "[v22.0](https://developers.facebook.com/documentation/development/graph-api/changelog/version22.0) | January 21, 2025 | May 20, 2027"
+    source: https://developers.facebook.com/documentation/development/graph-api/changelog.md
+    note: Calls then get the oldest version that still works. Marketing API calls with this version stop earlier.
+    find:
+      tokens: [v22.0]
+      context: [graph.facebook.com]
+    checked: 2026-12-30
+  - id: graph-api-v21.0
+    title: Graph API v21.0
+    kind: version
+    effect: replaced
+    date: 2027-01-21
+    quote: "[v21.0](https://developers.facebook.com/documentation/development/graph-api/changelog/version21.0) | October 2, 2024 | January 21, 2027"
+    source: https://developers.facebook.com/documentation/development/graph-api/changelog.md
+    note: Calls then get the oldest version that still works. Marketing API calls with this version stop earlier.
+    find:
+      tokens: [v21.0]
+      context: [graph.facebook.com]
+    checked: 2026-12-30
+  - id: graph-api-v20.0
+    title: Graph API v20.0
+    kind: version
+    effect: replaced
+    date: 2026-09-24
+    quote: "[v20.0](https://developers.facebook.com/documentation/development/graph-api/changelog/version20.0#graph-api) | May 21, 2024 | September 24, 2026"
+    source: https://developers.facebook.com/documentation/development/graph-api/changelog.md
+    note: Calls then get the oldest version that still works. Marketing API calls with this version stop earlier.
+    find:
+      tokens: [v20.0]
+      context: [graph.facebook.com]
+    checked: 2026-12-30
+  - id: graph-api-v19.0
+    title: Graph API v19.0
+    kind: version
+    effect: replaced
+    date: 2026-05-21
+    quote: "[v19.0](https://developers.facebook.com/documentation/development/graph-api/changelog/version19.0#graph-api) | January 23, 2024 | May 21, 2026"
+    source: https://developers.facebook.com/documentation/development/graph-api/changelog.md
+    note: Calls then get the oldest version that still works. Marketing API calls with this version stop earlier.
+    find:
+      tokens: [v19.0]
+      context: [graph.facebook.com]
+    checked: 2026-12-30
+  - id: marketing-api-v25.0
+    title: Marketing API v25.0
+    kind: version
+    date: 2027-02-23
+    quote: "[v25.0](https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-api-changelog/version25.0) | February 18, 2026 | February 23, 2027"
+    source: https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-api-changelog/versions.md
+    note: Meta moves calls to the next version when the endpoint did not change. The others fail.
+    checked: 2026-12-30
+  - id: marketing-api-v24.0
+    title: Marketing API v24.0
+    kind: version
+    date: 2026-11-10
+    quote: "[v24.0](https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-api-changelog/version24.0) | October 8, 2025 | November 10, 2026"
+    source: https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-api-changelog/versions.md
+    note: Meta moves calls to the next version when the endpoint did not change. The others fail.
+    checked: 2026-12-30
+  - id: marketing-api-v23.0
+    title: Marketing API v23.0
+    kind: version
+    date: 2026-06-09
+    quote: "[v23.0](https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-api-changelog/version23.0) | May 29, 2025 | June 9, 2026"
+    source: https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-api-changelog/versions.md
+    note: Meta moves calls to the next version when the endpoint did not change. The others fail.
+    checked: 2026-12-30
+  - id: messenger-message-tags
+    title: Messenger message tags CONFIRMED_EVENT_UPDATE, ACCOUNT_UPDATE and POST_PURCHASE_UPDATE
+    kind: feature
+    date: 2026-04-27
+    quote: "Effective April 27, 2026 all API requests containing the deprecated Message Tags CONFIRMED_EVENT_UPDATE"
+    source: https://developers.facebook.com/documentation/business-messaging/messenger-platform/changelog.md
+    instead: Utility Templates or the Marketing Messages API
+    note: Requests with these tags return error code 100.
+    find:
+      tokens: [CONFIRMED_EVENT_UPDATE, POST_PURCHASE_UPDATE]
+      context: [facebook, messenger]
+    checked: 2026-12-30
+  - id: whatsapp-on-premises-api
+    title: WhatsApp Business On-Premises API
+    kind: api
+    date: 2025-10-23
+    quote: "final supported version of the On-Premise API client expired on October 23, 2025"
+    source: https://developers.facebook.com/docs/whatsapp/on-premises/sunset?locale=en_US
+    instead: WhatsApp Cloud API
+    checked: 2026-12-30

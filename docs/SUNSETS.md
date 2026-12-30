@@ -42,18 +42,21 @@ sunsets:
 | `date` | The day the provider says it stops, retires or is removed. Leave out "not sooner than" dates and dates of the announcement itself |
 | `quote` | Word for word, from one line of the page, with the date in it. **At most 14 words.** Take a table row or a short piece of the sentence |
 | `title` | What stops, in English, so that it makes sense without the provider's name beside it |
+| `effect` | What happens on that day. `stops` (the default): it no longer works or is removed. `unsupported`: the provider stops supporting it and does not say that calls fail. `replaced`: calls still get an answer, but from another version or model. When the provider's words leave a doubt between the first two, take `unsupported` |
+| `gone` | A change log keeps only its newest items. When a quote has scrolled off and nothing suggests that the provider took it back, write the day you saw that. Checks then skip the entry, and the website says so |
 | `note` | One short sentence, only when the date alone would mislead, for example "Requests move to the next version instead of failing" |
 | `find.tokens` | Exact names. Each must be on the source page near the quote. No common words |
 | `find.urls` | `api.example.com/v1/old`, `*.example.com/v1` or `/v1/old`. Matches that path and everything below it. `{}` stands for one path segment |
-| `find.packages` | `npm:name`, `pypi:name`, `packagist:vendor/name`, `rubygems:name`, `maven:group:name`, `nuget:name`, `go:module/path`. Only when the whole package is retired |
-| `find.context` | Words that must also be in the same file, in any case. Needed for bare versions such as `2026-01` and for paths without a host |
+| `find.packages` | `npm:name`, `pypi:name`, `packagist:vendor/name`, `rubygems:name`, `maven:group:name`, `nuget:name`, `go:module/path`. Add a range when only some releases are concerned: `npm:name<3.2` or `npm:name>=2<3`. Leave it out when the whole package is retired. The name must be on the source page near the quote |
+| `find.context` | Words that must also be in the same file, in any case. Needed for bare versions such as `2026-01` and for paths without a host. When a name stands in a written-out address, the host of that address must contain one of them |
+| `find.unless` | Words that rule a file out, for example `openai.azure.com` when the date holds only for OpenAI itself |
 | `ignore` | On the provider: pieces of dated lines on `pages` that have nothing to do with something stopping, so that the daily check stays quiet |
 
 One entry is one thing that stops on one day. Ten models that stop on the same day with the same table are ten entries when they have different replacements, and one entry with ten tokens when they do not.
 
 **A wrong alarm costs more than a missing entry.** If a pattern would also match code that has nothing to do with the provider, leave `find` out. The entry still appears on the website.
 
-If a page needs a login or JavaScript, look for a plain version first: many documentation sites serve the same page with `.md` or `.md.txt` at the end. If there is none, leave the entry out. We do not work around pages that refuse automated reading.
+If a page needs a login or JavaScript, look for a plain version first: many documentation sites serve the same page with `.md` or `.md.txt` at the end. Compare the dates with the normal page, because these copies can be old: Google Cloud's were in December 2026. If there is none, leave the entry out. We do not work around pages that refuse automated reading.
 
 ## Every day
 

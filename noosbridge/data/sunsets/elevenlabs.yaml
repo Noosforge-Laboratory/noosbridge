@@ -1,0 +1,28 @@
+name: ElevenLabs
+category: ai
+homepage: https://elevenlabs.io
+pages:
+  - https://elevenlabs.io/docs/models
+sunsets:
+  - id: music-v1
+    title: Eleven Music v1
+    kind: model
+    date: 2027-01-31
+    quote: "music_v1 model is deprecated and will be removed on January 31, 2027"
+    source: https://elevenlabs.io/docs/models
+    instead: music_v2_5
+    find:
+      tokens: [music_v1]
+      context: [elevenlabs]
+    checked: 2026-12-30
+  - id: eleven-text-to-sound-v2
+    title: Sound effects model eleven_text_to_sound_v2
+    kind: model
+    date: 2027-03-01
+    quote: "eleven_text_to_sound_v2 model is deprecated and will be removed on March 1, 2027"
+    source: https://elevenlabs.io/docs/models
+    instead: eleven_text_to_sound_v3
+    note: It is also the default, so requests that name no model are affected too.
+    find:
+      tokens: [eleven_text_to_sound_v2]
+    checked: 2026-12-30

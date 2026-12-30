@@ -1,0 +1,48 @@
+name: record
+on:
+  schedule: [{cron: "41 4 * * *"}]
+  workflow_dispatch:
+  pull_request: {paths: ["noosbridge/data/sunsets/**"]}
+permissions: {contents: read}
+concurrency: {group: "${{ github.workflow }}-${{ github.ref }}"}
+jobs:
+  # A pull request that touches the record: open every page it names and look for the quotes.
+  proof:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install .
+      - env: {BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: |
+          git diff --name-only --diff-filter=AMR -z "$BASE...HEAD" -- noosbridge/data/sunsets/ |
+            xargs -0r -n1 basename | sed -n 's/\.yaml$//p' | xargs -rd '\n' python tools/sunsets.py check
+  # Every day while the company does not work (company/README.md): which entries lost their proof, and which dates are new. A person decides, nothing is changed here.
+  daily:
+    if: github.event_name != 'pull_request' && github.repository == 'Noosforge-Laboratory/noosbridge' && vars.COMPANY != 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: read, issues: write}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install .
+      - run: python tools/sunsets.py daily --out report.md
+      - run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          gh label create record --force --color 1f5f8b --description "The open record of sunsets needs a look"
+          number=$(gh issue list --label record --state open --author "app/github-actions" --json number --jq '.[0].number // empty')
+          grep -q '^## ' report.md || { [ -z "$number" ] || gh issue close "$number" --comment "Nothing left to look at."; exit 0; }
+          [ -n "$number" ] || { gh issue create --title "The record needs a look" --label record --body-file report.md; exit 0; }
+          # A page that is down today is no news. Only new dates and lost proof get a comment, because a comment notifies people.
+          news() { tr -d '\r' | sed '/^## Pages that could not be read/,$d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; }
+          before=$(gh issue view "$number" --json body --jq .body | news)
+          gh issue edit "$number" --body-file report.md
+          [ "$before" = "$(news < report.md)" ] || gh issue comment "$number" --body "The list above has changed."

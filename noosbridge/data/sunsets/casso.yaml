@@ -1,0 +1,32 @@
+name: Casso
+category: payments
+homepage: https://casso.vn
+country: VN
+pages:
+  - https://flow.casso.vn/tin-tuc/
+  - https://flow.casso.vn/docs/
+ignore:
+  - Dừng nhận tích hợp mới từ 01/01/2027
+  - Dừng nhận tích hợp Nhúng sao kê mới từ 01/01/2027
+sunsets:
+  - id: open-api-v2
+    title: Open API V2 (oauth.casso.vn)
+    kind: version
+    date: 2027-06-30
+    quote: "23:59 ngày 30/06/2027 | Địa chỉ API V2 oauth.casso.vn ngừng hoạt động"
+    source: https://flow.casso.vn/tin-tuc/ra-mat-open-api-v3/
+    instead: Open API V3 (openapi.casso.vn/flow/v3), with an app and an access token
+    note: V2 API keys that were not in use by November 25, 2026 have already expired.
+    find:
+      urls: [oauth.casso.vn]
+    checked: 2026-12-30
+  - id: embedded-statement
+    title: Embedded public bank statement (public.casso.vn frame)
+    kind: feature
+    date: 2027-07-01
+    quote: "Tích hợp Nhúng sao kê (Dừng hoạt động từ 01/07/2027)"
+    source: https://flow.casso.vn/tich-hop/embedded/
+    note: The frame then shows a notice instead of the transactions.
+    find:
+      urls: [public.casso.vn]
+    checked: 2026-12-30

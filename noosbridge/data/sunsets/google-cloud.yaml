@@ -1,0 +1,85 @@
+name: Google Cloud
+category: cloud
+homepage: https://cloud.google.com
+pages:
+  - https://docs.cloud.google.com/deployment-manager/docs/deprecations?hl=en
+  - https://docs.cloud.google.com/vertex-ai/docs/deprecations?hl=en
+ignore:
+  - maximum extension for support
+sunsets:
+  - id: video-intelligence-api
+    title: Video Intelligence API
+    kind: api
+    date: 2027-09-14
+    quote: "continue using Video Intelligence API until September 14, 2027"
+    source: https://docs.cloud.google.com/video-intelligence/docs/release-notes?hl=en
+    instead: Gemini models
+    find:
+      urls: [videointelligence.googleapis.com]
+    checked: 2026-12-30
+  - id: bigquery-storage-v1beta1
+    title: BigQuery Storage API v1beta1
+    kind: version
+    date: 2027-08-31
+    quote: "August 31, 2027: The BigQuery Storage API v1beta1 will be fully shut down"
+    source: https://docs.cloud.google.com/bigquery/docs/release-notes?hl=en
+    instead: BigQuery Storage API v1
+    checked: 2026-12-30
+  - id: secops-backstory-api
+    title: Legacy Backstory and Ingestion APIs of Google Security Operations
+    kind: api
+    date: 2027-07-20
+    quote: "Legacy Backstory API and legacy Ingestion API | July 20, 2026 | July 20, 2027"
+    source: https://docs.cloud.google.com/chronicle/docs/deprecations?hl=en
+    instead: Chronicle API
+    find:
+      urls: [backstory.googleapis.com, malachiteingestion-pa.googleapis.com]
+    checked: 2026-12-30
+  - id: deployment-manager
+    title: Cloud Deployment Manager and its API
+    kind: api
+    date: 2027-06-30
+    quote: "After June 30, 2027, you won't be able to use the Deployment Manager service"
+    source: https://docs.cloud.google.com/deployment-manager/docs/deprecations?hl=en
+    instead: Infrastructure Manager
+    note: Support already ended on March 31, 2026. Resources that it created keep running.
+    find:
+      tokens: [gcloud deployment-manager]
+      urls: [www.googleapis.com/deploymentmanager, deploymentmanager.googleapis.com]
+    checked: 2026-12-30
+  - id: text-to-speech-long-audio
+    title: Text-to-Speech long audio synthesis (synthesizeLongAudio)
+    kind: endpoint
+    date: 2027-01-28
+    quote: "Starting January 28, 2027, requests to the synthesizeLongAudio endpoint fail with HTTP 404 errors"
+    source: https://docs.cloud.google.com/text-to-speech/docs/release-notes?hl=en
+    instead: Split the text, then use text:synthesize or StreamingSynthesize
+    find:
+      tokens: [synthesizeLongAudio]
+    checked: 2026-12-30
+  - id: vertex-explainable-ai
+    title: Vertex Explainable AI
+    kind: api
+    date: 2027-03-16
+    quote: "Vertex Explainable AI | March 16, 2026 | March 16, 2027"
+    source: https://docs.cloud.google.com/vertex-ai/docs/deprecations?hl=en
+    instead: Open source libraries such as SHAP
+    checked: 2026-12-30
+  - id: vertex-feature-store-legacy
+    title: Vertex AI Feature Store (Legacy)
+    kind: api
+    date: 2027-02-17
+    quote: "Vertex AI Feature Store (Legacy) | February 17, 2026 | February 17, 2027"
+    source: https://docs.cloud.google.com/vertex-ai/docs/deprecations?hl=en
+    instead: Vertex AI Feature Store
+    find:
+      urls: ["/v1/projects/{}/locations/{}/featurestores", "/v1beta1/projects/{}/locations/{}/featurestores"]
+      context: [aiplatform.googleapis.com]
+    checked: 2026-12-30
+  - id: vertex-feature-store-optimized-serving
+    title: Optimized online serving in Vertex AI Feature Store
+    kind: feature
+    date: 2027-02-17
+    quote: "Vertex AI Feature Store Optimized online serving | February 17, 2026 | February 17, 2027"
+    source: https://docs.cloud.google.com/vertex-ai/docs/deprecations?hl=en
+    checked: 2026-12-30

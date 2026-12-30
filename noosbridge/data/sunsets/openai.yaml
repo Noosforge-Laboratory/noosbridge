@@ -1,0 +1,251 @@
+name: OpenAI
+category: ai
+homepage: https://openai.com
+pages:
+  - https://developers.openai.com/api/docs/deprecations
+sunsets:
+  - id: tts-1
+    title: Text-to-speech models tts-1, tts-1-hd and gpt-4o-mini-tts
+    kind: model
+    date: 2027-01-06
+    quote: "Jan 6, 2027 | tts-1 | Deprecated | gpt-realtime-2.1-mini | Oct 1, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-realtime-2.1-mini
+    note: The replacement does not run on /v1/audio/speech. It needs the Realtime API.
+    find:
+      tokens: [tts-1, tts-1-hd, gpt-4o-mini-tts, gpt-4o-mini-tts-2025-03-20, gpt-4o-mini-tts-2025-12-15]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: eu-priority-processing
+    title: Fast and priority processing with EU data residency for GPT-5.2, GPT-5.4 and GPT-5.4 mini
+    kind: feature
+    date: 2027-01-11
+    quote: "Jan 11, 2027 | GPT-5.2, GPT-5.4, and GPT-5.4 mini with EU data residency"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: "The same models with service_tier: default, or the GPT-6.2 model family"
+    checked: 2026-12-30
+  - id: gpt-4o-gpt-4.1
+    title: GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini
+    kind: model
+    date: 2027-01-14
+    quote: "Jan 14, 2027 | gpt-4o, gpt-4o-2024-08-06, gpt-4o-2024-11-20 | Deprecated | gpt-6-luna | Oct 14, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-6-luna
+    note: Applies to OpenAI's own API. Azure OpenAI keeps these models longer.
+    find:
+      tokens: [gpt-4o, gpt-4o-2024-08-06, gpt-4o-2024-11-20, gpt-4o-mini, gpt-4o-mini-2024-07-18, gpt-4.1, gpt-4.1-2025-04-14, gpt-4.1-mini, gpt-4.1-mini-2025-04-14]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-realtime
+    title: gpt-realtime and gpt-4o-realtime
+    kind: model
+    date: 2027-01-20
+    quote: "Jan 20, 2027 | gpt-realtime, gpt-realtime-2025-08-28 | Deprecated | gpt-realtime-2.1 | Jul 20, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-realtime-2.1
+    find:
+      tokens: [gpt-realtime, gpt-realtime-2025-08-28, gpt-4o-realtime]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-realtime-mini
+    title: gpt-realtime-mini and gpt-4o-mini-realtime
+    kind: model
+    date: 2027-01-20
+    quote: "Jan 20, 2027 | gpt-realtime-mini, gpt-realtime-mini-2025-12-15 | Deprecated | gpt-realtime-2.1-mini | Jul 20, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-realtime-2.1-mini
+    find:
+      tokens: [gpt-realtime-mini, gpt-realtime-mini-2025-12-15, gpt-4o-mini-realtime]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-audio
+    title: gpt-audio, gpt-audio-mini, gpt-4o-audio and gpt-4o-mini-audio
+    kind: model
+    date: 2027-01-20
+    quote: "Jan 20, 2027 | gpt-audio, gpt-audio-2025-08-28 | Deprecated | gpt-audio-1.5 | Jul 20, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-audio-1.5
+    find:
+      tokens: [gpt-audio, gpt-audio-2025-08-28, gpt-audio-mini, gpt-audio-mini-2025-12-15, gpt-4o-audio, gpt-4o-mini-audio]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-5.5-cyber-preview
+    title: gpt-5.5-cyber-preview
+    kind: model
+    date: 2027-02-01
+    quote: "Feb 1, 2027 | gpt-5.5-cyber-preview | Deprecated"
+    source: https://developers.openai.com/api/docs/deprecations
+    find:
+      tokens: [gpt-5.5-cyber-preview]
+    checked: 2026-12-30
+  - id: gpt-image-2
+    title: GPT Image 2
+    kind: model
+    date: 2027-02-10
+    quote: "Feb 10, 2027 | gpt-image-2, gpt-image-2-2026-04-21 | Deprecated | gpt-image-2.6-sunburst or gpt-image-2.6-flare"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-image-2.6-sunburst or gpt-image-2.6-flare
+    find:
+      tokens: [gpt-image-2, gpt-image-2-2026-04-21]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: whisper-1
+    title: Transcription models whisper-1, gpt-4o-transcribe and gpt-4o-mini-transcribe
+    kind: model
+    date: 2027-02-26
+    quote: "Feb 26, 2027 | whisper-1 | Deprecated | gpt-live-transcribe or gpt-transcribe | Aug 26, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-live-transcribe or gpt-transcribe
+    note: The older snapshot gpt-4o-mini-transcribe-2025-03-20 already stops on January 20, 2027.
+    find:
+      tokens: [whisper-1, gpt-4o-transcribe, gpt-4o-transcribe-diarize, gpt-4o-mini-transcribe, gpt-4o-mini-transcribe-2025-12-15]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: audio-translations
+    title: Audio translation endpoint /v1/audio/translations
+    kind: endpoint
+    date: 2027-02-26
+    quote: "Feb 26, 2027 | /v1/audio/translations | Deprecated | /v1/realtime/translations | Aug 26, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: /v1/realtime/translations
+    find:
+      urls: [api.openai.com/v1/audio/translations]
+    checked: 2026-12-30
+  - id: gpt-5.1
+    title: GPT-5.1 and GPT-5.3-Codex
+    kind: model
+    date: 2027-04-01
+    quote: "Apr 1, 2027 | gpt-5.1, gpt-5.1-2025-11-13 | Deprecated | gpt-6.2-sol | Oct 1, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-6.2-sol
+    find:
+      tokens: [gpt-5.1, gpt-5.1-2025-11-13, gpt-5.3-codex]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-5.4-nano
+    title: GPT-5.4 nano
+    kind: model
+    date: 2027-04-01
+    quote: "Apr 1, 2027 | gpt-5.4-nano, gpt-5.4-nano-2026-03-17 | Deprecated | gpt-6-luna | Oct 1, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-6-luna
+    find:
+      tokens: [gpt-5.4-nano, gpt-5.4-nano-2026-03-17]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-realtime-2
+    title: gpt-realtime-2
+    kind: model
+    date: 2027-06-01
+    quote: "Jun 1, 2027 | gpt-realtime-2 | Deprecated | gpt-realtime-2.1 | Dec 1, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-realtime-2.1
+    find:
+      tokens: [gpt-realtime-2]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-live-1
+    title: gpt-live-1
+    kind: model
+    date: 2027-06-01
+    quote: "Jun 1, 2027 | gpt-live-1 | Deprecated | gpt-live-1.1 | Dec 1, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-live-1.1
+    find:
+      tokens: [gpt-live-1]
+      context: [openai]
+    checked: 2026-12-30
+  - id: self-serve-fine-tuning
+    title: Self-serve fine-tuning API
+    kind: api
+    date: 2026-12-15
+    quote: "Dec 15, 2026 | Self-serve fine-tuning API and dashboard"
+    source: https://developers.openai.com/api/docs/deprecations
+    note: Models that are already fine-tuned keep answering until their base model stops.
+    find:
+      urls: [api.openai.com/v1/fine_tuning/jobs, api.openai.com/v1/fine_tuning/model_limits]
+    checked: 2026-12-30
+  - id: gpt-5-o3
+    title: GPT-5 and o3
+    kind: model
+    date: 2026-12-11
+    quote: "Dec 11, 2026 | gpt-5, gpt-5-2025-08-07 | gpt-6.2-sol | Jun 11, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-6.2-sol
+    note: Applies to OpenAI's own API. Azure OpenAI has its own dates.
+    find:
+      tokens: [gpt-5, gpt-5-2025-08-07, o3-2025-04-16]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-5-mini
+    title: GPT-5 mini
+    kind: model
+    date: 2026-12-11
+    quote: "Dec 11, 2026 | gpt-5-mini, gpt-5-mini-2025-08-07 | gpt-6.1-terra | Jun 11, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-6.1-terra
+    note: Applies to OpenAI's own API. Azure OpenAI has its own dates.
+    find:
+      tokens: [gpt-5-mini, gpt-5-mini-2025-08-07]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-5-nano
+    title: GPT-5 nano
+    kind: model
+    date: 2026-12-11
+    quote: "Dec 11, 2026 | gpt-5-nano, gpt-5-nano-2025-08-07 | gpt-6-luna | Jun 11, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-6-luna
+    note: Applies to OpenAI's own API. Azure OpenAI has its own dates.
+    find:
+      tokens: [gpt-5-nano, gpt-5-nano-2025-08-07]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-4-turbo
+    title: GPT-4, GPT-4 Turbo and GPT-4o of May 2024
+    kind: model
+    date: 2026-10-23
+    quote: "Oct 23, 2026 | gpt-4-turbo, gpt-4-turbo-2024-04-09, gpt-4-turbo-completions | gpt-5.6-sol | Apr 22, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-5.6-sol
+    find:
+      tokens: [gpt-4-turbo, gpt-4-turbo-2024-04-09, gpt-4-1106-preview, gpt-4-0613, gpt-4o-2024-05-13]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: gpt-3.5-turbo
+    title: GPT-3.5 Turbo and o4-mini
+    kind: model
+    date: 2026-10-23
+    quote: "Oct 23, 2026 | gpt-3.5-turbo-0125, gpt-3.5-turbo, gpt-3.5-turbo-completions | gpt-5.6-terra | Apr 22, 2026"
+    source: https://developers.openai.com/api/docs/deprecations
+    instead: gpt-5.6-terra
+    find:
+      tokens: [gpt-3.5-turbo, gpt-3.5-turbo-0125, o4-mini-2025-04-16]
+      context: [api.openai.com, import openai, openai.OpenAI, new OpenAI, "@ai-sdk/openai"]
+      unless: [openai.azure.com, openai.AzureOpenAI, AzureKeyCredential]
+    checked: 2026-12-30
+  - id: assistants-api
+    title: Assistants API
+    kind: api
+    date: 2026-08-26
+    quote: "The Assistants API was sunset on August 26, 2026."
+    source: https://developers.openai.com/api/docs/assistants/migration
+    instead: Responses API and Conversations API
+    find:
+      tokens: [openai.beta.threads.create]
+      urls: [api.openai.com/v1/assistants, api.openai.com/v1/threads]
+    checked: 2026-12-30

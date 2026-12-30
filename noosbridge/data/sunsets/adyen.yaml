@@ -1,0 +1,52 @@
+name: Adyen
+category: payments
+homepage: https://www.adyen.com
+pages:
+  - https://raw.githubusercontent.com/Adyen/adyen-web/main/README.md
+  - https://raw.githubusercontent.com/Adyen/adyen-android/main/README.md
+  - https://raw.githubusercontent.com/Adyen/adyen-ios/develop/README.md
+sunsets:
+  - id: android-4
+    title: Drop-in and Components for Android 4.x
+    kind: sdk
+    date: 2027-12
+    effect: unsupported
+    quote: "4.x.x | Inactive | December 2026 | December 2027"
+    source: https://raw.githubusercontent.com/Adyen/adyen-android/main/README.md
+    instead: Drop-in and Components 5.x
+    note: After end of life Adyen can suspend payment processing at any time.
+    checked: 2026-12-30
+  - id: ios-4
+    title: Drop-in and Components for iOS 4.x
+    kind: sdk
+    date: 2027-12
+    effect: unsupported
+    quote: "4.x.x | Inactive | December 2026 | December 2027"
+    source: https://raw.githubusercontent.com/Adyen/adyen-ios/develop/README.md
+    instead: Drop-in and Components 5.x
+    note: After end of life Adyen can suspend payment processing at any time.
+    checked: 2026-12-30
+  - id: web-4
+    title: Drop-in and Components for the web 4.x
+    kind: sdk
+    date: 2026-08
+    effect: unsupported
+    quote: "4.x.x | End-of-life | August 2025 | August 2026"
+    source: https://raw.githubusercontent.com/Adyen/adyen-web/main/README.md
+    instead: Drop-in and Components 6.x
+    note: After end of life Adyen can suspend payment processing at any time.
+    find:
+      packages: ['npm:@adyen/adyen-web>=4<5']
+    checked: 2026-12-30
+  - id: web-3
+    title: Drop-in and Components for the web 3.x
+    kind: sdk
+    date: 2025-10
+    effect: unsupported
+    quote: "3.x.x | End-of-life | October 2024 | October 2025"
+    source: https://raw.githubusercontent.com/Adyen/adyen-web/main/README.md
+    instead: Drop-in and Components 6.x
+    note: After end of life Adyen can suspend payment processing at any time.
+    find:
+      packages: ['npm:@adyen/adyen-web>=3<4']
+    checked: 2026-12-30

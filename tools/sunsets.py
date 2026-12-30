@@ -18,7 +18,7 @@ from noosbridge.drafts import Source  # noqa: E402
 
 NEAR = 80  # lines between a quote and the names it covers: one table or section
 REASONS = {"máy chủ": "the server refused or did not answer", "robots.txt": "robots.txt does not allow it", "JavaScript": "the page has no text without JavaScript or a login",
-           "đăng nhập": "the page needs a login", "không phải https": "the page moved to an address without https"}
+           "đăng nhập": "the page needs a login", "không phải https": "the page moved to an address without https", "trả về kiểu": "the page is not HTML, JSON, YAML or plain text"}
 
 
 def fetch(urls) -> dict[str, Source | str]:
@@ -53,12 +53,16 @@ def check_entry(s: registry.Sunset, page: Source | str) -> list[str]:
     lines = page.text.split("\n")
     at = [i for i, line in enumerate(lines) if quote in line]
     out = []
-    for name in (*s.find.tokens, *(p.partition(":")[2] for p in s.find.packages)):
+    for name in (*s.find.tokens, *(registry.PACKAGE.fullmatch(p)["name"].rpartition(":")[2] for p in s.find.packages)):
         where = _lines_with(page, name)
+        near = [b for b in where if min(abs(a - b) for a in at) <= NEAR]
         if not where:
             out.append(f"{name} is not on {s.source}")
-        elif min(abs(a - b) for a in at for b in where) > NEAR:
+        elif not near:
             out.append(f"{name} is more than {NEAR} lines away from the quote")
+        # One quote often stands for many names. If a name has its own row with a date, that date must agree.
+        elif (rows := [found for b in near if (found := registry.dates_in(lines[b]))]) and not any(s.date in found for found in rows):
+            out.append(f"{name} has a row with {', '.join(sorted(set().union(*rows)))} but not {s.date}")
     return out
 
 
@@ -69,7 +73,7 @@ def check(args) -> int:
     found = [x for p in chosen for x in registry.problems(p)]
     if not args.offline:
         pages = fetch([u for p in chosen for u in (*p.pages, *(s.source for s in p.sunsets))])
-        found += [f"{p.slug}/{s.id}: {x}" for p in chosen for s in p.sunsets for x in check_entry(s, pages[s.source])]
+        found += [f"{p.slug}/{s.id}: {x}" for p in chosen for s in p.sunsets if not s.gone for x in check_entry(s, pages[s.source])]
         found += [f"{p.slug}: could not read {u}: {pages[u]}" for p in chosen for u in p.pages if isinstance(pages[u], str)]
     for line in found:
         print(line)
@@ -97,37 +101,46 @@ def read(args) -> int:
     return 0
 
 
-def daily(args) -> int:
-    """Entries whose proof is gone, and dated lines that nobody has recorded or ignored."""
-    providers, today = registry.load_all(), dt.date.today()
-    pages = fetch([u for p in providers for u in (*p.pages, *(s.source for s in p.sunsets))])
-    broken, unread, new = [], {}, []
+def look(providers, pages, today: dt.date) -> tuple[list, list, dict]:
+    """(entries whose proof is gone, dated lines nobody has recorded or ignored, pages that could not be read)"""
+    broken, new, unread = [], [], {}
     for p in providers:
         for s in p.sunsets:
+            if s.gone:
+                continue
             if isinstance(pages[s.source], str):
                 unread[s.source] = pages[s.source]
             elif why := check_entry(s, pages[s.source]):
-                broken.append(f"{p.slug}/{s.id}: {'; '.join(why)}")
+                broken.append((p.slug, s.id, "; ".join(why)))
         known = {s.date for s in p.sunsets}
         for url in p.pages:
             if isinstance(pages[url], str):
                 unread[url] = pages[url]
                 continue
             for line in dict.fromkeys(pages[url].text.split("\n")):
-                ahead = {d for d in registry.dates_in(line) if len(d) == 10 and d > today.isoformat()}
-                if ahead - known and not any(text in line for text in p.ignore):
-                    new.append(f"{p.slug}: {', '.join(sorted(ahead - known))} | {line[:160]} | {url}")
+                ahead = {d for d in registry.dates_in(line) if len(d) == 10 and d > today.isoformat()} - known
+                if ahead and not any(text in line for text in p.ignore):
+                    new.append((p.slug, sorted(ahead), line[:160], url))
+    return broken, new, unread
 
+
+def report(broken, new, unread) -> str:
     def block(title: str, rows: list[str]) -> str:
         # Page text is written by strangers. Inside a code block it cannot mention people or add links.
         text = "\n".join(re.sub(r"`{3,}", "'''", r) for r in rows[:100])
         return f"## {title} ({len(rows)})\n\n```text\n{text}\n```\n" if rows else ""
-    report = "\n".join(filter(None, [
-        block("Entries whose proof has moved or changed", broken),
-        block("New dates that nobody has looked at", new),
+    return "\n".join(filter(None, [
+        block("Entries whose proof has moved or changed", [f"{slug}/{id}: {why}" for slug, id, why in broken]),
+        block("New dates that nobody has looked at", [f"{slug}: {', '.join(dates)} | {line} | {url}" for slug, dates, line, url in new]),
         block("Pages that could not be read", [f"{u}: {why}" for u, why in sorted(unread.items())]),
-    ]))
-    Path(args.out).write_text(report or "Nothing to look at today.\n", "utf-8")
+    ])) or "Nothing to look at today.\n"
+
+
+def daily(args) -> int:
+    providers = registry.load_all()
+    pages = fetch([u for p in providers for u in (*p.pages, *(s.source for s in p.sunsets))])
+    broken, new, unread = look(providers, pages, dt.date.today())
+    Path(args.out).write_text(report(broken, new, unread), "utf-8")
     print(f"{len(broken)} broken, {len(new)} new, {len(unread)} unreadable")
     return 0
 

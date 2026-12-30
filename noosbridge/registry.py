@@ -16,13 +16,17 @@ from . import watch
 
 CATEGORIES = ("ai", "payments", "commerce", "logistics", "social", "messaging", "business", "cloud", "developer")
 KINDS = ("model", "version", "endpoint", "api", "sdk", "feature")
+STOPS, UNSUPPORTED, REPLACED = EFFECTS = ("stops", "unsupported", "replaced")
 STOPPED, SOON, LATER = "stopped", "soon", "later"
 SOON_DAYS = 90
 MAX_WORDS = 14  # enough for a name and a date: the record keeps facts, not copies of the provider's page
 SLUG = re.compile(r"[a-z0-9]+(?:[-.][a-z0-9]+)*")
 BARE_VERSION = re.compile(r"v?\d[\d.-]*")
+PACKAGE = re.compile(r"(?P<name>(?:npm:(?:@[\w.-]+/)?|pypi:|packagist:[\w.-]+/|rubygems:|maven:[\w.-]+:|nuget:|go:[\w./-]*)[\w.-]+)(?:>=(?P<from>\d+(?:\.\d+){0,3}))?(?:<(?P<below>\d+(?:\.\d+){0,3}))?")
 _MONTH_ONLY = [re.compile(p, re.I) for p in (
     rf"\b(?P<name>{'|'.join(watch.MONTHS)})[a-z]*\.?,? (?P<y>\d{{4}})\b", r"(?<![\d/-])(?P<y>\d{4})-(?P<m>\d{2})(?![\d-])", r"\btháng (?P<m>\d{1,2})(?: năm |/|-)(?P<y>\d{4})")]
+_YEAR_FIRST = re.compile(r"(?<![\d.])(20\d\d)(?:[./](?! )|年|년 ?)(\d{1,2})(?:[./]|月|월 ?)(\d{1,2})(?:日|일|(?![\d]|\.\d))")
+_FOOTNOTE = re.compile(r"(?<![\d/-])(20\d\d)-(\d\d)-(\d\d)\d(?!\d)")
 
 
 @dataclass(frozen=True)
@@ -30,8 +34,9 @@ class Find:
     """How the thing shows up in source code. A match on any of the three is a finding."""
     tokens: tuple[str, ...] = ()    # exact names such as gpt-4o-mini
     urls: tuple[str, ...] = ()      # api.example.com/v1/old, *.example.com/v1, or /v1/old
-    packages: tuple[str, ...] = ()  # npm:name, pypi:name
+    packages: tuple[str, ...] = ()  # npm:name, pypi:name, or with a range: npm:name<3.2, npm:name>=2<3
     context: tuple[str, ...] = ()   # tokens and bare paths count only in files that also contain one of these, in any case
+    unless: tuple[str, ...] = ()    # and only in files that contain none of these: signs that another company serves the same thing
 
 
 @dataclass(frozen=True)
@@ -43,6 +48,8 @@ class Sunset:
     quote: str   # a short piece of the source, word for word, with the date in it
     source: str
     checked: dt.date
+    effect: str = STOPS        # what happens on that day; see docs/SUNSETS.md
+    gone: dt.date | None = None  # the day a person saw that the page no longer shows the quote, though nothing was taken back
     instead: str | None = None
     note: str | None = None
     find: Find = Find()
@@ -104,6 +111,10 @@ def load_all() -> tuple[Provider, ...]:
 def dates_in(text: str) -> set[str]:
     """Every date in a text, in the form Sunset.date uses. 04/25/2027 is read as a US date because no month is 25."""
     found = {day.isoformat() if exact else f"{day:%Y-%m}" for _, day, exact in watch.dates(text)}
+    # 2027.02.10, 2027/02/10, 2027年2月10日, 2027년 2월 10일, and 2027-02-103 where the last digit is a footnote mark
+    for y, m, d in (*_YEAR_FIRST.findall(text), *_FOOTNOTE.findall(text)):
+        if 1 <= int(m) <= 12 and 1 <= int(d) <= calendar.monthrange(int(y), int(m))[1]:
+            found.add(f"{y}-{int(m):02}-{int(d):02}")
     for m, d, y in re.findall(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)", text):
         if int(m) <= 12 < int(d) <= 31:
             found.add(f"{y}-{int(m):02}-{int(d):02}")
@@ -113,7 +124,7 @@ def dates_in(text: str) -> set[str]:
             month = int(parts.get("m") or watch.MONTHS.index(parts["name"].lower()) + 1)
             if 1 <= month <= 12:
                 found.add(f"{hit['y']}-{month:02}")
-    return found
+    return {d for d in found if "2000" <= d[:4] < "2100"}  # 5968-04-03 comes from an image tag, not from a calendar
 
 
 def problems(p: Provider) -> list[str]:
@@ -137,6 +148,8 @@ def problems(p: Provider) -> list[str]:
         seen.add(s.id)
         need(0 < len(s.title) <= 90, at, "title must have 1 to 90 characters")
         need(s.kind in KINDS, at, f"kind must be one of {', '.join(KINDS)}")
+        need(s.effect in EFFECTS, at, f"effect must be one of {', '.join(EFFECTS)}")
+        need(s.gone is None or isinstance(s.gone, dt.date), at, "gone must be a date")
         need(s.source.startswith("https://"), at, "source must start with https://")
         need(isinstance(s.checked, dt.date), at, "checked must be a date")
         need(len(s.instead or "") <= 160 and len(s.note or "") <= 200, at, "instead has at most 160 characters, note 200")
@@ -149,11 +162,11 @@ def problems(p: Provider) -> list[str]:
         need(len(words) <= MAX_WORDS and len(s.quote) <= 200, at, f"quote has {len(words)} words, the most is {MAX_WORDS}")
         need(s.date in dates_in(s.quote), at, f"quote does not contain the date {s.date}")
         for token in s.find.tokens:
-            need(len(token) >= 4 and re.search(r"[\d._/-]", token), at, f"token {token} is too common a word")
+            need(len(token) >= 4 and (s.find.context or re.search(r"[\d._/:-]|[a-z][A-Z]", token)), at, f"token {token} is too common a word")
             need(not BARE_VERSION.fullmatch(token) or s.find.context, at, f"token {token} is a bare version, so it needs a context")
         for url in s.find.urls:
             need(re.fullmatch(r"(?:(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+)?(?:/[^\s?#]*)?", url) and len(url) > 4, at, f"url {url} must be host/path, *.host/path or /path")
             need(not url.startswith("/") or s.find.context, at, f"url {url} has no host, so it needs a context")
         for package in s.find.packages:
-            need(re.fullmatch(r"(?:npm:(?:@[\w.-]+/)?|pypi:|packagist:[\w.-]+/|rubygems:|maven:[\w.-]+:|nuget:|go:[\w./-]*)[\w.-]+", package), at, f"package {package} must look like npm:name or pypi:name")
+            need(PACKAGE.fullmatch(package), at, f"package {package} must look like npm:name, pypi:name or npm:name<3.2")
     return out

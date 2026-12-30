@@ -1,0 +1,49 @@
+name: AssemblyAI
+category: ai
+homepage: https://www.assemblyai.com
+pages:
+  - https://www.assemblyai.com/docs/deprecations
+sunsets:
+  - id: voice-agent-api
+    title: Voice Agent API
+    kind: api
+    date: 2027-02-01
+    quote: "It will be fully retired on February 1, 2027"
+    source: https://www.assemblyai.com/changelog
+    checked: 2026-12-30
+  - id: universal-streaming
+    title: Universal Streaming (English and multilingual)
+    kind: model
+    date: 2027-02-01
+    effect: replaced
+    quote: "universal-streaming-english | Deprecated | November 17, 2026 | February 1, 2027 | assemblyai-stt-3-7-realtime"
+    source: https://www.assemblyai.com/docs/deprecations
+    instead: assemblyai-stt-3-7-realtime
+    note: The provider calls the date tentative. Requests then go to the replacement instead of failing.
+    find:
+      tokens: [universal-streaming-english, universal-streaming-multilingual]
+    checked: 2026-12-30
+  - id: universal-3-5-pro
+    title: Universal-3.5 Pro for recorded audio
+    kind: model
+    date: 2027-03-01
+    quote: "universal-3-5-pro | Deprecated | November 17, 2026 | March 1, 2027 | assemblyai-stt-3-7"
+    source: https://www.assemblyai.com/docs/deprecations
+    instead: assemblyai-stt-3-7
+    note: The provider calls the date tentative. Real-time use of the same name ends on February 1, 2027.
+    find:
+      tokens: [universal-3-5-pro]
+    checked: 2026-12-30
+  - id: whisper-rt
+    title: Real-time model whisper-rt
+    kind: model
+    date: 2027-03-31
+    effect: replaced
+    quote: "whisper-rt | Deprecated | December 28, 2026 | March 31, 2027 | assemblyai-stt-3-7-realtime"
+    source: https://www.assemblyai.com/docs/deprecations
+    instead: assemblyai-stt-3-7-realtime
+    note: The provider calls the date tentative. Requests then go to the replacement instead of failing.
+    find:
+      tokens: [whisper-rt]
+      context: [assemblyai]
+    checked: 2026-12-30

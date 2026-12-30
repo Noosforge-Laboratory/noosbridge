@@ -1,0 +1,64 @@
+name: Azure OpenAI and Microsoft Foundry
+category: ai
+homepage: https://azure.microsoft.com/products/ai-foundry
+pages:
+  - https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+ignore:  # GA and Preview rows get a date at launch and it still moves; rows marked Deprecated or Legacy are reported
+  - "| GA |"
+  - "| Preview |"
+  - No earlier than
+sunsets:
+  - id: gpt-4o-2024-05-13
+    title: GPT-4o version 2024-05-13
+    kind: model
+    date: 2027-01-14
+    quote: "gpt-4o version 2024-05-13 in Azure public cloud retire on January 14, 2027"
+    source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+    instead: gpt-5.1 (2025-11-13)
+    note: Global and Data Zone Standard are upgraded automatically, provisioned deployments are not. Regional Standard already stopped on March 31, 2026. The version is set on the deployment, not in code.
+    checked: 2026-12-30
+  - id: mistral-small-2503
+    title: Mistral Small 2503
+    kind: model
+    date: 2027-02-15
+    quote: "mistral-small-2503 | 1 | Deprecated | 2027-02-15 | mistralai-mistral-small-4-119b-2603"
+    source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+    instead: mistralai-mistral-small-4-119b-2603
+    find:
+      tokens: [mistral-small-2503]
+      context: [services.ai.azure.com, openai.azure.com, models.ai.azure.com, azure-ai-inference, azure.ai.inference]
+    checked: 2026-12-30
+  - id: gpt-4.1
+    title: GPT-4.1 and GPT-4.1 nano
+    kind: model
+    date: 2027-04-14
+    quote: "gpt-4.1 | 2025-04-14 | Deprecated | 2027-04-14"
+    source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+    note: Fine-tuned deployments have their own, later dates.
+    find:
+      tokens: [gpt-4.1, gpt-4.1-nano]
+      context: [openai.azure.com, AzureOpenAI, AZURE_OPENAI, azurerm_cognitive_deployment, Microsoft.CognitiveServices]
+    checked: 2026-12-30
+  - id: gpt-4o
+    title: GPT-4o (August and November 2024), GPT-4o mini and GPT-4.1 mini
+    kind: model
+    date: 2027-04-14
+    quote: "April 14, 2027 retirement covers all active customer-facing base-model inference offers"
+    source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+    instead: gpt-6-luna, or gpt-5.1 and gpt-5-mini for regional deployments
+    note: Fine-tuned deployments have their own, later dates.
+    find:
+      tokens: [gpt-4o, gpt-4o-mini, gpt-4.1-mini]
+      context: [openai.azure.com, AzureOpenAI, AZURE_OPENAI, azurerm_cognitive_deployment, Microsoft.CognitiveServices]
+    checked: 2026-12-30
+  - id: o1-o3
+    title: Reasoning models o1, o1-pro, o3, o3-pro and o3-deep-research
+    kind: model
+    date: 2026-11-19
+    quote: "o3-pro | 2025-06-10 | Deprecated | 2026-11-19"
+    source: https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+    instead: gpt-5.6-sol
+    find:
+      tokens: [o1-pro, o3-pro, o3-deep-research]
+      context: [openai.azure.com, AzureOpenAI, AZURE_OPENAI, azurerm_cognitive_deployment, Microsoft.CognitiveServices]
+    checked: 2026-12-30

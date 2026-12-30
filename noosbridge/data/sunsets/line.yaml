@@ -1,0 +1,24 @@
+name: LINE
+category: messaging
+homepage: https://developers.line.biz/en/
+pages:
+  - https://developers.line.biz/en/news/tags/end-of-life/1/
+sunsets:
+  - id: line-ads-api-japan
+    title: LINE Ads API in Japan
+    kind: api
+    date: 2027-03
+    quote: "LINE Ads API will be discontinued in March 2027"
+    source: https://developers.line.biz/en/news/2026/
+    note: Japan only. The API stays available in Taiwan and Thailand.
+    checked: 2026-12-30
+  - id: line-notify
+    title: LINE Notify
+    kind: api
+    date: 2025-03-31
+    quote: "LINE Notify service has been terminated as of March 31, 2025"
+    source: https://developers.line.biz/en/news/2025/
+    instead: Messaging API
+    find:
+      urls: [notify-api.line.me, notify-bot.line.me]
+    checked: 2026-12-30

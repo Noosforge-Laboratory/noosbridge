@@ -1,0 +1,100 @@
+name: Braintree
+category: payments
+homepage: https://www.braintreepayments.com
+pages:
+  - https://developer.paypal.com/braintree/docs/guides/drop-in/setup-and-integration/javascript/v3/
+  - https://raw.githubusercontent.com/braintree/braintree_android/main/README.md
+  - https://raw.githubusercontent.com/braintree/braintree_ios/main/README.md
+sunsets:
+  - id: drop-in-web
+    title: Drop-in SDK for the web
+    kind: sdk
+    date: 2027-10-01
+    effect: unsupported
+    quote: "Starting October 1, 2027 , the Drop-in SDK will become unsupported"
+    source: https://developer.paypal.com/braintree/docs/guides/drop-in/setup-and-integration/javascript/v3/
+    instead: Braintree SDK
+    note: From this day payment processing may be suspended at any time. The README on GitHub says September 1, 2027.
+    find:
+      packages: ["npm:braintree-web-drop-in"]
+    checked: 2026-12-30
+  - id: drop-in-android
+    title: Drop-in SDK for Android
+    kind: sdk
+    date: 2027-10-01
+    effect: unsupported
+    quote: "Starting October 1, 2027 the Drop-in SDK will move to an"
+    source: https://raw.githubusercontent.com/braintree/braintree-android-drop-in/main/README.md
+    instead: Braintree SDK (braintree_android)
+    note: From this day payment processing can be suspended at any time.
+    find:
+      packages: ["maven:com.braintreepayments.api:drop-in"]
+    checked: 2026-12-30
+  - id: drop-in-ios
+    title: Drop-in SDK for iOS
+    kind: sdk
+    date: 2027-10-01
+    effect: unsupported
+    quote: "Starting October 1, 2027 the Drop-in SDK will move to an"
+    source: https://raw.githubusercontent.com/braintree/braintree-ios-drop-in/main/README.md
+    instead: Braintree SDK (braintree_ios)
+    note: From this day payment processing can be suspended at any time.
+    checked: 2026-12-30
+  - id: ios-sdk-6
+    title: iOS SDK 6.x
+    kind: sdk
+    date: 2027-11
+    effect: unsupported
+    quote: "6.x.x | Inactive | June 2023 | November 2026 | November 2027"
+    source: https://raw.githubusercontent.com/braintree/braintree_ios/main/README.md
+    note: Braintree calls this unsupported. Payment processing can be suspended at any time after it.
+    checked: 2026-12-30
+  - id: android-sdk-4
+    title: Android SDK 4.x
+    kind: sdk
+    date: 2026-10
+    effect: unsupported
+    quote: "4.x.x | Deprecated | June 2021 | October 2025 | October 2026"
+    source: https://raw.githubusercontent.com/braintree/braintree_android/main/README.md
+    note: Braintree calls this unsupported. Payment processing can be suspended at any time after it.
+    checked: 2026-12-30
+  - id: java-sdk-certificates
+    title: Java SDK versions older than 2.75.0
+    kind: sdk
+    date: 2026-03-30
+    quote: "Java SDK versions older than 2.75.0 are set to expire by March 30, 2026"
+    source: https://raw.githubusercontent.com/braintree/braintree_java/master/README.md
+    note: The SSL certificates inside the SDK expire, so every request fails.
+    find:
+      packages: ['maven:com.braintreepayments.gateway:braintree-java<2.75.0']
+    checked: 2026-12-30
+  - id: php-sdk-certificates
+    title: PHP SDK versions older than 3.27.0
+    kind: sdk
+    date: 2026-03-30
+    quote: "PHP SDK versions older than 3.27.0 are set to expire by March 30, 2026"
+    source: https://raw.githubusercontent.com/braintree/braintree_php/master/README.md
+    note: The SSL certificates inside the SDK expire, so every request fails.
+    find:
+      packages: ['packagist:braintree/braintree_php<3.27.0']
+    checked: 2026-12-30
+  - id: python-sdk-certificates
+    title: Python SDK versions older than 3.40.0
+    kind: sdk
+    date: 2026-03-30
+    quote: "Python SDK versions older than 3.40.0 are set to expire by March 30, 2026"
+    source: https://raw.githubusercontent.com/braintree/braintree_python/master/README.md
+    note: The SSL certificates inside the SDK expire, so every request fails.
+    find:
+      packages: ['pypi:braintree<3.40.0']
+    checked: 2026-12-30
+  - id: ruby-sdk-certificates
+    title: Ruby SDK versions older than 2.82.0
+    kind: sdk
+    date: 2026-03-30
+    quote: "Ruby SDK versions older than 2.82.0 are set to expire by March 30, 2026"
+    source: https://raw.githubusercontent.com/braintree/braintree_ruby/master/README.md
+    note: The SSL certificates inside the SDK expire, so every request fails.
+    find:
+      packages: ['rubygems:braintree<2.82.0']
+    checked: 2026-12-30

@@ -1,0 +1,23 @@
+name: Something is wrong / Có gì đó sai
+description: A false alarm, a wrong date or a bug. Báo động giả, sai ngày hoặc lỗi.
+labels: [bug]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong? / Sai kiểu gì?
+      options: ["A false alarm / Báo động giả", "A wrong date / Sai ngày", "Something was not found / Bỏ sót", "Another bug / Lỗi khác"]
+    validations: {required: true}
+  - type: textarea
+    id: input
+    attributes:
+      label: The line of code, or the page of the provider / Dòng mã, hoặc trang của hãng
+      description: Make up names and leave out keys. This is public. Hãy đổi tên thật và bỏ mọi khóa, vì ai cũng đọc được.
+    validations: {required: true}
+  - type: textarea
+    id: output
+    attributes: {label: What you got and what you expected / Kết quả nhận được và kết quả đúng}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: "noosbridge --version"}

@@ -1,0 +1,28 @@
+name: FedEx
+category: logistics
+homepage: https://developer.fedex.com
+pages:
+  - https://developer.fedex.com/api/en-us/guides/migrate.html
+  - https://developer.fedex.com/api/en-us/announcements.html
+ignore:
+  - webhook maintenance
+  - recipient email address
+  - EU Deforestation Regulation
+sunsets:
+  - id: web-services-track
+    title: Web Services Track (SOAP)
+    kind: api
+    date: 2027-02-01
+    quote: "WS Track — February 1, 2027"
+    source: https://developer.fedex.com/api/en-us/guides/migrate.html
+    instead: FedEx APIs
+    checked: 2026-12-30
+  - id: web-services-test-environment
+    title: Web Services test environment
+    kind: feature
+    date: 2026-12-31
+    quote: "Test environment — December 31, 2026"
+    source: https://developer.fedex.com/api/en-us/guides/migrate.html
+    instead: FedEx APIs
+    note: Only the test environment. Other Web Services calls may keep working for a time without support.
+    checked: 2026-12-30

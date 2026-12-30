@@ -1,0 +1,35 @@
+name: CircleCI
+category: developer
+homepage: https://circleci.com
+pages:
+  - https://circleci.com/changelog/
+  - https://circleci.com/docs/api/v1/
+ignore:
+  - removed from the web app
+  - image.tag
+  - kong image
+  - circleci/kong
+sunsets:
+  - id: tests-run-command
+    title: The command "circleci tests run"
+    kind: feature
+    date: 2027-04-09
+    quote: "circleci tests run is deprecated and will be removed on April 9, 2027"
+    source: https://circleci.com/changelog/circleci-tests-run-deprecated/
+    instead: circleci testsuite run
+    checked: 2026-12-30
+  - id: api-v1-trigger-rerun
+    title: API v1 and v1.1 endpoints that trigger and rerun builds
+    kind: endpoint
+    date: 2027-02-01
+    quote: "February 1, 2027: The endpoints are removed and return HTTP 410 Gone"
+    source: https://circleci.com/changelog/deprecation-of-v1-and-v1-1-trigger-and-rerun-apis-february-1-2027/
+    instead: API v2 or v3, pipeline run and workflow rerun
+    find:
+      urls:
+        - circleci.com/api/v1.1/project/{}/{}/{}/{}/retry
+        - circleci.com/api/v1.1/project/{}/{}/{}/{}/ssh
+        - circleci.com/api/v1.1/project/{}/{}/{}/build
+        - circleci.com/api/v1/project/{}/{}/{}/retry
+        - circleci.com/api/v1/project/{}/{}/{}/ssh
+    checked: 2026-12-30

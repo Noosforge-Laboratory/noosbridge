@@ -1,0 +1,15 @@
+name: Cashfree Payments
+category: payments
+homepage: https://www.cashfree.com
+pages:
+  - https://www.cashfree.com/docs/payments/manage/payment-methods/upi-collect
+sunsets:
+  - id: upi-collect
+    title: UPI Collect on Android and desktop
+    kind: feature
+    date: 2026-02-28
+    quote: "Cashfree has blocked UPI Collect on Android and desktop from 28 February 2026"
+    source: https://www.cashfree.com/docs/payments/manage/payment-methods/upi-collect
+    instead: UPI Intent on mobile and UPI QR on desktop
+    note: Still open on iOS and for some merchants, such as IPO and secondary market (MCC 6012, 6211).
+    checked: 2026-12-30

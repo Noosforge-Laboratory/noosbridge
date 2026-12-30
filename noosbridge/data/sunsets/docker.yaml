@@ -1,0 +1,25 @@
+name: Docker
+category: developer
+homepage: https://www.docker.com
+pages:
+  - https://docs.docker.com/retired/
+sunsets:
+  - id: hub-automated-builds
+    title: Docker Hub Automated Builds
+    kind: feature
+    date: 2027-04-01
+    quote: "It will be fully retired on April 1, 2027"
+    source: https://docs.docker.com/docker-hub/repos/manage/builds/
+    instead: A CI/CD workflow, as in Docker's migration guide
+    checked: 2026-12-30
+  - id: content-trust-notary
+    title: Docker Content Trust and the Notary v1 service at notary.docker.io
+    kind: api
+    date: 2026-12-08
+    quote: "The service shuts down completely on December 8, 2026"
+    source: https://docs.docker.com/retired/
+    instead: Sigstore/Cosign or Notation
+    find:
+      tokens: ["DOCKER_CONTENT_TRUST=1"]
+      urls: [notary.docker.io]
+    checked: 2026-12-30

@@ -1,9 +1,15 @@
 """The open record: the format, the rules for a quote, and the files themselves."""
 import datetime as dt
+import sys
+from pathlib import Path
 
 import pytest
 
 from noosbridge import registry
+from noosbridge.drafts import Source
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import sunsets  # noqa: E402  tools/sunsets.py, not the command
 
 FILE = """
 name: Example
@@ -46,6 +52,8 @@ def test_a_good_file():
     (("tokens: [old-model-1]", "urls: [/v1/old]"), "needs a context"),
     (("tokens: [old-model-1]", "urls: ['https://api.example.com/v1']"), "must be host/path"),
     (("tokens: [old-model-1]", "packages: [left-pad]"), "must look like npm:name"),
+    (("tokens: [old-model-1]", "packages: ['npm:left-pad<=3']"), "must look like npm:name"),
+    (("kind: model", "kind: model\n    effect: explodes"), "effect must be"),
     (("category: ai", "category: robots"), "category must be"),
 ])
 def test_what_is_refused(change, message):
@@ -60,6 +68,8 @@ def test_unknown_fields_are_named():
 @pytest.mark.parametrize("text, found", [
     ("stops on Jan 6, 2027", {"2027-01-06"}), ("until January 2027", {"2027-01"}), ("on 04/25/2027", {"2027-04-25"}), ("2027-01-14 | x", {"2027-01-14"}),
     ("dừng ngày 30/06/2027", {"2027-06-30"}), ("tháng 6/2027", {"2027-06"}), ("14 January 2027", {"2027-01-14", "2027-01"}), ("version 2027-01 of the API", {"2027-01"}),
+    ("2027.02.10", {"2027-02-10"}), ("2026年3月31日", {"2026-03-31"}), ("2026년 11월 30일", {"2026-11-30"}), ("until 2027-04-143", {"2027-04-14"}),
+    ("release 2027.1.2.3", set()), ("2027.13.40", set()), ("2027/06/30", {"2027-06-30"}), ("kong:3.4.5968-01-02", set()), ("id 2027-04-14355", set()),
 ])
 def test_dates_in(text, found):
     assert registry.dates_in(text) == found
@@ -73,3 +83,22 @@ def test_a_month_ends_on_its_last_day():
 @pytest.mark.parametrize("provider", registry.load_all(), ids=lambda p: p.slug)
 def test_the_record_itself(provider):
     assert registry.problems(provider) == []
+
+
+def page(*lines):
+    return Source("https://example.com/deprecations", [*lines, *["filler text"] * 100])
+
+
+@pytest.mark.parametrize("lines, message", [
+    (["old-model-1 | January 14, 2027"], None),
+    (["old-model-1 | March 14, 2027"], "the quote is not on"),
+    (["old-model-1 | January 14, 2027", "old-model-2 | March 14, 2027"], "old-model-2 has a row with 2027-03-14 but not 2027-01-14"),
+    (["old-model-1 | January 14, 2027", "old-model-2 | January 14, 2027", "old-model-2 | March 1, 2025"], None),
+    (["old-model-1 | January 14, 2027", "old-model-2 needs no date of its own"], None),
+    (["old-model-1 | January 14, 2027", *["other text"] * 90, "old-model-2"], "more than 80 lines away"),
+    (["old-model-1 | January 14, 2027", "old-model-20"], "old-model-2 is not on"),
+])
+def test_every_name_must_agree_with_the_page(lines, message):
+    text = FILE.replace("[old-model-1]", "[old-model-1]" if len(lines) == 1 else "[old-model-1, old-model-2]")
+    found = sunsets.check_entry(registry.parse("example", text).sunsets[0], page(*lines))
+    assert found == [] if message is None else message in found[0]

@@ -1,0 +1,92 @@
+name: Tencent Cloud
+category: cloud
+homepage: https://www.tencentcloud.com
+pages:
+  - https://www.tencentcloud.com/announce
+ignore:
+  - "2027-01-01 00:00:00"
+sunsets:
+  - id: tdmq-pulsar-virtual-cluster
+    title: TDMQ for Apache Pulsar virtual clusters
+    kind: api
+    date: 2027-03-31
+    quote: "scheduled to officially stop all services on March 31, 2027 (UTC+8)"
+    source: https://www.tencentcloud.com/announce/detail/100945
+    instead: Professional Edition clusters
+    checked: 2026-12-30
+  - id: deepseek-v4.1-flash
+    title: DeepSeek-V4.1-Flash on TokenHub and Agent Development Platform
+    kind: model
+    date: 2027-01-22
+    quote: "Decommissioning time: Starting at 00:00:00 (Beijing Time) on January 22, 2027"
+    source: https://www.tencentcloud.com/announce/detail/101655
+    instead: The latest DeepSeek model (deepseek-v4.1-flash-1214 when this was announced)
+    note: Pay-as-you-go and Token Plan calls are switched to a newer DeepSeek model. Other calls fail.
+    find:
+      tokens: [deepseek-v4.1-flash, deepseek-v4.1-flash-1017]
+      context: [tokenhub, tencentcloud]
+    checked: 2026-12-30
+  - id: kimi-k2.6-k2.7
+    title: kimi-k2.6 and kimi-k2.7-code on TokenHub and Agent Development Platform
+    kind: model
+    date: 2027-01-07
+    quote: "Decommissioning time: Starting at 00:00:00 (Beijing Time) on January 7, 2027"
+    source: https://www.tencentcloud.com/announce/detail/101636
+    instead: The latest Kimi model on TokenHub
+    note: Some accounts are switched to another Kimi model automatically. Other calls fail.
+    find:
+      tokens: [kimi-k2.6, kimi-k2.7-code, kimi-k2.7-code-highspeed]
+      context: [tokenhub, tencentcloud]
+    checked: 2026-12-30
+  - id: hy3d-api
+    title: Hy3D API (SubmitHunyuanTo3DProJob and related actions)
+    kind: api
+    date: 2027-01-04
+    quote: "will be officially retired at 00:00 on January 4, 2027"
+    source: https://www.tencentcloud.com/announce/detail/101645
+    instead: The matching Hy3D model on TokenHub
+    note: Calls then fail. Tencent says this date will not be extended.
+    find:
+      tokens:
+        - SubmitHunyuanTo3DProJob
+        - QueryHunyuanTo3DProJob
+        - SubmitHunyuanTo3DTextureEditJob
+        - QueryHunyuanTo3DTextureEditJob
+        - Submit3DSmartTopologyJob
+        - Describe3DSmartTopologyJob
+        - SubmitHunyuanTo3DUVJob
+        - DescribeHunyuanTo3DUVJob
+        - SubmitConvert3DFormatJob
+        - DescribeConvert3DFormatJob
+    checked: 2026-12-30
+  - id: tokenhub-hy3d-3.1
+    title: Hy3D 3.0, Hy3D 3.1, Miora-1.0 and Hy3D Polygen Mesh on TokenHub
+    kind: model
+    date: 2027-01-04
+    quote: "January 4, 2027, 00:00 (Beijing Time) , the above APIs will stop responding"
+    source: https://www.tencentcloud.com/announce/detail/101643
+    instead: Hy3D 3.6, and Hy3D Polygen Mesh 3.0 for Polygen Mesh
+    note: Calls then fail. Tencent says this date will not be extended.
+    checked: 2026-12-30
+  - id: step-5-preview
+    title: Step 5 Preview on TokenHub
+    kind: model
+    date: 2027-01-03
+    quote: "Decommissioning time: Starting at 00:00:00 (Beijing Time) on January 3, 2027"
+    source: https://www.tencentcloud.com/announce/detail/101635
+    instead: step-5
+    note: Some pay-as-you-go accounts are switched automatically. Other calls fail.
+    find:
+      tokens: [step-5-preview]
+      context: [tokenhub, tencentcloud]
+    checked: 2026-12-30
+  - id: hy-asr-3.0-preview
+    title: Hy-ASR-3.0-preview (speech recognition)
+    kind: model
+    date: 2026-12-31
+    quote: "(model parameter value: hy-asr-3.0-preview) will be officially discontinued at 23:59:59 on December 31, 2026"
+    source: https://www.tencentcloud.com/announce/detail/101644
+    instead: WAND-ASR-V1 or Hy-ASR-3.0
+    find:
+      tokens: [hy-asr-3.0-preview]
+    checked: 2026-12-30

@@ -1,0 +1,88 @@
+name: Amazon Selling Partner API
+category: commerce
+homepage: https://developer-docs.amazon.com/sp-api
+pages:
+  - https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations
+sunsets:
+  - id: finances-v0-list-events
+    title: Finances API v0 listFinancialEvents, also by group and by order
+    kind: endpoint
+    date: 2027-08-27
+    quote: "listFinancialEventsByOrderId | July 21, 2025 | August 27, 2027"
+    source: https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations
+    find:
+      urls: [/finances/v0/financialEvents, "/finances/v0/financialEventGroups/{}/financialEvents", "/finances/v0/orders/{}/financialEvents"]
+      context: [sellingpartnerapi, selling-partner, sp-api]
+    checked: 2026-12-30
+  - id: orders-v0-read
+    title: Orders API v0 getOrders, getOrder, getOrderItems, getOrderAddress and buyer info
+    kind: endpoint
+    date: 2027-03-27
+    quote: "getOrderItemsBuyerInfo | January 28, 2026 | March 27, 2027"
+    source: https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations
+    instead: Orders API v2026-01-01
+    note: Other v0 operations, such as shipment confirmation, are not on Amazon's removal list.
+    find:
+      urls: ["/orders/v0/orders/{}/orderItems", "/orders/v0/orders/{}/address", "/orders/v0/orders/{}/buyerInfo"]
+      context: [sellingpartnerapi, selling-partner, sp-api]
+    checked: 2026-12-30
+  - id: settlement-reports-v1
+    title: Settlement reports GET_V2_SETTLEMENT_REPORT_DATA_FLAT_FILE and _XML
+    kind: feature
+    date: 2026-11-11
+    quote: "GET_V2_SETTLEMENT_REPORT_DATA_XML | March 17, 2025 | November 11, 2026"
+    source: https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations
+    find:
+      tokens: [GET_V2_SETTLEMENT_REPORT_DATA_XML, GET_V2_SETTLEMENT_REPORT_DATA_FLAT_FILE]
+    checked: 2026-12-30
+  - id: catalog-v0-categories
+    title: Catalog Items API v0 listCatalogCategories
+    kind: endpoint
+    date: 2026-08-26
+    quote: "Catalog Items API v0 | listCatalogCategories | May 21, 2025 | August 26, 2026"
+    source: https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations
+    find:
+      urls: [/catalog/v0/categories]
+      context: [sellingpartnerapi, selling-partner, sp-api]
+    checked: 2026-12-30
+  - id: order-status-change-notification
+    title: Notification type ORDER_STATUS_CHANGE
+    kind: feature
+    date: 2026-07-29
+    quote: "Notification Type Values | ORDER_STATUS_CHANGE | June 21, 2023 | July 29, 2026"
+    source: https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations
+    find:
+      tokens: [ORDER_STATUS_CHANGE]
+      context: [sellingpartnerapi, selling-partner-api]
+    checked: 2026-12-30
+  - id: sns-reports
+    title: Subscribe and Save reports GET_FBA_SNS_FORECAST_DATA and GET_FBA_SNS_PERFORMANCE_DATA
+    kind: feature
+    date: 2025-12-11
+    quote: "GET_FBA_SNS_PERFORMANCE_DATA | June 25, 2025 | December 11, 2025"
+    source: https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations
+    find:
+      tokens: [GET_FBA_SNS_PERFORMANCE_DATA, GET_FBA_SNS_FORECAST_DATA]
+    checked: 2026-12-30
+  - id: flat-file-and-xml-listing-feeds
+    title: XML and flat file listing feeds, such as POST_PRODUCT_DATA
+    kind: feature
+    date: 2025-12-03
+    quote: "POST_UIEE_BOOKLOADER_DATA | March 18, 2024 | December 3, 2025"
+    source: https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations
+    find:
+      tokens:
+        - POST_FLAT_FILE_BOOKLOADER_DATA
+        - POST_FLAT_FILE_CONVERGENCE_LISTINGS_DATA
+        - POST_FLAT_FILE_INVLOADER_DATA
+        - POST_FLAT_FILE_LISTINGS_DATA
+        - POST_FLAT_FILE_PRICEANDQUANTITYONLY_UPDATE_DATA
+        - POST_INVENTORY_AVAILABILITY_DATA
+        - POST_PRODUCT_DATA
+        - POST_PRODUCT_IMAGE_DATA
+        - POST_PRODUCT_OVERRIDES_DATA
+        - POST_PRODUCT_PRICING_DATA
+        - POST_PRODUCT_RELATIONSHIP_DATA
+        - POST_SHIPPING_OVERRIDE_DATA
+        - POST_UIEE_BOOKLOADER_DATA
+    checked: 2026-12-30

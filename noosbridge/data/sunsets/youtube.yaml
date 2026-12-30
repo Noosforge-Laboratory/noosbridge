@@ -1,0 +1,66 @@
+name: YouTube
+category: social
+homepage: https://developers.google.com/youtube
+pages:
+  - https://developers.google.com/youtube/reporting/revision_history?hl=en
+  - https://developers.google.com/youtube/v3/revision_history?hl=en
+sunsets:
+  - id: reporting-active-references-a1
+    title: Reporting API weekly references report 1.0 (content_owner_active_references_a1)
+    kind: version
+    date: 2027-01-15
+    quote: "As of January 15, 2027, version 1.0 of the weekly references report"
+    source: https://developers.google.com/youtube/reporting/revision_history?hl=en
+    instead: content_owner_active_references_a2
+    find:
+      tokens: [content_owner_active_references_a1]
+    checked: 2026-12-30
+  - id: reporting-reports-before-shorts-views
+    title: Reporting API report versions from before the Shorts view count change
+    kind: version
+    date: 2025-10-31
+    quote: "deprecation of reports has been delayed from September 30, 2025 to October 31, 2025"
+    source: https://developers.google.com/youtube/reporting/revision_history?hl=en
+    instead: The next version of the same report, for example channel_basic_a3 for channel_basic_a2
+    find:
+      tokens:
+        - channel_basic_a2
+        - channel_province_a2
+        - channel_playback_location_a2
+        - channel_traffic_source_a2
+        - channel_device_os_a2
+        - channel_subtitles_a2
+        - channel_combined_a2
+        - playlist_basic_a1
+        - playlist_province_a1
+        - playlist_playback_location_a1
+        - playlist_traffic_source_a1
+        - playlist_device_os_a1
+        - playlist_combined_a1
+        - content_owner_basic_a3
+        - content_owner_province_a2
+        - content_owner_playback_location_a2
+        - content_owner_traffic_source_a2
+        - content_owner_device_os_a2
+        - content_owner_subtitles_a2
+        - content_owner_combined_a2
+        - content_owner_playlist_basic_a1
+        - content_owner_playlist_province_a1
+        - content_owner_playlist_playback_location_a1
+        - content_owner_playlist_traffic_source_a1
+        - content_owner_playlist_device_os_a1
+        - content_owner_playlist_combined_a1
+        - content_owner_asset_basic_a2
+        - content_owner_asset_province_a2
+        - content_owner_asset_playback_location_a2
+        - content_owner_asset_traffic_source_a2
+        - content_owner_asset_device_os_a2
+        - content_owner_asset_combined_a2
+        - content_owner_shorts_global_ad_revenue_summary_a1
+        - content_owner_shorts_day_ad_revenue_summary_a1
+        - content_owner_shorts_country_ad_revenue_summary_a1
+        - content_owner_shorts_ad_revenue_summary_a1
+        - content_owner_video_metadata_a3
+        - content_owner_asset_a2
+        - content_owner_asset_conflict_a2
+    checked: 2026-12-30

@@ -1,0 +1,85 @@
+name: Google Vertex AI
+category: ai
+homepage: https://cloud.google.com/vertex-ai
+pages:
+  - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+  - https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deprecations/partner-models
+ignore:
+  - or later
+  - No sooner than
+sunsets:
+  - id: claude-opus-4-5
+    title: Claude Opus 4.5 on Google Cloud
+    kind: model
+    date: 2027-01-22
+    quote: "as of November 23, 2026 and will be shut down on January 22, 2027"
+    source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deprecations/partner-models
+    find:
+      tokens: [claude-opus-4-5]
+      context: [aiplatform.googleapis.com, vertexai, vertex_ai, AnthropicVertex, anthropic-vertex]
+    checked: 2026-12-30
+  - id: gemini-3.6-3.7-flash
+    title: Gemini 3.6 Flash and Gemini 3.7 Flash
+    kind: model
+    date: 2027-01-28
+    quote: "gemini-3.6-flash | July 21, 2026 | January 28, 2027 | gemini-4-hydrogen"
+    source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+    instead: gemini-4-hydrogen
+    note: Applies to Google Cloud. In the Gemini API, gemini-3.6-flash has no stop date.
+    find:
+      tokens: [gemini-3.6-flash, gemini-3.7-flash]
+      context: [aiplatform.googleapis.com, vertexai, vertex_ai, google-cloud-aiplatform]
+    checked: 2026-12-30
+  - id: gemini-2.5-flash-image
+    title: Gemini 2.5 Flash Image
+    kind: model
+    date: 2027-03-15
+    quote: "gemini-2.5-flash-image | October 2, 2025 | March 15, 2027 | gemini-3.1-flash-lite-image"
+    source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+    instead: gemini-3.1-flash-lite-image
+    find:
+      tokens: [gemini-2.5-flash-image]
+      context: [aiplatform.googleapis.com, vertexai, vertex_ai, google-cloud-aiplatform]
+    checked: 2026-12-30
+  - id: gemini-live-2.5-flash-native-audio
+    title: Gemini Live 2.5 Flash with native audio
+    kind: model
+    date: 2027-03-31
+    quote: "gemini-live-2.5-flash-native-audio | December 12, 2025 | March 31, 2027 | gemini-3.8-live"
+    source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+    instead: gemini-3.8-live
+    find:
+      tokens: [gemini-live-2.5-flash-native-audio]
+    checked: 2026-12-30
+  - id: text-embedding-005
+    title: Embedding models text-embedding-004 and 005, text-multilingual-embedding-002
+    kind: model
+    date: 2027-04-01
+    quote: "text-embedding-005 | November 18, 2024 | April 1, 2027"
+    source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+    find:
+      tokens: [text-embedding-005, text-embedding-004, text-multilingual-embedding-002, multimodalembedding@001]
+      context: [aiplatform.googleapis.com, vertexai, vertex_ai, google-cloud-aiplatform]
+    checked: 2026-12-30
+  - id: gemini-2.5-pro
+    title: Gemini 2.5 Pro
+    kind: model
+    date: 2026-10-20
+    quote: "gemini-2.5-pro | June 17, 2025 | October 20, 2026 | gemini-3.8-flash or gemini-3.5-flash"
+    source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+    instead: gemini-3.8-flash or gemini-3.5-flash
+    find:
+      tokens: [gemini-2.5-pro]
+      context: [aiplatform.googleapis.com, vertexai, vertex_ai, google-cloud-aiplatform]
+    checked: 2026-12-30
+  - id: gemini-2.5-flash
+    title: Gemini 2.5 Flash and Gemini 2.5 Flash-Lite
+    kind: model
+    date: 2026-10-20
+    quote: "gemini-2.5-flash | June 17, 2025 | October 20, 2026 | gemini-3.8-flash or gemini-3.5-flash-lite"
+    source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions
+    instead: gemini-3.8-flash or gemini-3.5-flash-lite
+    find:
+      tokens: [gemini-2.5-flash, gemini-2.5-flash-lite]
+      context: [aiplatform.googleapis.com, vertexai, vertex_ai, google-cloud-aiplatform]
+    checked: 2026-12-30

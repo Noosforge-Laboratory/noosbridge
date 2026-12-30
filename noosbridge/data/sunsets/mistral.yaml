@@ -1,0 +1,56 @@
+name: Mistral AI
+category: ai
+homepage: https://mistral.ai
+pages:
+  - https://docs.mistral.ai/models/overview.md
+sunsets:
+  - id: codestral-2508
+    title: Codestral 25.08
+    kind: model
+    date: 2026-12-31
+    quote: "`codestral-2508`, `codestral-latest` | 2026-11-30 | 2026-12-31"
+    source: https://docs.mistral.ai/models/overview.md
+    find:
+      tokens: [codestral-2508]
+    checked: 2026-12-30
+  - id: mistral-large-2512
+    title: Mistral Large 3 and Mistral Medium 3.5
+    kind: model
+    date: 2027-04-30
+    quote: "`mistral-large-2512` | 2026-10-31 | 2027-04-30"
+    source: https://docs.mistral.ai/models/overview.md
+    instead: Mistral Large 4
+    find:
+      tokens: [mistral-large-2512, mistral-medium-3-5]
+      context: [api.mistral.ai, MISTRAL_API_KEY, mistralai, "@ai-sdk/mistral"]
+    checked: 2026-12-30
+  - id: voxtral-mini-2602
+    title: Voxtral Mini Transcribe 2
+    kind: model
+    date: 2027-04-30
+    quote: "`voxtral-mini-2602`, `voxtral-mini-latest` | 2026-10-31 | 2027-04-30"
+    source: https://docs.mistral.ai/models/overview.md
+    instead: Voxtral Mini Transcribe 3
+    find:
+      tokens: [voxtral-mini-2602]
+    checked: 2026-12-30
+  - id: voxtral-mini-transcribe-realtime-2602
+    title: Voxtral Mini Transcribe Realtime
+    kind: model
+    date: 2027-04-30
+    quote: "`voxtral-mini-transcribe-realtime-2602`, `voxtral-mini-realtime-latest` | 2026-10-31 | 2027-04-30"
+    source: https://docs.mistral.ai/models/overview.md
+    instead: Voxtral Mini Transcribe Realtime 3
+    find:
+      tokens: [voxtral-mini-transcribe-realtime-2602]
+    checked: 2026-12-30
+  - id: voxtral-mini-tts-2603
+    title: Voxtral TTS
+    kind: model
+    date: 2027-04-30
+    quote: "`voxtral-mini-tts-2603` | 2026-10-31 | 2027-04-30"
+    source: https://docs.mistral.ai/models/overview.md
+    instead: Voxtral Mini TTS 3
+    find:
+      tokens: [voxtral-mini-tts-2603]
+    checked: 2026-12-30

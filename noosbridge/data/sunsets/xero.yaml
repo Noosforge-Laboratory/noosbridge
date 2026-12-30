@@ -1,0 +1,48 @@
+name: Xero
+category: business
+homepage: https://www.xero.com
+pages:
+  - https://developer.xero.com/changelog
+ignore:
+  - scheduled maintenance
+  - 14th January 2027  # another status code, not a stop
+sunsets:
+  - id: classic-expenses
+    title: ExpenseClaims endpoint (Classic Expenses)
+    kind: endpoint
+    date: 2027-02
+    quote: "Depreciation Feb 2027"
+    source: https://developer.xero.com/changelog
+    note: The Receipts endpoint is deprecated too, but Xero does not say that access to it ends.
+    find:
+      urls: [api.xero.com/api.xro/2.0/ExpenseClaims]
+    checked: 2026-12-30
+  - id: invoices-mixed-types
+    title: Sales invoices and bills together in one Invoices request
+    kind: feature
+    date: 2027-03-04
+    quote: "The target date for this change is 4 March 2027"
+    source: https://developer.xero.com/changelog
+    instead: Separate requests for ACCREC and ACCPAY
+    note: Only for apps that already mixed them. Others have been refused since 8 December 2026.
+    checked: 2026-12-30
+  - id: practice-manager-3.0
+    title: Practice Manager API v3.0
+    kind: version
+    date: 2027-05-06
+    quote: "Depreciation 6th May 2027"
+    source: https://developer.xero.com/changelog
+    instead: Practice Manager API v3.1
+    find:
+      urls: [api.xero.com/practicemanager/3.0]
+    checked: 2026-12-30
+  - id: accounting-broad-scopes
+    title: Broad scopes accounting.transactions and accounting.reports.read
+    kind: feature
+    date: 2027-09-13
+    quote: "Existing apps have until 13 September 2027 to migrate"
+    source: https://developer.xero.com/changelog
+    instead: Granular scopes such as accounting.invoices and accounting.payments
+    find:
+      tokens: [accounting.transactions, accounting.reports.read]
+    checked: 2026-12-30

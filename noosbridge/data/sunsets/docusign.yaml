@@ -1,0 +1,17 @@
+name: DocuSign
+category: business
+homepage: https://www.docusign.com
+pages:
+  - https://developers.docusign.com/platform/auth/oauth2-requirements-migration/
+sunsets:
+  - id: legacy-authentication
+    title: Legacy authentication with user name and password (X-Docusign-Authentication)
+    kind: feature
+    date: 2026-09-30
+    quote: "the final date for end-of-life of legacy authentication at September 30, 2026"
+    source: https://developers.docusign.com/platform/auth/oauth2-requirements-migration/
+    instead: OAuth 2.0
+    note: SOAP apps may keep the header when it holds an Application Password.
+    find:
+      tokens: [X-Docusign-Authentication]
+    checked: 2026-12-30

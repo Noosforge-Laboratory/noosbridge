@@ -1,0 +1,93 @@
+name: Google Gemini API
+category: ai
+homepage: https://ai.google.dev
+pages:
+  - https://ai.google.dev/gemini-api/docs/changelog.md.txt
+  - https://ai.google.dev/gemini-api/docs/deprecations.md.txt
+ignore:  # the last three dates are "earliest possible" dates on the deprecations page, not fixed ones
+  - cache writes
+  - introductory price
+  - March 15, 2027
+  - May 7, 2027
+  - May 14, 2028
+sunsets:
+  - id: agent-base-environment
+    title: Field base_environment on managed agents
+    kind: feature
+    date: 2027-01-15
+    quote: "**January 15, 2027**. Existing `base_environment` calls continue to work"
+    source: https://ai.google.dev/gemini-api/docs/changelog.md.txt
+    instead: The environment field, or Agent templates
+    find:
+      tokens: [base_environment]
+      context: [generativelanguage.googleapis.com, google-genai, google.genai, "@google/genai"]
+    checked: 2026-12-30
+  - id: gemini-2.5-flash-preview-tts
+    title: Gemini 2.5 Flash text-to-speech preview
+    kind: model
+    date: 2027-01-30
+    quote: "January 30, 2027 at 9:00 AM PT, and requests will return errors"
+    source: https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-preview-tts.md.txt
+    instead: gemini-3.8-flash-lite-tts or gemini-3.8-flash-tts
+    note: Gemini 2.5 Pro text-to-speech preview stops at the same time.
+    find:
+      tokens: [gemini-2.5-flash-preview-tts]
+      context: [generativelanguage.googleapis.com, GEMINI_API_KEY, google.generativeai, google-generativeai, "@google/generative-ai"]
+    checked: 2026-12-30
+  - id: gemini-3.1-flash-tts-preview
+    title: Gemini 3.1 Flash text-to-speech preview
+    kind: model
+    date: 2027-01-30
+    quote: "January 30, 2027 at 9:00 AM PT, and requests will return errors"
+    source: https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-tts-preview.md.txt
+    instead: gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts
+    find:
+      tokens: [gemini-3.1-flash-tts-preview]
+      context: [generativelanguage.googleapis.com, GEMINI_API_KEY, google.generativeai, google-generativeai, "@google/generative-ai"]
+    checked: 2026-12-30
+  - id: gemini-2.5-flash-native-audio-preview
+    title: Gemini 2.5 Flash Live (native audio preview of December 2025)
+    kind: model
+    date: 2027-03-31
+    quote: "(scheduled shutdown March 31, 2027). We recommend updating to Gemini Live 1."
+    source: https://ai.google.dev/gemini-api/docs/models.md.txt
+    instead: gemini-live-1
+    find:
+      tokens: [gemini-2.5-flash-native-audio-preview-12-2025]
+    checked: 2026-12-30
+  - id: gemini-2.5-pro
+    title: Gemini 2.5 Pro
+    kind: model
+    date: 2026-12-01
+    effect: replaced
+    quote: "Effective December 1, 2026, the endpoint automatically routes API requests to `gemini-3.8-flash`"
+    source: https://ai.google.dev/gemini-api/docs/deprecations.md.txt
+    instead: gemini-3.8-flash
+    note: Requests are answered and billed as gemini-3.8-flash instead of failing.
+    find:
+      tokens: [gemini-2.5-pro]
+      context: [generativelanguage.googleapis.com, GEMINI_API_KEY, google.generativeai, google-generativeai, "@google/generative-ai"]
+    checked: 2026-12-30
+  - id: gemini-2.5-flash
+    title: Gemini 2.5 Flash
+    kind: model
+    date: 2026-12-01
+    effect: replaced
+    quote: "Effective December 1, 2026, the endpoint automatically routes API requests to `gemini-3.5-flash-lite`"
+    source: https://ai.google.dev/gemini-api/docs/deprecations.md.txt
+    instead: gemini-3.5-flash-lite
+    note: Requests are answered and billed as gemini-3.5-flash-lite instead of failing.
+    find:
+      tokens: [gemini-2.5-flash]
+      context: [generativelanguage.googleapis.com, GEMINI_API_KEY, google.generativeai, google-generativeai, "@google/generative-ai"]
+    checked: 2026-12-30
+  - id: gemini-2.0-flash
+    title: Gemini 2.0 Flash
+    kind: model
+    date: 2026-06-01
+    quote: "has been shut down June 1, 2026"
+    source: https://ai.google.dev/gemini-api/docs/models/gemini-2.0-flash.md.txt
+    instead: gemini-3.6-flash
+    find:
+      tokens: [gemini-2.0-flash]
+    checked: 2026-12-30
