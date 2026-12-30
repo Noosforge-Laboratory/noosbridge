@@ -13,8 +13,9 @@ license: apache-2.0
 language: en
 sources:
   - "Lines of the change logs of public projects under the licenses MIT, Apache-2.0 and BSD-3-Clause, listed in sources.txt. Their authors put each line under a heading such as Removed or Fixed, and that heading is the label. No label comes from an AI."
-  - "Only for the tests, and not learned: the public list of Azure updates by Microsoft, with its own mark for retirements, and the release notes of Google Cloud, which are under CC BY 4.0."
+  - "Release notes of Google Cloud until 2025, by Google, under CC BY 4.0, with the kind that Google gave each note. Marks and links were removed, and long notes were cut."
+  - "Only for the tests, and not learned: the public list of Azure updates by Microsoft, with its own mark for retirements, and the release notes of Google Cloud from 2026."
 limits:
   - "English only."
-  - "It learned from change logs. On the pages of providers it missed 12% of the announcements that a search for words finds, for example when a sentence only says that something will shut down on a day."
+  - "It is least sure of sentences that say sunset. To keep 95% of the announcements on the pages of 74 providers, somebody still reads 72% of the lines that a search for words finds."
   - "It judges a text, not the truth of it. Read the page of the provider before you act."
