@@ -23,6 +23,16 @@ class Role:
 
 
 @dataclass(frozen=True)
+class Service:
+    """Another service whose tools a line of work may use, through MCP."""
+    name: str
+    server: str
+    token: str = ""                         # name of a secret. GITHUB_TOKEN is the one that every workflow has
+    read: tuple[str, ...] = ()              # tools that answer at once. The service has to promise that they only read
+    propose: tuple[str, ...] = ()           # tools that change or send something. A call waits until a person has merged it
+
+
+@dataclass(frozen=True)
 class Line:
     """One line of work: a command that says what is wrong, and two roles that make it say less."""
     name: str
@@ -36,6 +46,7 @@ class Line:
     problems: int = 10                      # given to the writer in one go
     tests: str = ""                         # a workflow that also has to pass on the change, such as tests.yml
     after_merge: tuple[str, ...] = ()       # workflows to start after a merge: GitHub starts none by itself after a merge by a workflow
+    tools: tuple[Service, ...] = ()
 
     @property
     def branch(self) -> str:
@@ -75,10 +86,30 @@ def _role(data, where: str) -> Role:
     return Role(**data)
 
 
+def _service(name, data, where: str) -> Service:
+    where = f"{where}: tools: {name}"
+    if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9]{0,19}", name):
+        _fail(f"{where}: a name has small letters and digits")
+    data = _known(data, Service, where, ("name",))
+    if not isinstance(data.get("server"), str) or not re.fullmatch(r"https://[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:/[\w./~-]*)?", data["server"]):
+        _fail(f"{where} needs a server, the https address of an MCP server without anything secret in it")
+    if not isinstance(data.get("token", ""), str) or data.get("token") and not re.fullmatch(r"(?!CLAUDE|ANTHROPIC|ACTIONS_|RUNNER_)[A-Z][A-Z0-9_]{2,60}", data["token"]):
+        _fail(f"{where}: token is the name of a secret, such as HF_TOKEN, and never the one of your Claude plan")
+    lists = {key: data.get(key) or [] for key in ("read", "propose")}
+    for key, value in lists.items():
+        if not isinstance(value, list) or not all(isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", x) for x in value) or len(set(value)) != len(value):
+            _fail(f"{where}: {key} is a list of names of tools")
+        if long := [x for x in value if len(name) + len(x) > 48]:
+            _fail(f"{where}: {long[0]} is too long a name for an AI role")
+    if not lists["read"] + lists["propose"] or set(lists["read"]) & set(lists["propose"]):
+        _fail(f"{where} names every tool once, under read or under propose")
+    return Service(name, **{**data, "token": data.get("token") or "", **{k: tuple(v) for k, v in lists.items()}})
+
+
 def _line(name, data) -> Line:
     where = f"work: {name}"
-    if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", name):
-        _fail(f"{where}: a name has small letters, digits and dashes")
+    if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", name) or name == "calls":
+        _fail(f"{where}: a name has small letters, digits and dashes, and is not `calls`")
     data = _known(data, Line, where, ("name",))
     for key in ("may_change", "writer", "reviewer"):
         if not data.get(key):
@@ -106,7 +137,10 @@ def _line(name, data) -> Line:
         _fail(f"{where}: tests and after_merge name workflows, such as tests.yml")
     if not 1 <= data.get("problems", 1) <= 100:
         _fail(f"{where}: problems is a number from 1 to 100")
-    return Line(name, **{**data, **{k: tuple(v) for k, v in lists.items()}, "writer": _role(data["writer"], f"{where}: writer"), "reviewer": _role(data["reviewer"], f"{where}: reviewer")})
+    services = data.get("tools") or {}
+    if not isinstance(services, dict):
+        _fail(f"{where}: tools is a list of services by name")
+    return Line(name, **{**data, **{k: tuple(v) for k, v in lists.items()}, "tools": tuple(_service(k, v, where) for k, v in services.items()), "writer": _role(data["writer"], f"{where}: writer"), "reviewer": _role(data["reviewer"], f"{where}: reviewer")})
 
 
 def parse(text: str) -> Company:

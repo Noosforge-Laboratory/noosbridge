@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from . import config, cycle, docs, hub, local, panel, record
+from . import config, cycle, docs, hub, local, panel, record, tools
 
 
 def register(commands) -> None:
@@ -53,15 +53,18 @@ def register(commands) -> None:
     c.add_argument("folder", help="a folder with .yaml files")
     c.add_argument("--offline", action="store_true", help="only look at the form of the files")
     c = add("step", "used by the workflows", step)
-    c.add_argument("do", choices=("look", "take", "ask", "prove", "publish"))
+    c.add_argument("do", choices=("look", "take", "ask", "tools", "prove", "publish", "call"))
     c.add_argument("line")
-    for name in ("role", "root", "folder", "out", "patch", "in", "patch-sha", "state-sha", "good", "solved", "passed"):
+    for name in ("role", "root", "folder", "out", "patch", "in", "patch-sha", "state-sha", "good", "solved", "passed", "before"):
         c.add_argument(f"--{name}", default="", dest=name.replace("-", "_") if name != "in" else "inside")
 
 
 def step(args) -> int:
     root = Path(args.root or ".")
     company = config.load(root)
+    if args.do == "call":
+        tools.carry_out(company, args.before)
+        return 0
     line = local._line(company, args.line)
     if args.do == "look":
         cycle.look(company, line)
@@ -69,6 +72,8 @@ def step(args) -> int:
         cycle.take(Path(args.patch), args.patch_sha)
     elif args.do == "ask":
         hub.output(**cycle.ask(line, {"write": "writer", "review": "reviewer"}[args.role], root, Path(args.folder), Path(args.out), company.limits))
+    elif args.do == "tools":
+        tools.serve(line, Path(args.out))
     elif args.do == "prove":
         cycle.prove(company, line, Path(args.patch), args.patch_sha, args.state_sha)
     else:

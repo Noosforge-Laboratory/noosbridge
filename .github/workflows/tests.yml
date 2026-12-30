@@ -90,3 +90,26 @@ jobs:
       - {id: rest, uses: ./engine/step, with: {do: write, line: record, state: "${{ steps.other.outputs.state }}"}}
       - env: {SEEN: "${{ steps.look.outputs.go }} ${{ steps.prove.outputs.good }} ${{ steps.review.outputs.passed }} ${{ steps.other.outputs.go }} ${{ steps.rest.outputs.ran }}"}
         run: echo "$SEEN" && test "$SEEN" = "true true false true false"
+      # A call to another service that a person has merged. It only reads here, so nothing is written anywhere.
+      - id: merged
+        run: |
+          python -m pip install -q "./engine[mcp]"
+          rm -rf company-work "$RUNNER_TEMP"/out && git reset -q --hard
+          noosbridge company new answers --engine o/r/step@v1
+          sed -i 's/propose: \[add_issue_comment\]/propose: [get_label]/' company/company.yaml
+          git add -A && git commit -qm "Two"
+          echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          mkdir -p company/calls
+          python - > company/calls/answers-1-1.json <<'END'
+          import os
+          from noosbridge.company import config, tools
+          line = config.load().work["answers"]
+          owner, repo = os.environ["GITHUB_REPOSITORY"].split("/")
+          text = tools.dump([{"service": "github", "tool": "get_label", "arguments": {"owner": owner, "repo": repo, "name": "bug"}}])
+          tools.read(line, text)
+          print(text, end="")
+          END
+          git add -A && git commit -qm "Three"
+      - env: {GITHUB_TOKEN: "${{ github.token }}"}
+        run: python -c 'from noosbridge.company import config, tools; print([t["name"] for t in tools.offer(config.load().work["answers"])])'
+      - {uses: ./engine/step, with: {do: call, line: calls, switch: "on", before: "${{ steps.merged.outputs.before }}", tools: '{"GITHUB_TOKEN": ${{ toJSON(github.token) }}}'}}

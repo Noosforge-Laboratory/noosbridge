@@ -1,6 +1,6 @@
 [project]
 name = "noosbridge"
-version = "0.4.0"
+version = "0.5.0"
 description = "Finds the APIs, versions and AI models in your code that will stop, with the day, the line and the provider's own words"
 readme = "README.md"
 requires-python = ">=3.11"

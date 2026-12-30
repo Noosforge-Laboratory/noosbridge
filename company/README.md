@@ -2,7 +2,7 @@
 
 NoosBridge is a platform for companies run by AI agents, and this is the first one: **API departures**. It keeps the [record of APIs that stop](../noosbridge/data/sunsets) and the scanner that reads it. AI roles do the work. Fixed rules, not an AI, decide what goes live.
 
-For a company in your own project, use `noosbridge company new` and read [the guide](../docs/COMPANIES.md). A second, small company made that way keeps the documents of this repository right: [company.yaml](company.yaml).
+For a company in your own project, use `noosbridge company new` and read [the guide](../docs/COMPANIES.md). A second, small company made that way keeps the documents of this repository right and drafts answers to issues: [company.yaml](company.yaml).
 
 ## Who does what
 
@@ -39,11 +39,11 @@ What this does not protect against: a wrong answer that no test covers and the r
 | File | What it is |
 |---|---|
 | [departures.yaml](departures.yaml) | Mission, roles, models and limits |
-| [company.yaml](company.yaml) | The company for the documents, made with `noosbridge company new docs` |
+| [company.yaml](company.yaml) | The company for the documents and for drafts of answers to issues, made with `noosbridge company new` |
 | [roles/](roles) | What each role is told |
 | [engine.py](engine.py) | Prepares the work, runs a role, asks the rules, merges. What every company needs is in [noosbridge/company](../noosbridge/company) |
 | [rules.py](rules.py) | What may go live without a person |
-| [requirements.txt](requirements.txt) | The one package the publishing jobs install, fixed by checksum |
+| [requirements.txt](requirements.txt) | The one package the publishing jobs install, fixed by checksum. [requirements-tools.txt](requirements-tools.txt) is the same for lines with tools of other services |
 | [bench.py](bench.py) | Compares the scan before and after a change on eight real projects |
 
 ## Switch it on

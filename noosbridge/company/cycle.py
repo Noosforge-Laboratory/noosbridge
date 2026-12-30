@@ -14,12 +14,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from . import hub, judge, turn
+from . import hub, judge, tools, turn
 from .config import Company, Line
 
 WORK = Path("company-work")
 MARK = re.compile(r"<!-- problems: ([0-9a-f ]*) -->\s*\Z")  # only at the very end, where no role writes
-SECRETS = ("GH_TOKEN", "GITHUB_TOKEN", turn.TOKEN)
+SECRETS = ("GH_TOKEN", "GITHUB_TOKEN", turn.TOKEN, tools.GIVEN)
 WRITER = """
 
 ---
@@ -100,19 +100,20 @@ def known(material: Path) -> set[str]:
     return out | (judge.addresses(seen.read_text("utf-8")) if seen.is_file() else set())
 
 
-def role(line: Line, which: str, root: Path) -> tuple[dict, str]:
+def role(line: Line, which: str, root: Path, repo: str = "") -> tuple[dict, str]:
     """(model and limits, words). The words of the company come first, and the rules of the engine have the last word."""
     r = getattr(line, which)
     path = root / f"company/roles/{line.name}-{which}.md"
     words = path.read_text("utf-8") if path.is_file() else f"You are the {which} of the line of work `{line.name}`."
     rules = WRITER.format(places=", ".join(f"`{p}`" for p in line.may_change)) if which == "writer" else REVIEWER
-    return {"model": r.model, "turns": r.turns, "usd": r.usd, "write": which == "writer"}, words.rstrip() + rules
+    return {"model": r.model, "turns": r.turns, "usd": r.usd, "write": which == "writer"}, words.rstrip() + rules + tools.words(line, which, repo)
 
 
-def ask(line: Line, which: str, root: Path, folder: Path, out: Path, limits: dict, local: bool = False) -> dict:
-    r, words = role(line, which, root)
+def ask(line: Line, which: str, root: Path, folder: Path, out: Path, limits: dict, local: bool = False, repo: str = "") -> dict:
+    r, words = role(line, which, root, repo or os.environ.get("GITHUB_REPOSITORY", ""))
     prompt = "Do the work in company-work/task.md." if which == "writer" else "Review company-work/change.patch."
-    return turn.turn(f"{line.name}-{which}", r, words, prompt, folder, out, limits, turn.REVIEW if which == "reviewer" else None, local)
+    return turn.turn(f"{line.name}-{which}", r, words, prompt, folder, out, limits, turn.REVIEW if which == "reviewer" else None, local,
+                     (lambda: tools.flags(line, which, root, out)) if line.tools else None)
 
 
 # --- On GitHub ---
@@ -217,7 +218,7 @@ def prove(company: Company, line: Line, patch: Path, sha: str, state_sha: str) -
         else:
             hub.unpack(files)
             try:
-                good, solved, text = verdict(line, was, find(line, Path("."), WORK / "material-after"))
+                good, solved, text = verdict(line, was, find(line, Path("."), WORK / "material-after"), bool(tools.of(line, files)))
             except Broken as e:  # it worked this morning without the change
                 good, solved, text = False, [], f"With the change, {e}"
     print(text)
@@ -225,10 +226,10 @@ def prove(company: Company, line: Line, patch: Path, sha: str, state_sha: str) -
     hub.output(good=good, solved=" ".join(map(key, solved)))
 
 
-def verdict(line: Line, was: dict, after: list[str]) -> tuple[bool, list[str], str]:
-    """(may it go on, what it solved, the words for people)."""
+def verdict(line: Line, was: dict, after: list[str], calls: bool = False) -> tuple[bool, list[str], str]:
+    """(may it go on, what it solved, the words for people). Calls to other services happen only after a merge, so no check can see them yet."""
     solved, new = compare(was["before"], after, was["chosen"])
-    good = not new and (bool(solved) or line.tasks)
+    good = not new and (bool(solved) or line.tasks or calls)
     if line.tasks and not line.check:
         return True, [], "No program can prove that this task is done."
     text = f"Problems before: {len(was['before'])}. After: {len(after)}."
@@ -265,11 +266,14 @@ def publish(company: Company, line: Line, inside: Path, patch_sha: str, state_sh
         person.append("no program can prove that a task is done")
     if any(not judge.WORDS.fullmatch(p) for p in files):
         proof += "\nThe check ran with the changed code in it, so this proof is worth only as much as that code."
-    left = [] if line.tasks else [p for p in was["chosen"] if key(p) not in solved]
-    count = len(was["chosen"]) - len(left)
-    title = f"#{was['issue']['number']}: " + (re.sub(r"[^\w .,:()/'-]", "", was["issue"]["title"])[:70].strip() or "a task") if line.tasks else f"{line.name}: {count} problem{'s' * (count != 1)} solved"
+    calls = tools.of(line, files)
+    left = [] if line.tasks or calls else [p for p in was["chosen"] if key(p) not in solved]
+    count = len(solved)
+    title = f"#{was['issue']['number']}: " + (re.sub(r"[^\w .,:()/'-]", "", was["issue"]["title"])[:70].strip() or "a task") if line.tasks else f"{line.name}: {count} problem{'s' * (count != 1)} solved" if count or not calls else f"{line.name}: {len(calls)} call{'s' * (len(calls) != 1)} to other services"
+    asked = "\n".join(f"{a['tool']} {a['arguments']}" + ("" if a["good"] else " (failed)") for a in map(json.loads, _text(inside / f"{line.name}-write/asked.jsonl").splitlines()))
     body = (f"Closes #{was['issue']['number']}\n\n" if line.tasks else "") + (
-        f"What the check says:\n\n{hub.plain(proof)}\n\nWhat the writer says:\n\n{hub.plain(answer)}\n\n"
+        f"After your yes, a job without AI makes these calls. A merge is that yes:\n\n{hub.plain(tools.tell(calls), tools.READABLE)}\n\n" if calls else "") + (
+        f"What the writer asked other services:\n\n{hub.plain(asked)}\n\n" if asked else "") + (        f"What the check says:\n\n{hub.plain(proof)}\n\nWhat the writer says:\n\n{hub.plain(answer)}\n\n"
         f"What a second role says that did not see the reasons of the first one:\n\n{hub.plain(seen or 'No problem found.')}")
     merged = hub.finish(line.name, line.branch, title, body, list(dict.fromkeys(person)), base=company.base, tests=line.tests, foot=mark(was["chosen"]), work=WORK)
     if left:

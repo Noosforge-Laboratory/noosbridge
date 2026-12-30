@@ -4,6 +4,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
+### Added
+
+- A control panel in `noosbridge serve`: every company on this machine, what waits for you with its change, tests and reasons, the last runs and the used part of your Claude plan. Approve, refuse, switch on and switch off. In Vietnamese and English.
+- Tools of other services for AI roles, through MCP. Tools that read answer at once. Tools that write or send only propose: the call waits in the pull request, and a job without AI makes it once after you merge. Tried with the servers of GitHub and Hugging Face.
+- The template `answers`, which drafts answers to issues.
+
+### Changed
+
+- `noosbridge company check` and `status` also cover the tools of a company.
+
+### Fixed
+
+- A step of a company tries again when GitHub does not find the files of the step before it yet.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added

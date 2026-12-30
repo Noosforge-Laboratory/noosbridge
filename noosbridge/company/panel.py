@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 from .. import InputError, watch
-from . import config, hub, local
+from . import config, hub, local, tools
 
 MOST_DIFF = 300_000
 
@@ -107,7 +107,7 @@ def _change(meta: dict) -> tuple[str, dict]:
     repo, number = _repo(meta), meta.get("number")
     if type(number) is not int:
         raise no(meta, "Không có thay đổi này.", "There is no such change.")
-    found = local._gh("pr", "view", str(number), "--repo", repo, "--json", "number,title,url,body,state,headRefName,headRefOid,isCrossRepository,createdAt,additions,deletions,changedFiles,statusCheckRollup")
+    found = local._gh("pr", "view", str(number), "--repo", repo, "--json", "number,title,url,body,state,headRefName,headRefOid,isCrossRepository,createdAt,additions,deletions,changedFiles,statusCheckRollup,files")
     if not isinstance(found, dict) or not found["headRefName"].startswith("company/") or found["isCrossRepository"]:
         raise no(meta, "Công ty này không có thay đổi đó.", "There is no such change of this company.")
     return repo, found
@@ -120,7 +120,8 @@ def change(meta: dict) -> dict:
     checks = [{"name": c.get("name") or c.get("context"), "state": (c.get("conclusion") or c.get("state") or c.get("status") or "").lower()} for c in found.pop("statusCheckRollup") or []]
     if found["headRefOid"] != _head(repo, found["number"]):
         raise no(meta, "Thay đổi này vừa được thay bằng bản mới. Hãy tải lại.", "The change was just replaced. Load it again.")
-    return {**found, "diff": diff[:MOST_DIFF], "cut": len(diff) > MOST_DIFF, "checks": checks}
+    calls = any(f["path"].startswith(tools.CALLS) for f in found.pop("files", None) or [])
+    return {**found, "calls": calls, "diff": diff[:MOST_DIFF], "cut": len(diff) > MOST_DIFF, "checks": checks}
 
 
 def _head(repo: str, number: int) -> str:

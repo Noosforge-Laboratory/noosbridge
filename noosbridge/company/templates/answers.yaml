@@ -1,0 +1,12 @@
+  answers:              # you write an issue with the label "company: answers", such as "Draft an answer to issue 12"
+    tasks: true         # every change and every answer waits for you
+    may_change: [{list}]
+    tools:
+      github:
+        server: https://api.githubcopilot.com/mcp/x/issues
+        token: GITHUB_TOKEN             # the one that every workflow has, so there is nothing to store
+        read: [issue_read, list_issues, search_issues]
+        propose: [add_issue_comment]    # does nothing until you merge the change; then a job without AI carries it out
+    writer:   {{model: opus, turns: 60, usd: 5}}
+    reviewer: {{model: opus, turns: 40, usd: 3}}
+    schedule: "{minute} 21 * * *"   # UTC

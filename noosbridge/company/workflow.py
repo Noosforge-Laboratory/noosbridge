@@ -5,11 +5,15 @@ from pathlib import Path
 
 from .. import __version__
 from .config import Company, Line
+from .tools import CALLS
 
 HOME = "Noosforge-Laboratory/noosbridge"
 SETUP = ".github/actions/company-setup"
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1"
 STEP = re.compile(r"^(\s*(?:- )?uses: )(\S+/step@\S+)( +# \S+)?$", re.M)
+
+
+AFTER = ".github/workflows/company-calls.yml"
 
 
 def path(line: Line) -> str:
@@ -38,6 +42,27 @@ def used(text: str) -> str:
     return "" if not found else (found[3] or "").strip(" #") or found[2].rpartition("@")[2]
 
 
+def files(company: Company, root: Path, step: str) -> dict[str, str]:
+    """Every workflow of a company: one for each line of work, and one for calls to other services that wait for a merge."""
+    out = {path(line): render(company, line, root, step) for line in company.work.values()}
+    return out | ({AFTER: render_calls(company, step)} if any(s.propose for x in company.work.values() for s in x.tools) else {})
+
+
+def _tokens(services) -> str:
+    names = sorted({s.token for s in services if s.token})
+    return "'{" + ", ".join(f'"{n}": ${{{{ toJSON({"github.token" if n == "GITHUB_TOKEN" else f"secrets.{n}"}) }}}}' for n in names) + "}'"
+
+
+def render_calls(company: Company, step: str) -> str:
+    services = [s for x in company.work.values() for s in x.tools if s.propose]
+    rights = "contents: read" + (", issues: write" if any(s.token == "GITHUB_TOKEN" for s in services) else "")
+    return ("# Made by `noosbridge company sync` from company/company.yaml. Change that file and run it again.\n"
+            f"# Makes the calls to other services that a person has merged. No AI, and no code of the project.\nname: company-calls\non:\n  push: {{branches: [{company.base}], paths: [\"{CALLS}*.json\"]}}\n"
+            f"permissions: {{}}\njobs:\n  call:\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    permissions: {{{rights}}}\n    environment: {{name: company-tools, deployment: false}}\n"
+            f"    steps:\n      - uses: {CHECKOUT}\n        with: {{persist-credentials: false, fetch-depth: 0}}\n      - uses: {step}\n"
+            f"        with: {{do: call, line: calls, switch: \"${{{{ vars.COMPANY }}}}\", before: \"${{{{ github.event.before }}}}\", tools: {_tokens(services)}}}\n")
+
+
 def render(company: Company, line: Line, root: Path, step: str) -> str:
     setup = f"      - uses: ./{SETUP}\n" if (root / SETUP).is_dir() else ""
     token = "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}"
@@ -50,18 +75,21 @@ def render(company: Company, line: Line, root: Path, step: str) -> str:
 
     def out(*names: str) -> str:
         return ", ".join(f'{n}: "${{{{ steps.step.outputs.{n} }}}}"' for n in names)
+    tools = f", tools: {_tokens(line.tools)}" if line.tools else ""
+    rights = "contents: read" + (", issues: read, pull-requests: read" if any(s.token == "GITHUB_TOKEN" for s in line.tools) else "")
+    asks = f" It may ask {', '.join(s.name for s in line.tools)}, through a program that knows what is allowed." if line.tools else ""
     given = ', state: "${{ needs.look.outputs.state }}"'
     patch = ', patch: "${{ needs.write.outputs.patch }}"'
     return (f"# Made by `noosbridge company sync` from company/company.yaml. Change that file and run it again.\n"
             f"name: company-{line.name}\non:\n  schedule: [{{cron: \"{line.schedule}\"}}]\n  workflow_dispatch:\npermissions: {{}}\nconcurrency: {{group: company-{line.name}}}\njobs:\n"
             "  # What is wrong today? Runs the check of the project and knows no secrets.\n"
             + job("look", "", f"github.ref == 'refs/heads/{company.base}'", "contents: read, issues: read, pull-requests: read", "look", ', switch: "${{ vars.COMPANY }}", until: "${{ vars.COMPANY_UNTIL }}"', out("go", "state"), setup)
-            + "  # An AI role that reads and edits files. No shell, no web, no rights on GitHub.\n"
-            + job("write", "look", "needs.look.outputs.go == 'true'", "contents: read", "write", f'{given}, token: "{token}"', out("ran", "spent", "patch"), secret=True)
+            + f"  # An AI role that reads and edits files. No shell, no web, no rights on GitHub.{asks}\n"
+            + job("write", "look", "needs.look.outputs.go == 'true'", rights, "write", f'{given}, token: "{token}"{tools}', out("ran", "spent", "patch"), secret=True)
             + "  # The check again, with the change in the project. Knows no secrets.\n"
             + job("prove", "[look, write]", "needs.write.outputs.ran == 'true'", "contents: read", "prove", given + patch, out("good", "solved"), setup)
             + "  # A second AI role that did not see the reasons of the first one.\n"
-            + job("review", "[look, write, prove]", "needs.prove.outputs.good == 'true'", "contents: read", "review", f'{given}{patch}, token: "{token}"', out("passed"), secret=True)
+            + job("review", "[look, write, prove]", "needs.prove.outputs.good == 'true'", rights, "review", f'{given}{patch}, token: "{token}"{tools}', out("passed"), secret=True)
             + "  # Fixed rules decide what may go live and what waits for a person. No AI, and no code of the project.\n"
             + job("publish", "[look, write, prove, review]", "${{ !cancelled() && (needs.write.outputs.spent == 'true' || needs.prove.result == 'success') }}", "contents: write, pull-requests: write, issues: write, actions: write",
                   "publish", given + patch + ', good: "${{ needs.prove.outputs.good }}", solved: "${{ needs.prove.outputs.solved }}", passed: "${{ needs.review.outputs.passed }}"', checkout="fetch-depth: 0", minutes=60))

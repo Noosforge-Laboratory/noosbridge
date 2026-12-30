@@ -1,0 +1,17 @@
+# Made by `noosbridge company sync` from company/company.yaml. Change that file and run it again.
+# Makes the calls to other services that a person has merged. No AI, and no code of the project.
+name: company-calls
+on:
+  push: {branches: [main], paths: ["company/calls/*.json"]}
+permissions: {}
+jobs:
+  call:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: read, issues: write}
+    environment: {name: company-tools, deployment: false}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: Noosforge-Laboratory/noosbridge/step@v0.5.0
+        with: {do: call, line: calls, switch: "${{ vars.COMPANY }}", before: "${{ github.event.before }}", tools: '{"GITHUB_TOKEN": ${{ toJSON(github.token) }}}'}

@@ -8,6 +8,10 @@ import subprocess
 import time
 from pathlib import Path
 
+# What no change and no question to another service may contain.
+SECRET = re.compile(r"sk-ant-|gh[pousr]_\w{20}|github_pat_|hf_\w{20}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")
+HIDDEN = re.compile(r"[\u202a-\u202e\u2066-\u2069\u200b-\u200f\ufeff]")
+
 BOT = ("github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com")
 TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
 PERSON, STUCK = "needs a person", "company: stuck"

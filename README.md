@@ -29,7 +29,7 @@
 
 ![A real run: four dates found in a small shop, each with the line, the replacement and the quote](docs/images/demo.gif)
 
-> **Status:** v0.4.0, an early version. The scan, the record and the website work. New is `noosbridge company`, which sets up a company for your own project. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
+> **Status:** v0.5.0, an early version. The scan, the record and the website work. New are a control panel for your companies and tools of other services for AI roles. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
 
 > **Author:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). AI agents write most of this project. They work under the [rules](company/README.md) in this repository.
 
@@ -47,6 +47,8 @@
 | **A website** | [API departures](https://noosforge-laboratory.github.io/noosbridge/), like the board at an airport, with a calendar, RSS and JSON |
 | **A company of AI agents** | Roles that read the providers' pages, record dates, fix bugs, review each other and plan the next tasks. Fixed rules decide what goes live: new dates by themselves, code for now only after a person has said yes |
 | **Your own company** | `noosbridge company new` sets one up in your repository: a check says what is wrong, one AI role repairs it, another one doubts it, and you approve. [How it works](docs/COMPANIES.md) |
+| **A control panel** | `noosbridge serve` shows every company on your machine: what waits for you with its change and proof, the last runs, the used part of your Claude plan. Approve, refuse, switch off |
+| **Tools through MCP** | AI roles can ask GitHub, Hugging Face and other services. What they want to write or send waits for your yes, and a step without AI carries it out |
 | **For teams with many customers** | [Match a partner's notice against your customer list](docs/NOTICES.md), with a reason for each customer |
 
 **Every date has a proof.** An entry holds a short quote from the provider's own page. A program finds that quote again before the entry goes live, and every day after that where the provider lets it. An AI agent that had not collected them checked 30 random entries again from scratch: all 30 dates were right, and 7 entries had a weak pattern or note, which are fixed.
@@ -116,8 +118,11 @@ jobs:
     noosbridge company new docs
     noosbridge company try docs --look
     noosbridge company check
+    noosbridge serve
 
-The first command writes a company that keeps your documents right, the second one shows what it would work on today, and the third one lists what is still missing on GitHub. Nothing starts before you switch it on, and every change waits for your approval. There are templates for documents, for records of facts and for tasks from issues. Read [A company for your project](docs/COMPANIES.md) first.
+The first command writes a company that keeps your documents right, the second one shows what it would work on today, and the third one lists what is still missing on GitHub. The last one opens the control panel. Nothing starts before you switch it on, and every change waits for your approval. There are templates for documents, for records of facts, for tasks from issues and for answers to issues. Read [A company for your project](docs/COMPANIES.md) first.
+
+![The control panel with made-up data: a change that waits, with an answer to an issue that is sent only after a yes](docs/images/panel.png)
 
 ## Limits
 
@@ -129,7 +134,7 @@ The first command writes a company that keeps your documents right, the second o
 - Some pages of Tencent Cloud, Zendesk, QuickBooks and Shopline do not open on the computers of GitHub. The quotes of these 11 entries were found from a computer at home on 30 December 2026, and are not checked again every day.
 - The rules that would let code go live without a person have had only half of their second security review, so that is switched off.
 - `noosbridge company` is new. Its AI roles have not run for days on end yet, and only GitHub and Claude are supported.
-- The company cannot answer issues by itself, and work on an issue from outside the team waits for a person.
+- A company never answers an issue by itself: it drafts, and a person sends. Work on an issue from outside the team waits for a person.
 
 ## Documentation
 
