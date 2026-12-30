@@ -47,7 +47,8 @@ The owner does this once, as an administrator of the repository.
        claude setup-token
        gh secret set CLAUDE_CODE_OAUTH_TOKEN --env company --repo OWNER/REPOSITORY
 
-2. Set the variable `COMPANY` to `on`. For a trial, also set `COMPANY_UNTIL` to the last day, such as `2027-01-02`.
+2. Let workflows open pull requests: in Settings, Actions, General, tick "Allow GitHub Actions to create and approve pull requests". The company never approves anything, but GitHub has one switch for both.
+3. Set the variable `COMPANY` to `on`. For a trial, also set `COMPANY_UNTIL` to the last day, such as `2027-01-02`.
 
 ## Switch it off
 

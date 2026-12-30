@@ -284,6 +284,9 @@ def test_a_notebook(tmp_path):
     ("App.csproj", '<Project>\n<PackageReference Version="1" Include="old.pay" />'), ("pom.xml", "<dependency>\n<groupId>com.pay</groupId>\n<artifactId>old</artifactId>"),
     ("build.gradle", '\nimplementation "com.pay:old:1.0"'), ("build.gradle.kts", '\nimplementation("com.pay:old:1.0")'), ("libs.versions.toml", '\nx = { group = "com.pay", name = "old", version = "1" }'),
     ("go.mod", "require (\n\tgithub.com/pay/old v1.2.3\n)"),
+    ("setup.py", 'raise SystemExit  # never run\nsetup(name="x", install_requires=["old-pay>=1", "requests"])'), ("setup.py", 'import setuptools\r\nsetuptools.setup(extras_require={"x": ["Old.Pay[y]"]})'),
+    ("setup.py", 'NEEDS = [\n    "old-pay",  # why\n]\nsetup(install_requires=NEEDS)'), ("setup.py", '\nsetup(install_requires="""old-pay\n  requests""")'),
+    ("setup.cfg", "[options]\ninstall_requires = old-pay>=1"), ("setup.cfg", "[options.extras_require]\nx = old-pay"),
 ])
 def test_packages(tmp_path, name, text):
     assert look(tmp_path, {name: text}) == [("sdk", name, 2, "code")]
@@ -293,9 +296,23 @@ def test_packages(tmp_path, name, text):
     ("package.json", '{"name": "old-pay", "scripts": {"old-pay": "x"}}'), ("package.json", '{"dependencies": {"old-pay-x": "1"}}'), ("package.json", '{"dependencies": ["old-pay"]}'), ("package.json", "[" * 99999),
     ("requirements.txt", "old-pay-extra==1\n# old-pay\nnot-old-pay"), ("Gemfile", "# gem 'old_pay_x'"), ("go.mod", "require github.com/pay/old v1.2.3 // indirect"), ("go.mod", "require github.com/pay/old/v2 v2.0.0"),
     ("pyproject.toml", "dependencies = [old-pay"), ("app.py", '"old-pay"'),
+    ("setup.py", 'setup(name="old-pay", packages=["old-pay"], install_requires=["old-pay-x"], extras_require={"old-pay": ["x"]})'), ("setup.py", '# setup(install_requires=["old-pay"])'),
+    ("setup.py", 'needs = ["old-pay"]\nneeds = []\nsetup(install_requires=needs)'), ("setup.py", 'check(install_requires=["old-pay"])'), ("setup.py", 'setup(install_requires=["old-pay"]'),
+    ("app.py", 'setup(install_requires=["old-pay"])'),
+    ("setup.cfg", "[metadata]\nname = old-pay\n[options]\ninstall_requires =\n  old-pay-x\n  # old-pay\npackages =\n  old-pay\n[options.extras_require]\nold-pay = x\n[other]\ninstall_requires = old-pay"),
 ])
 def test_not_a_dependency(tmp_path, name, text):
     assert look(tmp_path, {name: text}) == []
+
+
+def test_setup_py_is_read_without_warnings(tmp_path, recwarn):
+    assert look(tmp_path, {"setup.py": 'x = "\\d"\nsetup(install_requires=["old-pay"])'}) == [("sdk", "setup.py", 2, "code")]
+    assert not recwarn.list
+
+
+def test_setup_cfg_lists_go_on_in_indented_lines(tmp_path):
+    text = "[options]\r\ninstall_requires =\r\n  requests\r\n\r\n# why\r\n  old-pay>=1\r\n[options.extras_require]\r\nx =\r\n  y\r\n  pay<3\r\n"
+    assert look(tmp_path, {"setup.cfg": text}) == [("range", "setup.cfg", 10, "code"), ("sdk", "setup.cfg", 6, "code")]
 
 
 @pytest.mark.parametrize("kind, spec, below", [
@@ -323,6 +340,7 @@ def test_versions_from_and_below(tmp_path, spec, found):
     ("pom.xml", "<groupId>com.pay</groupId><artifactId>pay</artifactId>\n<version>%s</version>"),
     ("pom.xml", "<pay.version>%s</pay.version><groupId>com.pay</groupId><artifactId>pay</artifactId><version>${pay.version}</version>"),
     ("build.gradle", "api 'com.pay:pay:%s'"), ("a.versions.toml", '[versions]\npay = "%s"\n[libraries]\nx = { group = "com.pay", name = "pay", version.ref = "pay" }'),
+    ("setup.py", 'setup(install_requires=["pay==%s ; os_name"])'), ("setup.cfg", "[options]\ninstall_requires =\n  pay==%s ; os_name"),
 ])
 def test_versions_in_manifests(tmp_path, name, text):
     assert ids(tmp_path, text % "3.1.0", name) == {"range": "code"}
@@ -338,6 +356,8 @@ def test_versions_in_manifests(tmp_path, name, text):
     ("a.py", '"' + "\\" * 900_001 + "gpt-4o-mini"), ("a.json", '{"a":' * 200_000 + '"gpt-4o-mini"'), ("a.ts", "shop " + ".myshop.com/admin/api/2025-10" * 30_000), ("a.py", '"' + "a, " * 300_000 + 'gpt-4o-mini"'),
     ("requirements.txt", "a" * 900_000 + "!\npay" + " " * 900_000 + "!"), ("pom.xml", "<groupId>" * 100_000), ("a.csproj", "<PackageReference " * 60_000), ("Gemfile", "gem 'pay'" + ", 'x'" * 200_000),
     ("build.gradle", "'a:" * 300_000), ("package.json", '{"dependencies": {"pay": "' + "1 || " * 100_000 + '"}}'), ("pyproject.toml", "a.b." * 100_000), ("a.py", "gpt-4o-mini:" + "a" * 900_000),
+    ("setup.py", "install_requires=" + "[" * 900_000), ("setup.py", "r = [" + '"pay",' * 20_000 + "]\n" + "setup(install_requires=r)\n" * 10_000),
+    ("setup.cfg", "[options]\ninstall_requires =\n  pay" + " " * 900_000 + "!"),
 ])
 def test_nothing_hangs(tmp_path, name, text):
     started = time.process_time()

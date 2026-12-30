@@ -15,6 +15,7 @@ What counts as a match. A wrong alarm costs more than a missed one, so every dou
             *.example.com. A variable never proves a version: /api/${version}/orders does not match /api/2025-10.
   Packages  Direct dependencies in manifests; lock files are not read. When only some releases are concerned (name<3.2),
             the manifest must exclude all others: 3.1.0, ~3.1 and ^2.0 are found, ^3.0 and >=2 are not.
+            setup.py is parsed and never run, so a list that it puts together from pieces is not seen.
   context   Tokens and bare paths then need one of these words in the same file. When they stand in an address with a
             written-out host, the host itself must contain one of them.
 
@@ -46,6 +47,7 @@ JSON (--json). Fields may be added; these keep their name and meaning while "ver
 With --list: {"version", "today", "record", "sunsets": [the same without "places", with "find"]}.
 """
 import argparse
+import ast
 import bisect
 import datetime as dt
 import difflib
@@ -59,6 +61,7 @@ import sys
 import textwrap
 import time
 import tomllib
+import warnings
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
 from functools import cache
@@ -689,6 +692,53 @@ def _pyproject(text, wanted):
             yield key, _find_name(text, key.partition(":")[2]), spec
 
 
+def _setup_py(text, wanted):
+    """Parsed, never run: only lists written out in setup(...), or under a name that gets its value once."""
+    if "install_requires" not in text and "extras_require" not in text:
+        return
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # Python would print one for "\d" in the file
+            tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return
+    nodes = list(ast.walk(tree))
+    stored = Counter(n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))
+    named = {t.id: n.value for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name) and stored[t.id] == 1}
+
+    def value(node):
+        return named.get(node.id) if isinstance(node, ast.Name) else node
+
+    def called(func):
+        return func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else ""
+
+    given = {(k.arg, value(k.value)) for n in nodes if isinstance(n, ast.Call) and called(n.func) == "setup" for k in n.keywords}
+    lists = {v for arg, v in given if arg == "install_requires"}
+    lists |= {value(v) for arg, extras in given if arg == "extras_require" and isinstance(extras, ast.Dict) for v in extras.values}
+    starts = [0, *(m.end() for m in re.finditer(r"\r\n?|\n", text))]
+    for group in lists:
+        for item in group.elts if isinstance(group, (ast.List, ast.Tuple)) else [group]:
+            if isinstance(item, ast.Constant) and isinstance(item.value, str):
+                for key, spec in map(_requirement, item.value.splitlines()):
+                    if key in wanted:
+                        yield key, starts[item.lineno - 1], spec
+
+
+def _setup_cfg(text, wanted):
+    at, section, listed = 0, "", False
+    for line in text.split("\n"):
+        entry = line
+        if line.startswith("["):
+            section, listed = line[1:].partition("]")[0], False
+        elif line.strip() and not line[0].isspace() and line[0] not in "#;":  # a new option; its value may go on in indented lines
+            option, *rest = re.split("[=:]", line, maxsplit=1)
+            listed, entry = section == "options.extras_require" or (section == "options" and option.strip().lower() == "install_requires"), "".join(rest)
+        key, spec = _requirement(entry) if listed else ("", "")
+        if key in wanted:
+            yield key, at, spec
+        at += len(line) + 1
+
+
 _Q = "[\"']"
 _GEM = re.compile(rf"(?:^[ \t]*gem|\.add(?:_runtime|_development)?_dependency)[ \t]*\(?[ \t]*{_Q}([\w.-]+){_Q}((?:\s{{0,9}},\s{{0,9}}{_Q}[^\"'\n]{{1,40}}{_Q}){{0,3}})", re.M)
 _NUGET = re.compile(r"<(?:PackageReference|PackageVersion|package)\s([^<>]{0,500})>(?:\s{0,99}<Version>([^<>]{1,100})<)?")
@@ -753,7 +803,8 @@ def _reader(name: str):
         return _gradle
     if lower == "gemfile" or lower.endswith(".gemspec"):
         return _gems
-    return {"package.json": _npm, "composer.json": _composer, "pyproject.toml": _pyproject, "pipfile": _pyproject, "pom.xml": _maven, "go.mod": _go}.get(lower)
+    return {"package.json": _npm, "composer.json": _composer, "pyproject.toml": _pyproject, "pipfile": _pyproject, "setup.py": _setup_py, "setup.cfg": _setup_cfg,
+            "pom.xml": _maven, "go.mod": _go}.get(lower)
 
 
 # --- Search ---

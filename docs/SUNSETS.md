@@ -61,3 +61,15 @@ If a page needs a login or JavaScript, look for a plain version first: many docu
 ## Every day
 
 A GitHub Action opens every source page again. When a quote is gone, or a page has a new date that nobody has recorded, it says so in an issue. A person then decides.
+
+## What the scan does not see yet
+
+Good tasks for a first pull request, and the list the planner of the [company](../company/README.md) starts from:
+
+- A method after a dot, such as `client.files.upload(...)`. Only the written-out name or address counts.
+- A path that stops while the longer paths below it stay. An entry cannot say "exactly this path".
+- A range of pre-releases such as `0.0.1-beta.13` to `0.0.1-beta.23`. Only the versions written in the entry are found.
+- A host in one variable and the path in another, unless the entry also has the bare path.
+- Versions kept in Gradle variables, and libraries loaded with a `<script>` from a CDN.
+- In a file that uses both OpenAI and Azure OpenAI, which of the two a model name belongs to.
+- In `setup.py`, a list put together from pieces.
