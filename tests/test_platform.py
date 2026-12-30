@@ -1,7 +1,6 @@
 """Companies for any project: the file that describes one, the checks, the day of a line of work, and the commands of its owner. No network, no AI."""
 import io
 import json
-import os
 import re
 import shutil
 import subprocess
