@@ -60,7 +60,7 @@ If a page needs a login or JavaScript, look for a plain version first: many docu
 
 ## Every day
 
-A GitHub Action opens every source page again. When a quote is gone, or a page has a new date that nobody has recorded, it says so in an issue. A person then decides.
+A GitHub Action opens every source page again and looks for quotes that are gone and dates that nobody has recorded. While the [company](../company/README.md) is switched on, its data role works on them. Otherwise an issue lists them for a person.
 
 ## What the scan does not see yet
 
