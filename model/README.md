@@ -6,7 +6,12 @@ It reads a short text and says whether it announces that something stops. It is 
 
 ## What it learned from
 
-35,777 lines from the change logs of 1,152 open projects with the licenses MIT, Apache-2.0 and BSD-3-Clause. The authors put each line under a heading such as Removed, Deprecated, Added or Fixed, and the heading is the label. [projects.txt](projects.txt) has every project with the commit and the license. No text and no label comes from an AI.
+46,662 texts by people, each with a label that people gave it:
+
+- Lines from the change logs of 1,152 open projects with the licenses MIT, Apache-2.0 and BSD-3-Clause. The authors put each line under a heading such as Removed, Deprecated, Added or Fixed, and the heading is the label. [projects.txt](projects.txt) has every project with the commit and the license.
+- Release notes of Google Cloud until 2025, by Google under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with the kind that Google gave each note.
+
+No text and no label comes from an AI.
 
 ## Scores
 
@@ -14,19 +19,25 @@ Measured on 30 December 2026, on texts that it had not seen. A search for words 
 
 | Test | The search alone | With the model |
 |---|---|---|
-| 10,265 updates of Azure, marked by Microsoft | 1,281 texts, 49% right | 786 texts, 75% right |
-| 1,608 release notes of Google Cloud, marked by Google | 125 texts, 41% right | 55 texts, 89% right |
-| 9,200 lines from 300 other projects | 1,210 texts, 60% right | 860 texts, 80% right |
+| 10,265 updates of Azure, marked by Microsoft | 1,281 texts, 49% right | 690 texts, 86% right |
+| 2,599 release notes of Google Cloud from 2026, marked by Google | 196 texts, 40% right | 77 texts, 99% right |
+| 9,200 lines from 300 other projects | 1,210 texts, 60% right | 848 texts, 81% right |
 
-Three small base models were tried. The one in [recipe.yaml](recipe.yaml) is the smallest of them, with 23 million parameters. `distilbert/distilroberta-base` is almost four times as big and reached 79%, 98% and 86%.
+Nothing by Microsoft's update list was learned, so the first line says most about notices of a new provider. The marks are not perfect: "Speech-to-text REST API v3.0 will be retired by 31 March 2026" is not marked as a retirement.
 
-The marks are not perfect either. Of the 12 texts where the model was surest and Microsoft's mark said no, 10 read like the announcement of an end.
+The base model has 23 million parameters. In a first round, with change logs only, it needed 786 texts of Azure. `distilbert/distilroberta-base`, almost four times as big, needed 753. Better texts helped more than a bigger model.
 
 ## Where it fails
 
-On the same day it read 3,103 lines with such words from the pages of the providers in the record. With a limit that drops 22% of the lines, it also dropped 16 of the 134 announcements that the record quotes, for example "On January 11th, 2027, Firebase Dynamic Links will shut down". Change logs of open projects rarely sound like that, so it has not learned such sentences. The record was used only to measure this, and never for training, because AI roles chose its entries.
+[pages.py](pages.py) measures the daily work: 3,102 lines with such words from the pages of the providers in the record, and the 134 announcements among them that the record quotes.
 
-What would help is more text by people that sounds like a provider, with a label by the provider.
+| Announcements kept | Lines to read |
+|---|---|
+| 121 of 134 | 35% less |
+| 128 of 134 | 28% less |
+| 132 of 134 | 13% less |
+
+A missed date is worse than a line read for nothing, so this is not enough to leave lines out. It is least sure of sentences that say "sunset", a word that its texts seldom use. The record was used only to measure this, and never for training, because AI roles chose its entries.
 
 ## Files
 
@@ -36,3 +47,4 @@ What would help is more text by people that sounds like a provider, with a label
 | [recipe.yaml](recipe.yaml) | How it learns. The only file here that an AI role may change |
 | [data.py](data.py) | Reads the texts. They are not kept here |
 | [collect.py](collect.py) | Renews projects.txt, by hand |
+| [pages.py](pages.py) | Measures on the pages of the daily work, by hand |
