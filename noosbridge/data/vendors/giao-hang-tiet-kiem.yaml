@@ -1,0 +1,10 @@
+name: Giao Hàng Tiết Kiệm
+kinds: [carrier]
+aliases: [ghtk, ghtk.vn]
+homepage: https://ghtk.vn
+docs: https://api.ghtk.vn/
+api_hosts: [services.giaohangtietkiem.vn]
+watch:
+  - {type: docs, url: "https://api.ghtk.vn/docs/submit-order/submit-order-express/"}
+  - {type: news, url: "https://ghtk.vn/tin-tuc/"}
+checked: 2026-12-30

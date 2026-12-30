@@ -1,0 +1,10 @@
+name: Giao Hàng Nhanh
+kinds: [carrier]
+aliases: [ghn, ghn express, ghn.vn]
+homepage: https://ghn.vn
+docs: https://developer.ghn.vn/vi/docs/getting-started/overview
+api_hosts: [online-gateway.ghn.vn]
+watch:
+  - {type: docs, url: "https://developer.ghn.vn/vi/docs/getting-started/overview"}
+  - {type: news, url: "https://ghn.vn/blogs/tin-tuc-ghn"}
+checked: 2026-12-30

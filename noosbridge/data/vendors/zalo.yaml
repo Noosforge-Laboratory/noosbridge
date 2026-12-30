@@ -1,0 +1,7 @@
+name: Zalo
+kinds: [platform]
+aliases: [zalo oa]
+homepage: https://zalo.me/vi/
+docs: https://developers.zalo.me/docs/
+checked: 2026-12-30
+note: "Trang thay đổi cần trình duyệt có JavaScript: https://developers.zalo.me/changelog"

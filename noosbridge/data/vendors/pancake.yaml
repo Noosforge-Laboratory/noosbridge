@@ -1,0 +1,11 @@
+name: Pancake
+kinds: [platform]
+aliases: [pancake pos, pos pancake, pancake.vn]
+homepage: https://pancake.vn
+docs: https://pos.pancake.vn/developers/api/en
+api_hosts: [pos.pages.fm, pages.fm]
+watch:
+  - {type: docs, url: "https://pos.pancake.vn/developers/api/en"}
+  - {type: openapi, url: "https://developer.pancake.biz/openapi/openapi.yaml"}
+checked: 2026-12-30
+note: Pancake POS dùng pos.pages.fm. Pancake quản lý hội thoại dùng pages.fm, tài liệu ở developer.pancake.biz.

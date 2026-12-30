@@ -1,0 +1,9 @@
+name: AppotaPay
+kinds: [payment]
+aliases: [appotapay.com]
+homepage: https://appotapay.com
+docs: https://docs.appotapay.com/
+api_hosts: [gateway.appotapay.com]
+watch:
+  - {type: docs, url: "https://docs.appotapay.com/"}
+checked: 2026-12-30

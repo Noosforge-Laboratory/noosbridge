@@ -1,0 +1,9 @@
+name: FedEx
+kinds: [carrier]
+aliases: []
+homepage: https://www.fedex.com/vi-vn/home.html
+docs: https://developer.fedex.com/api/en-us/home.html
+api_hosts: [apis.fedex.com]
+watch:
+  - {type: news, url: "https://developer.fedex.com/api/en-us/announcements.html"}
+checked: 2026-12-30

@@ -1,0 +1,9 @@
+name: Bảo Kim
+kinds: [payment]
+aliases: [baokim.vn]
+homepage: https://baokim.vn
+docs: https://developers.baokim.vn/en/docs/B2B/overview/
+api_hosts: [bws.baokim.vn]
+watch:
+  - {type: docs, url: "https://developers.baokim.vn/en/docs/B2B/overview/"}
+checked: 2026-12-30

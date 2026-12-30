@@ -1,0 +1,5 @@
+name: OnePay
+kinds: [payment]
+aliases: [onepay.vn]
+homepage: https://www.onepay.vn/
+checked: 2026-12-30

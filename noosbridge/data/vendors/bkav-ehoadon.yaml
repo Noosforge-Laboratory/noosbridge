@@ -1,0 +1,7 @@
+name: Bkav eHoadon
+kinds: [invoice]
+# Không thêm "ehoadon": khi bỏ dấu, "e-hóa đơn" là cách gọi chung của mọi hoá đơn điện tử.
+aliases: [bkav, ehoadon.vn]
+homepage: https://www.bkav.com/ehoadon
+checked: 2026-12-30
+note: Chưa thấy tài liệu API công khai.

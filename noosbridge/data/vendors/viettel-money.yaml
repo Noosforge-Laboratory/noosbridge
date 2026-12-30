@@ -1,0 +1,6 @@
+name: Viettel Money
+kinds: [payment]
+# Viettel Money thay ViettelPay từ 1/12/2021: https://fptshop.com.vn/tin-tuc/giai-tri/viettel-money-la-gi-147537
+aliases: [viettelpay, viettelmoney.vn]
+homepage: https://viettelmoney.vn
+checked: 2026-12-30

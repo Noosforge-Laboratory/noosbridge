@@ -1,0 +1,9 @@
+name: Nhất Tín
+kinds: [carrier]
+aliases: [nhất tín logistics, nhất tín express]
+homepage: https://ntlogistics.vn
+docs: https://docs.ntlogistics.vn/en
+watch:
+  - {type: changelog, url: "https://docs.ntlogistics.vn/en/docs/operate/changelog"}
+checked: 2026-12-30
+note: Tài liệu công khai chỉ ghi máy chủ thử nghiệm, chưa có tên miền API chính thức.

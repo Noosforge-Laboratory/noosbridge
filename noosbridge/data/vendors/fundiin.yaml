@@ -1,0 +1,8 @@
+name: Fundiin
+kinds: [payment]
+aliases: [fundiin.vn]
+homepage: https://fundiin.vn
+docs: https://docs.fundiin.vn/v2/
+watch:
+  - {type: docs, url: "https://docs.fundiin.vn/v2/"}
+checked: 2026-12-30

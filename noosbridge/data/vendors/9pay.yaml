@@ -1,0 +1,8 @@
+name: 9Pay
+kinds: [payment]
+aliases: [9pay.vn]
+homepage: https://9pay.vn
+docs: https://developers.9pay.vn/
+api_hosts: [payment.9pay.vn]
+checked: 2026-12-30
+note: Trang tài liệu có robots.txt không cho công cụ tự động đọc, hãy mở bằng trình duyệt.

@@ -1,0 +1,24 @@
+# Thông báo mẫu, lấy từ trang công khai của Casso. Danh sách khách đi kèm (khach.csv) là giả.
+id: casso-open-api-v2
+title: Casso Flow Open API V2 chỉ dùng đến 30/06/2027
+provider: Casso
+deadline: 2027-06-30
+source: https://flow.casso.vn/docs/
+note: Trang tài liệu ghi "V2 — Đến 30/06/2027" và "V3 — Đang dùng", đọc ngày 30/12/2026. Hãy mở lại nguồn trước khi báo khách.
+
+# Khách bị ảnh hưởng khi MỌI điều kiện dưới đây đúng trên cùng một dòng CSV.
+match:
+  payment: Casso
+  api_version: V2
+
+actions:
+  - Đổi địa chỉ gọi API sang https://openapi.casso.vn/flow/v3.
+  - Đọc lại cách lấy access token trong tài liệu V3.
+  - Thử đọc giao dịch và nhận webhook với tài khoản của khách.
+
+# Tên riêng trong dữ liệu của bạn: cột -> tên chuẩn -> cách viết khác.
+names:
+  api_version:
+    V1: ["1"]
+    V2: ["2", v2.0]
+    V3: ["3"]

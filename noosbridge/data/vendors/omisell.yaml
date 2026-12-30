@@ -1,0 +1,9 @@
+name: Omisell
+kinds: [platform]
+aliases: [omisell.com]
+homepage: https://omisell.com
+docs: https://developers.omisell.com/
+api_hosts: [api.omisell.com]
+watch:
+  - {type: docs, url: "https://developers.omisell.com/"}
+checked: 2026-12-30

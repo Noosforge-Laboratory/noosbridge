@@ -1,0 +1,9 @@
+name: Salework
+kinds: [platform]
+aliases: [salework.net]
+homepage: https://salework.net
+docs: https://docs.salework.net/salework-tai-lieu/he-thong-ho-tro/salework-open-api
+api_hosts: [salework.net]
+watch:
+  - {type: docs, url: "https://docs.salework.net/salework-tai-lieu/he-thong-ho-tro/salework-open-api"}
+checked: 2026-12-30

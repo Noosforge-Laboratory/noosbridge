@@ -1,0 +1,6 @@
+name: Viettel Post
+kinds: [carrier]
+aliases: [vtp, viettelpost.vn]
+docs: https://partner.viettelpost.vn/
+checked: 2026-12-30
+note: Tài liệu cần trình duyệt có JavaScript. Trang viettelpost.com.vn không cho công cụ tự động đọc.

@@ -1,0 +1,6 @@
+name: Viettel SInvoice
+kinds: [invoice]
+aliases: [sinvoice, viettel, viettel invoice]
+homepage: https://vinvoice.viettel.vn/
+checked: 2026-12-30
+note: Chưa thấy tài liệu API trên trang của Viettel.

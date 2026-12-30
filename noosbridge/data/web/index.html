@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoosBridge</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#result-title">Tới phần kết quả</a>
+
+<header>
+  <div>
+    <h1>NoosBridge</h1>
+    <p>Tìm khách hàng bị ảnh hưởng khi đối tác đổi hoặc ngừng API. Tệp khách chỉ được đọc trên máy này và không được lưu lại.</p>
+  </div>
+  <div class="buttons">
+    <button type="button" id="sample">Mở dữ liệu mẫu</button>
+    <button type="button" id="restart">Làm lại từ đầu</button>
+  </div>
+</header>
+
+<p id="sample-note" class="banner" hidden></p>
+<noscript><p class="banner">Trang này cần JavaScript để chạy.</p></noscript>
+
+<main>
+<form id="form" novalidate autocomplete="off">
+  <section aria-labelledby="notice-title">
+    <div class="head">
+      <h2 id="notice-title">Thông báo</h2>
+      <div class="buttons">
+        <input type="file" id="open" class="sr" accept=".yaml,.yml"><label for="open" class="button">Mở tệp YAML</label>
+        <button type="button" id="save">Lưu thành YAML</button>
+      </div>
+    </div>
+    <p id="notice-error" class="error" role="alert"></p>
+
+    <div class="field" data-field="title">
+      <label for="title">Tiêu đề</label>
+      <input id="title" type="text">
+    </div>
+    <div class="field" data-field="provider">
+      <label for="provider">Nhà cung cấp ra thông báo</label>
+      <input id="provider" type="text" list="all-names">
+    </div>
+    <div class="pair">
+      <div class="field" data-field="deadline">
+        <label for="deadline">Hạn</label>
+        <input id="deadline" type="date" aria-describedby="deadline-text">
+        <p id="deadline-text" class="hint"></p>
+      </div>
+      <div class="field" data-field="announced">
+        <label for="announced">Ngày thông báo</label>
+        <input id="announced" type="date" aria-describedby="announced-text">
+        <p id="announced-text" class="hint"></p>
+      </div>
+    </div>
+    <div class="field" data-field="source">
+      <label for="source">Link thông báo gốc</label>
+      <input id="source" type="text" inputmode="url" spellcheck="false">
+    </div>
+
+    <fieldset data-field="match">
+      <legend>Khách bị ảnh hưởng khi</legend>
+      <p class="hint">Mọi điều kiện phải đúng trên cùng một dòng của tệp khách.</p>
+      <ul id="conditions" class="rows"></ul>
+      <button type="button" id="add-condition" class="text">Thêm điều kiện</button>
+    </fieldset>
+
+    <div class="field" data-field="actions">
+      <label for="actions">Việc cần làm cho từng khách</label>
+      <textarea id="actions" rows="4" aria-describedby="actions-hint"></textarea>
+      <p id="actions-hint" class="hint">Mỗi dòng một việc.</p>
+    </div>
+    <div class="field" data-field="note">
+      <label for="note">Ghi chú</label>
+      <input id="note" type="text">
+    </div>
+
+    <details id="names-box">
+      <summary>Tên riêng trong dữ liệu của bạn <span id="names-count"></span></summary>
+      <p class="hint">Dùng khi tệp khách ghi tên khác với danh bạ, ví dụ “GHN HCM” nghĩa là Giao Hàng Nhanh.</p>
+      <p id="names-error" class="error" role="alert"></p>
+      <ul id="names" class="rows"></ul>
+      <button type="button" id="add-name" class="text">Thêm tên riêng</button>
+    </details>
+  </section>
+
+  <section aria-labelledby="customers-title">
+    <h2 id="customers-title">Danh sách khách</h2>
+    <div id="drop">
+      <input type="file" id="csv" class="sr" accept=".csv,.tsv,.txt,text/csv" aria-describedby="file-info csv-hint"><label for="csv" class="button">Chọn tệp CSV</label>
+      <p id="file-info">hoặc kéo tệp vào đây</p>
+    </div>
+    <p id="csv-hint" class="hint">Mỗi dòng một kết nối của khách. Xoá cột chứa khóa API, mật khẩu trước khi chọn tệp.</p>
+    <p id="file-error" class="error" role="alert"></p>
+    <fieldset id="columns" hidden>
+      <legend>Cột dùng để rà</legend>
+      <div id="column-rows"></div>
+    </fieldset>
+  </section>
+
+  <div class="run">
+    <button type="submit" id="run" class="primary">Rà danh sách khách</button>
+    <p id="run-error" class="error" role="alert"></p>
+  </div>
+</form>
+
+<section id="result" aria-labelledby="result-title">
+  <h2 id="result-title" tabindex="-1">Kết quả</h2>
+
+  <div id="empty">
+    <p>Chưa rà lần nào. Điền thông báo, chọn tệp khách rồi bấm “Rà danh sách khách”.</p>
+    <p>Tệp khách cần một cột mã khách và một cột cho mỗi điều kiện của thông báo. Nên có thêm cột trạng thái. Ví dụ:</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Ví dụ tệp khách">
+      <table class="example">
+        <thead><tr><th scope="col">Mã khách</th><th scope="col">Nền tảng</th><th scope="col">Hãng vận chuyển</th><th scope="col">Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>KH001</td><td>Nhanh.vn</td><td>SuperShip</td><td>Đang dùng</td></tr>
+          <tr><td>KH002</td><td>Nhanh.vn</td><td>GHN</td><td>Đang dùng</td></tr>
+          <tr><td>KH002</td><td>Sapo</td><td>SuperShip</td><td>Đã ngừng</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Kết quả chia làm ba nhóm:</p>
+    <dl>
+      <dt class="hot">Bị ảnh hưởng</dt><dd>Khớp mọi điều kiện, cần liên hệ trước hạn.</dd>
+      <dt class="warn">Thiếu dữ liệu</dt><dd>Ô trống, tên lạ hoặc gõ sai nên chưa kết luận được. Không có nghĩa là an toàn.</dd>
+      <dt>Không ảnh hưởng</dt><dd>Có ít nhất một điều kiện chắc chắn không khớp.</dd>
+    </dl>
+  </div>
+
+  <div id="done" hidden>
+    <p id="about"></p>
+    <p id="rule" class="hint"></p>
+    <p id="ran" class="hint"></p>
+    <p id="no-source" class="warn" hidden>Thông báo chưa ghi link gốc. Hãy đối chiếu bản gốc trước khi báo khách.</p>
+
+    <fieldset id="counts">
+      <legend class="sr">Nhóm đang xem</legend>
+    </fieldset>
+
+    <form id="strange" hidden>
+      <h3>Tên chưa có trong danh bạ</h3>
+      <p class="hint">Cho biết mỗi tên là ai rồi rà lại. Chưa chắc thì để nguyên “Chưa biết”: chọn sai có thể bỏ sót khách bị ảnh hưởng.</p>
+      <ul id="strange-rows"></ul>
+      <button type="button" id="strange-more" class="text" hidden></button>
+      <div class="buttons"><button type="submit" id="strange-run">Rà lại với các tên đã chọn</button><p id="strange-error" class="error" role="alert"></p></div>
+    </form>
+
+    <div class="tools">
+      <div class="field">
+        <label for="search">Tìm mã khách hoặc lý do</label>
+        <input id="search" type="search" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <span id="download-label">Tải kết quả này về</span>
+        <div class="buttons" role="group" aria-labelledby="download-label">
+          <button type="button" data-file="html">Báo cáo HTML</button>
+          <button type="button" data-file="csv">Bảng CSV</button>
+          <button type="button" data-file="yaml">Thông báo YAML</button>
+        </div>
+      </div>
+    </div>
+    <p id="download-error" class="error" role="alert"></p>
+    <div id="groups"></div>
+    <details id="warnings" hidden><summary></summary><ul></ul></details>
+  </div>
+</section>
+</main>
+
+<p id="live" class="sr" role="status"></p>
+<datalist id="all-names"></datalist>
+</body>
+</html>

@@ -1,0 +1,10 @@
+name: Lalamove
+kinds: [carrier]
+aliases: []
+homepage: https://www.lalamove.com/vi-vn/
+docs: https://developers.lalamove.com/
+api_hosts: [rest.lalamove.com]
+watch:
+  - {type: changelog, url: "https://developers.lalamove.com/"}
+checked: 2026-12-30
+note: Tài liệu nằm trên một trang duy nhất, có mục Change Log ở đầu.

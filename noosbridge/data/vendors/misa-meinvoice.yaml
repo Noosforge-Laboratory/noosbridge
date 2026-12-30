@@ -1,0 +1,6 @@
+name: MISA meInvoice
+kinds: [invoice]
+aliases: [misa, meinvoice, meinvoice.vn]
+homepage: https://www.meinvoice.vn
+checked: 2026-12-30
+note: Khác với M-Invoice. Trang tài liệu doc.meinvoice.vn không cho công cụ tự động đọc (mã 451).

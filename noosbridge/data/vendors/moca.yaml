@@ -1,0 +1,5 @@
+name: Moca
+kinds: [payment]
+aliases: [ví moca, grabpay by moca]
+checked: 2026-12-30
+note: "Ngừng ví điện tử từ 1/7/2024, vẫn làm trung gian thanh toán cho Grab. Nguồn: https://www.grab.com/vn/press/others/moca-tinh-chinh-danh-muc-dich-vu-nham-gia-tang-hieu-qua-hoat-dong-huong-den-thuc-day-tang-truong-ben-vung/"

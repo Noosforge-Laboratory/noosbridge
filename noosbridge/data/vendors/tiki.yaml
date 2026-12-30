@@ -1,0 +1,7 @@
+name: Tiki
+kinds: [platform]
+aliases: [tiki.vn]
+homepage: https://tiki.vn
+docs: https://open.tiki.vn/
+checked: 2026-12-30
+note: Ngày kiểm tra, trang giới thiệu mở được nhưng phần tài liệu bên trong báo lỗi 503.

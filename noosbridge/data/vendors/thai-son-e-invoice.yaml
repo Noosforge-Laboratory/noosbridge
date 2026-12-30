@@ -1,0 +1,6 @@
+name: Thái Sơn E-Invoice
+kinds: [invoice]
+# Không thêm "e-invoice": đó là cách gọi chung của mọi hoá đơn điện tử.
+aliases: [thái sơn, einvoice.vn]
+homepage: https://einvoice.vn
+checked: 2026-12-30

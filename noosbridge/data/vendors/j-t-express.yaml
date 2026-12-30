@@ -1,0 +1,9 @@
+name: J&T Express
+kinds: [carrier]
+aliases: ["j&t", jnt]
+homepage: https://jtexpress.vn/vi
+docs: https://open.jtexpress.vn/
+watch:
+  - {type: news, url: "https://jtexpress.vn/vi/news"}
+checked: 2026-12-30
+note: Tài liệu cần trình duyệt có JavaScript. Chưa xác nhận được tên miền API.

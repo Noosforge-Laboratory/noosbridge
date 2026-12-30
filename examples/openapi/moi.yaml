@@ -1,0 +1,86 @@
+# Dữ liệu mẫu. Hãng vận chuyển và API này không có thật.
+openapi: 3.0.3
+info: {title: Giao Vận Mẫu, version: "1.9"}
+servers:
+  - url: https://api.giaovanmau.example/v1
+security:
+  - token: []
+paths:
+  /orders:
+    get:
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [new, shipping, done]}}
+        - {name: fromDate, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: Danh sách đơn
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Order"}}
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/NewOrder"}
+      responses:
+        "200":
+          description: Đơn vừa tạo
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Order"}
+  /orders/{orderId}:
+    get:
+      parameters:
+        - {name: orderId, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Một đơn
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Order"}
+  /fee:
+    post:
+      deprecated: true
+      x-sunset: 2027-03-01
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {weight: {type: integer, maximum: 30000}, district: {type: string}}
+      responses:
+        "200":
+          description: Phí giao
+          content:
+            application/json:
+              schema: {type: object, properties: {fee: {type: integer}}}
+  /provinces:
+    get:
+      responses:
+        "200":
+          description: Danh sách tỉnh, thành phố
+          content:
+            application/json:
+              schema: {type: array, items: {type: string}}
+components:
+  securitySchemes:
+    token: {type: apiKey, in: header, name: Token}
+  schemas:
+    Order:
+      type: object
+      properties:
+        id: {type: string}
+        status: {type: string, enum: [new, shipping, done, returning]}
+        cod: {type: string}
+    NewOrder:
+      type: object
+      required: [phone, address, ward_code]
+      properties:
+        phone: {type: string}
+        address: {type: string}
+        ward_code: {type: string}
+        cod: {type: integer}

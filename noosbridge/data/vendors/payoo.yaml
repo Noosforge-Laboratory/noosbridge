@@ -1,0 +1,7 @@
+name: Payoo
+kinds: [payment]
+aliases: [payoo.vn]
+homepage: https://payoo.vn
+watch:
+  - {type: news, url: "https://payoo.vn/tin-tuc/"}
+checked: 2026-12-30

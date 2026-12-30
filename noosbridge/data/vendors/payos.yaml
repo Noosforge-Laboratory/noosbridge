@@ -1,0 +1,9 @@
+name: payOS
+kinds: [payment]
+aliases: [payos.vn]
+homepage: https://payos.vn
+docs: https://payos.vn/docs/api/
+api_hosts: [api-merchant.payos.vn]
+watch:
+  - {type: docs, url: "https://payos.vn/docs/api/"}
+checked: 2026-12-30

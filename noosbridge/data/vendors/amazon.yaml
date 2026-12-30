@@ -1,0 +1,9 @@
+name: Amazon
+kinds: [platform]
+aliases: [amazon.com]
+homepage: https://sell.amazon.com
+docs: https://developer-docs.amazon/sp-api/
+api_hosts: [sellingpartnerapi-na.amazon.com, sellingpartnerapi-eu.amazon.com, sellingpartnerapi-fe.amazon.com]
+watch:
+  - {type: changelog, url: "https://developer-docs.amazon/sp-api/changelog"}
+checked: 2026-12-30

@@ -1,0 +1,7 @@
+name: NAPAS
+kinds: [payment]
+aliases: [napas.com.vn]
+homepage: https://napas.com.vn
+docs: https://developer.napas.com.vn/vi
+checked: 2026-12-30
+note: Tài liệu cần đăng nhập.

@@ -1,0 +1,9 @@
+name: Stripe
+kinds: [payment]
+aliases: [stripe.com]
+homepage: https://stripe.com
+docs: https://docs.stripe.com/api
+api_hosts: [api.stripe.com]
+watch:
+  - {type: changelog, url: "https://docs.stripe.com/changelog"}
+checked: 2026-12-30

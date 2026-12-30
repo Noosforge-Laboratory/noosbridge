@@ -1,0 +1,14 @@
+name: Nhanh.vn
+kinds: [platform]
+aliases: [nhanh, nhanh pos, nhanhvn pos, pos nhanh.vn]
+homepage: https://nhanh.vn
+docs: https://developers.nhanh.group/
+api_hosts: [pos.open.nhanh.vn, vpage.open.nhanh.vn, webapp.open.nhanh.vn, ship.open.nhanh.vn]
+watch:
+  - {type: changelog, url: "https://developers.nhanh.group/pos/changelog/"}
+  - {type: changelog, url: "https://developers.nhanh.group/app/changelog/"}
+  - {type: changelog, url: "https://developers.nhanh.group/vpage/changelog/"}
+  - {type: changelog, url: "https://developers.nhanh.group/ship/changelog/"}
+  - {type: changelog, url: "https://developers.nhanh.group/webapp/changelog/"}
+checked: 2026-12-30
+note: Tên miền API ở trên là của bản 3.0. Chưa xác nhận được tên miền của bản 2.0.

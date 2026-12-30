@@ -1,0 +1,8 @@
+name: GrabExpress
+kinds: [carrier]
+aliases: [grab]
+homepage: https://www.grab.com/vn/express/
+docs: https://developer.grab.com/docs/grab-express/
+api_hosts: [partner-api.grab.com]
+checked: 2026-12-30
+note: Dùng chung tên miền API với GrabFood, khác nhau ở đường dẫn. Trang tài liệu có robots.txt không cho công cụ tự động đọc.

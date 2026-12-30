@@ -1,0 +1,8 @@
+name: VTC Pay
+kinds: [payment]
+aliases: [vtcpay.vn]
+homepage: https://vtcpay.vn
+docs: https://vtcpay.vn/tai-lieu-tich-hop-website
+watch:
+  - {type: docs, url: "https://vtcpay.vn/tai-lieu-tich-hop-website"}
+checked: 2026-12-30

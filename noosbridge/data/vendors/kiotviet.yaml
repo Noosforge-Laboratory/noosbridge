@@ -1,0 +1,12 @@
+name: KiotViet
+kinds: [platform]
+aliases: [kiotviet.vn]
+homepage: https://www.kiotviet.vn
+docs: https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ket-noi-api/public-api/
+api_hosts: [public.kiotapi.com, publicfnb.kiotapi.com, id.kiotviet.vn]
+watch:
+  - {type: docs, url: "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/retail-ket-noi-api/public-api/"}
+  - {type: docs, url: "https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/fnb-ket-noi-api/public-api/"}
+  - {type: news, url: "https://www.kiotviet.vn/t/tin-tuc-ve-ki-ot-viet/"}
+checked: 2026-12-30
+note: Bán lẻ dùng public.kiotapi.com, nhà hàng dùng publicfnb.kiotapi.com. id.kiotviet.vn là nơi lấy mã truy cập.

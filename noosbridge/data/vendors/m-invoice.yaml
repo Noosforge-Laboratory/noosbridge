@@ -1,0 +1,6 @@
+name: M-Invoice
+kinds: [invoice]
+aliases: [minvoice.vn]
+homepage: https://minvoice.vn
+checked: 2026-12-30
+note: Khác với MISA meInvoice.

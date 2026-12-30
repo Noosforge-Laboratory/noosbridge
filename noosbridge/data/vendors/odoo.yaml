@@ -1,0 +1,9 @@
+name: Odoo
+kinds: [platform]
+aliases: []
+homepage: https://www.odoo.com
+docs: https://www.odoo.com/documentation/19.0/developer/reference/external_api.html
+watch:
+  - {type: docs, url: "https://www.odoo.com/documentation/19.0/developer/reference/external_rpc_api.html"}
+checked: 2026-12-30
+note: Theo tài liệu bản 19, /xmlrpc và /jsonrpc sẽ bị bỏ từ Odoo 22 (cuối 2028), với bản trực tuyến là 21.1 (mùa đông 2027).

@@ -1,0 +1,8 @@
+name: Lazada
+kinds: [platform]
+aliases: [lazada.vn]
+homepage: https://www.lazada.vn
+docs: https://open.lazada.com/apps/doc/doc
+api_hosts: [api.lazada.com]
+checked: 2026-12-30
+note: Tài liệu cần trình duyệt có JavaScript. Chưa xác nhận được tên miền API riêng cho Việt Nam.

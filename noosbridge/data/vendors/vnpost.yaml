@@ -1,0 +1,6 @@
+name: VNPost
+kinds: [carrier]
+aliases: [vietnam post, bưu điện việt nam]
+homepage: https://vnpost.vn/vi
+checked: 2026-12-30
+note: Trang chủ có dẫn tới developer.vnpost.vn nhưng trang này không mở được vào ngày kiểm tra.

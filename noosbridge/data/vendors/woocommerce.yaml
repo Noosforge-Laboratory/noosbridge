@@ -1,0 +1,9 @@
+name: WooCommerce
+kinds: [platform]
+aliases: [woo]
+homepage: https://woocommerce.com
+docs: https://developer.woocommerce.com/docs/apis/rest-api/
+watch:
+  - {type: changelog, url: "https://developer.woocommerce.com/changelog/"}
+checked: 2026-12-30
+note: API nằm trên tên miền của từng cửa hàng.

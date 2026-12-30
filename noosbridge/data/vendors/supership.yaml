@@ -1,0 +1,9 @@
+name: SuperShip
+kinds: [carrier]
+aliases: [supership.vn, mysupership]
+homepage: https://supership.vn
+docs: https://docs.developers.supership.vn/guide/
+api_hosts: [api.mysupership.vn]
+watch:
+  - {type: changelog, url: "https://docs.developers.supership.vn/guide/changelog.html"}
+checked: 2026-12-30

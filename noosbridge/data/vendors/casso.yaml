@@ -1,0 +1,10 @@
+name: Casso
+kinds: [payment]
+aliases: [casso.vn, casso flow]
+homepage: https://casso.vn
+docs: https://flow.casso.vn/docs/
+api_hosts: [openapi.casso.vn]
+watch:
+  - {type: docs, url: "https://flow.casso.vn/docs/"}
+checked: 2026-12-30
+note: Theo trang tài liệu, Open API V2 dùng đến 30/06/2027, bản đang dùng là V3.

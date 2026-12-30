@@ -1,0 +1,9 @@
+name: VNPAY
+kinds: [payment]
+aliases: [vnpay.vn, vnpay-qr]
+homepage: https://vnpay.vn
+docs: https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html
+watch:
+  - {type: docs, url: "https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html"}
+checked: 2026-12-30
+note: Tài liệu công khai chỉ ghi máy chủ thử nghiệm, chưa có tên miền API chính thức.

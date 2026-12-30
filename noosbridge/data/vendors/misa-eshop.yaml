@@ -1,0 +1,5 @@
+name: MISA eShop
+kinds: [platform]
+aliases: [mshopkeeper]  # www.mshopkeeper.vn chuyển sang www.misaeshop.vn
+homepage: https://www.misaeshop.vn/
+checked: 2026-12-30

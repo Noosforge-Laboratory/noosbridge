@@ -1,0 +1,9 @@
+name: Zalopay
+kinds: [payment]
+aliases: [ví zalopay, zalopay.vn]
+homepage: https://zalopay.vn
+docs: https://docs.zalopay.vn/docs/guides/intro/
+watch:
+  - {type: docs, url: "https://docs.zalopay.vn/docs/developer-tools/integration-guide/"}
+checked: 2026-12-30
+note: Tài liệu công khai chỉ ghi máy chủ thử nghiệm, chưa có tên miền API chính thức.

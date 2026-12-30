@@ -1,0 +1,11 @@
+name: Haravan
+kinds: [platform]
+aliases: [haravan.com]
+homepage: https://www.haravan.com
+docs: https://docs.haravan.com/
+api_hosts: [apis.haravan.com]
+watch:
+  - {type: docs, url: "https://docs.haravan.com/docs/omni-apis/orders/"}
+  - {type: news, url: "https://www.haravan.com/blogs/tin-tuc"}
+checked: 2026-12-30
+note: Trang developers.haravan.com cần đăng nhập, docs.haravan.com thì không.

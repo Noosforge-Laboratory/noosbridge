@@ -1,0 +1,8 @@
+name: 2C2P
+kinds: [payment]
+aliases: [2c2p.com]
+homepage: https://2c2p.com
+docs: https://developer.2c2p.com/docs/general
+watch:
+  - {type: changelog, url: "https://developer.2c2p.com/changelog"}
+checked: 2026-12-30

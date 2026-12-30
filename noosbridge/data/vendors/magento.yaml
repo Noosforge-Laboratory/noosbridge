@@ -1,0 +1,9 @@
+name: Magento
+kinds: [platform]
+# Adobe ghi tài liệu chung cho Adobe Commerce và Magento Open Source:
+# https://experienceleague.adobe.com/en/docs/commerce-operations/release/product-availability
+aliases: [adobe commerce]
+docs: https://developer.adobe.com/commerce/webapi/
+watch:
+  - {type: changelog, url: "https://experienceleague.adobe.com/en/docs/commerce-operations/release/notes/overview"}
+checked: 2026-12-30

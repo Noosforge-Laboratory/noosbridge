@@ -1,0 +1,20 @@
+name: Nhà cung cấp / Vendor
+description: Thêm hoặc sửa một nhà cung cấp trong danh bạ. Add or correct a vendor.
+labels: [vendor]
+body:
+  - type: input
+    id: name
+    attributes: {label: Tên nhà cung cấp / Vendor name}
+    validations: {required: true}
+  - type: textarea
+    id: facts
+    attributes:
+      label: Thông tin cần thêm hoặc sửa / What to add or correct
+      description: Tên viết khác, trang tài liệu, tên miền API, trang thông báo. Other spellings, docs, API hosts, notice pages.
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes:
+      label: Link công khai chứng minh / Public link that proves it
+      description: Không gửi tài liệu nội bộ của đối tác. Do not send a partner's private documents.
+    validations: {required: true}

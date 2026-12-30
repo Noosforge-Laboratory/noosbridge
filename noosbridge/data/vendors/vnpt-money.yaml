@@ -1,0 +1,5 @@
+name: VNPT Money
+kinds: [payment]
+aliases: [vnpt pay]  # vnptmoney.vn chuyển sang vnptpay.vn
+homepage: https://vnptpay.vn/web/
+checked: 2026-12-30

@@ -1,0 +1,9 @@
+name: Ahamove
+kinds: [carrier]
+aliases: []
+homepage: https://ahamove.com
+docs: https://developers.ahamove.com/docs/introduction
+api_hosts: [partner-api.ahamove.com]
+watch:
+  - {type: changelog, url: "https://developers.ahamove.com/docs/changelog"}
+checked: 2026-12-30

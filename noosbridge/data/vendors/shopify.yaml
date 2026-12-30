@@ -1,0 +1,8 @@
+name: Shopify
+kinds: [platform]
+aliases: []
+homepage: https://www.shopify.com
+docs: https://shopify.dev/docs/api
+watch:
+  - {type: changelog, url: "https://shopify.dev/changelog"}
+checked: 2026-12-30

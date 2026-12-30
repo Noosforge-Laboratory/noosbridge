@@ -1,0 +1,8 @@
+name: GrabFood
+kinds: [platform]
+aliases: []
+homepage: https://www.grab.com/vn/food/
+docs: https://developer.grab.com/docs/grabfood/api/v1-1-3/
+api_hosts: [partner-api.grab.com]
+checked: 2026-12-30
+note: Dùng chung tên miền API với GrabExpress, khác nhau ở đường dẫn. Trang tài liệu có robots.txt không cho công cụ tự động đọc.

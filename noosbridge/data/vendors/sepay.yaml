@@ -1,0 +1,10 @@
+name: SePay
+kinds: [payment]
+aliases: [sepay.vn]
+homepage: https://sepay.vn
+docs: https://developer.sepay.vn/en/cong-thanh-toan/API/tong-quan
+api_hosts: [pgapi.sepay.vn, pay.sepay.vn, userapi.sepay.vn, my.sepay.vn]
+watch:
+  - {type: changelog, url: "https://developer.sepay.vn/en/changelog"}
+checked: 2026-12-30
+note: my.sepay.vn/userapi là API v1, userapi.sepay.vn là API v2.

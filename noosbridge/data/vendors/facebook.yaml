@@ -1,0 +1,8 @@
+name: Facebook
+kinds: [platform]
+aliases: [facebook.com]
+docs: https://developers.facebook.com/docs/graph-api/overview/
+api_hosts: [graph.facebook.com]
+watch:
+  - {type: changelog, url: "https://developers.facebook.com/docs/graph-api/changelog"}
+checked: 2026-12-30

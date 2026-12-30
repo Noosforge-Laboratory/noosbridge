@@ -1,0 +1,8 @@
+name: PayPal
+kinds: [payment]
+aliases: [paypal.com]
+docs: https://developer.paypal.com/api/rest/
+api_hosts: [api-m.paypal.com]
+watch:
+  - {type: docs, url: "https://developer.paypal.com/api/rest/"}
+checked: 2026-12-30

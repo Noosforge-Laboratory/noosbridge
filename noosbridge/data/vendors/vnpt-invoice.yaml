@@ -1,0 +1,6 @@
+name: VNPT Invoice
+kinds: [invoice]
+aliases: [vnpt]
+homepage: https://vnpt-invoice.com.vn
+checked: 2026-12-30
+note: Chưa thấy tài liệu API công khai.

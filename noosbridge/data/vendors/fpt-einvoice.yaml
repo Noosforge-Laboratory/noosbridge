@@ -1,0 +1,6 @@
+name: FPT.eInvoice
+kinds: [invoice]
+aliases: [fpt]
+homepage: https://einvoice.fpt.com.vn
+checked: 2026-12-30
+note: Chưa thấy tài liệu API công khai.

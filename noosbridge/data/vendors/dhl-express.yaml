@@ -1,0 +1,6 @@
+name: DHL Express
+kinds: [carrier]
+aliases: []
+homepage: https://www.dhl.com/vn-vi/home.html
+checked: 2026-12-30
+note: Chỉ ghi "DHL" thì chưa rõ là DHL Express hay DHL eCommerce. Trang developer.dhl.com không cho công cụ tự động đọc.

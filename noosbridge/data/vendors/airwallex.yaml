@@ -1,0 +1,9 @@
+name: Airwallex
+kinds: [payment]
+aliases: [airwallex.com]
+homepage: https://www.airwallex.com/vi-vn
+docs: https://www.airwallex.com/docs/api/introduction
+api_hosts: [api.airwallex.com]
+watch:
+  - {type: changelog, url: "https://www.airwallex.com/docs/api/changelog"}
+checked: 2026-12-30

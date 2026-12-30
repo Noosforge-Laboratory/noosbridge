@@ -1,0 +1,6 @@
+name: ShopeePay
+kinds: [payment]
+# AirPay đổi tên thành ShopeePay từ 8/6/2021: https://viettimes.vn/vi-airpay-doi-ten-thanh-shopeepay-post146710.html
+aliases: [ví shopeepay, airpay]
+homepage: https://shopeepay.vn
+checked: 2026-12-30

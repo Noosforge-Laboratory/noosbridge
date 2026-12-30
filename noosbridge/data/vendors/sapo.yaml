@@ -1,0 +1,8 @@
+name: Sapo
+kinds: [platform]
+# Bizweb nhập vào Sapo từ 16/4/2018, thành Sapo Web: https://www.sapo.vn/bizweb-la-gi.html
+aliases: [sapo.vn, sapo omni, sapo pos, sapo web, bizweb]
+homepage: https://www.sapo.vn
+docs: https://support.sapo.vn/gioi-thieu-api
+checked: 2026-12-30
+note: Trang developers.sapo.vn cần đăng nhập.
