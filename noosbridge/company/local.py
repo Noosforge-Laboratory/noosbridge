@@ -286,7 +286,7 @@ def check(args) -> int:
     secrets = {s["name"]: where for where in ("", "/environments/company") for s in (_gh("api", f"repos/{repo}{where or '/actions'}/secrets") or {}).get("secrets", [])}
     # In a private repository an environment keeps secrets only on paid plans, so there the secret belongs to the repository.
     where = "" if info.get("private") else " --env company"
-    fix = (f"claude setup-token      (in another terminal; it prints a token of your Claude plan)\n      " + (f"gh api -X PUT repos/{repo}/environments/company --silent\n      " if where else "")
+    fix = ("claude setup-token      (in another terminal; it prints a token of your Claude plan)\n      " + (f"gh api -X PUT repos/{repo}/environments/company --silent\n      " if where else "")
            + f"gh secret set {turn.TOKEN}{where} --repo {repo}")
     need(turn.TOKEN in secrets, "the AI roles have a token of your Claude plan", fix)
     variables = {v["name"]: v["value"] for v in (_gh("api", f"repos/{repo}/actions/variables") or {}).get("variables", [])}

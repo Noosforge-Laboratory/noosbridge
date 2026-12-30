@@ -227,7 +227,8 @@ def day(tmp_path, monkeypatch):
     monkeypatch.setattr(hub, "run", github.run)
 
     def play(write, passed=True, swap="", **settings):
-        text = f"name: Zero\nwork:\n  words:\n    check: {command("check.py")}\n    may_change: [README.md, src/]\n{ROLES}" + "".join(f"    {k}: {json.dumps(v)}\n" for k, v in {"alone": True, **settings}.items())
+        check = command("check.py")
+        text = f"name: Zero\nwork:\n  words:\n    check: {check}\n    may_change: [README.md, src/]\n{ROLES}" + "".join(f"    {k}: {json.dumps(v)}\n" for k, v in {"alone": True, **settings}.items())
         company = config.parse(text)
         line, said, inside = company.work["words"], {}, tmp_path / "in"
         monkeypatch.setattr(hub, "output", lambda **v: said.update(v))
