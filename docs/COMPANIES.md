@@ -18,7 +18,7 @@ noosbridge company check
 ```
 
 - `new` writes the files. Nothing is sent anywhere.
-- `try --look` runs only the check. `try` plays a whole day in a copy: it shows the change, what the reviewer says, and whether you would have to decide. It uses your Claude plan and publishes nothing.
+- `try --look` runs only the check. `try` plays a whole day in a copy: it shows the change, what the reviewer says, and whether you would have to decide. It uses your Claude plan and publishes nothing. The roles see only files that Git keeps, and new ones in the places where they may work.
 - `check` looks at your repository on GitHub and lists what is missing, each with the command that closes the gap. It changes nothing.
 
 ## The templates
@@ -49,7 +49,9 @@ A problem gets one try. What was not solved goes on a list in an issue, and is l
 
 Everything, until you write `alone: true` for a line. Then words and data go live by themselves when the check, the reviewer and the rules agree. These still wait: code and settings, new web addresses, new lines in blocks of code, deleted files, and changes that are large or remove much. A change to the company itself, to workflows, scripts or hidden files is refused.
 
-A task is worked on only when somebody with rights in your repository wrote it. A label on the issue of a stranger does nothing.
+A task is worked on only when the owner, a member of the organization or a collaborator wrote it. A label on the issue of a stranger does nothing.
+
+With `tests: tests.yml` a line also starts your own workflow on the change, before you have seen it. Name one that uses no secrets.
 
 ## Watch it, stop it
 

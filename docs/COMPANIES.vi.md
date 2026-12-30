@@ -18,7 +18,7 @@ noosbridge company check
 ```
 
 - `new` tạo các tệp. Không có gì được gửi đi.
-- `try --look` chỉ chạy lệnh kiểm. `try` diễn trọn một ngày trong một bản sao: cho xem thay đổi, vai soát nói gì, và bạn có phải duyệt không. Lệnh này dùng gói Claude của bạn và không đăng gì.
+- `try --look` chỉ chạy lệnh kiểm. `try` diễn trọn một ngày trong một bản sao: cho xem thay đổi, vai soát nói gì, và bạn có phải duyệt không. Lệnh này dùng gói Claude của bạn và không đăng gì. Các vai chỉ thấy những tệp đã đưa vào Git, và tệp mới ở nơi chúng được phép làm việc.
 - `check` xem kho của bạn trên GitHub và liệt kê những gì còn thiếu, kèm lệnh để làm từng việc. Nó không thay đổi gì.
 
 ## Các mẫu
@@ -49,7 +49,9 @@ Mỗi vấn đề được thử một lần. Việc không giải được nằ
 
 Mọi việc, cho tới khi bạn ghi `alone: true` cho một dòng việc. Khi đó chữ và dữ liệu tự được đăng nếu lệnh kiểm, vai soát và quy tắc đều đồng ý. Những thứ sau vẫn chờ bạn: mã và thiết lập, địa chỉ web mới, dòng mới trong khối mã, tệp bị xoá, thay đổi lớn hoặc bỏ đi nhiều. Thay đổi đụng tới chính công ty, quy trình GitHub, tệp lệnh hoặc tệp ẩn thì bị từ chối.
 
-Một việc chỉ được làm khi người viết nó có quyền trong kho của bạn. Gắn nhãn cho issue của người lạ thì không có tác dụng.
+Một việc chỉ được làm khi người viết là chủ kho, thành viên của tổ chức hoặc cộng tác viên. Gắn nhãn cho issue của người lạ thì không có tác dụng.
+
+Với `tests: tests.yml`, dòng việc còn chạy quy trình kiểm thử của bạn trên thay đổi, trước khi bạn xem. Hãy chọn quy trình không dùng bí mật nào.
 
 ## Theo dõi và tắt
 

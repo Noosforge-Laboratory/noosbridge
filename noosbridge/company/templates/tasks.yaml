@@ -4,4 +4,4 @@
     writer:   {{model: opus, turns: 80, usd: 6}}
     reviewer: {{model: opus, turns: 50, usd: 4}}
     schedule: "{minute} 23 * * *"   # UTC
-    # tests: tests.yml  # a workflow that has to pass as well. It needs `workflow_dispatch:` under `on:`
+    # tests: tests.yml  # a workflow that has to pass as well. It needs `workflow_dispatch:` under `on:`, and it runs the change before you have seen it, so take one without secrets

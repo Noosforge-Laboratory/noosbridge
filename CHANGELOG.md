@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Added
 
 - `noosbridge company`: a company of AI roles for your own repository. `new` writes it from a template (documents, a record of facts, or tasks from issues), `try` plays one day on your machine and publishes nothing, `check` lists what is missing on GitHub, `sync`, `status` and `task` do the rest.

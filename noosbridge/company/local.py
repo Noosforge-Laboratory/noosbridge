@@ -153,9 +153,11 @@ def attempt(args) -> int:
     line = _line(company, args.line)
     if line.tasks and not args.task and not args.look:
         raise InputError('This line works on tasks. Give one: --task "what has to be done"')
-    names = [n for n in _git(root, "ls-files", "-co", "--exclude-standard", "-z").split("\0") if n and (root / n).is_file() and not (root / n).is_symlink()]
+    # Only what Git keeps, and new files of the company and of the places where the line works. Another file here may hold a password that nobody meant to show to an AI.
+    listed = _git(root, "ls-files", "-z").split("\0") + _git(root, "ls-files", "-o", "--exclude-standard", "-z", "--", "company", *line.may_change).split("\0")
+    names = [n for n in dict.fromkeys(listed) if n and (root / n).is_file() and not (root / n).is_symlink()]
     if not names:
-        raise InputError("There are no files here that Git knows.")
+        raise InputError("Git keeps no files here yet. Run `git add` for the files of the project first.")
     with tempfile.TemporaryDirectory(prefix="company-", ignore_cleanup_errors=True) as tmp:
         copy, aside = Path(tmp, root.name or "project"), Path(tmp, "aside")
         for n in names:

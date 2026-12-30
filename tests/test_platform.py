@@ -499,8 +499,13 @@ def play(monkeypatch, edit, verdict="pass", ended="success"):
 
 def test_trying_a_day_changes_nothing_here(zero, monkeypatch, capsys):
     main(["company", "new", "docs"])
+    (zero / "password.txt").write_text("secret")  # Git does not keep it, so no role may see it
     before = {p: p.read_bytes() for p in zero.rglob("*") if p.is_file() and ".git" not in p.parts}
-    asked = play(monkeypatch, lambda f: (f / "README.md").write_text("# Zero\n\nSee [a](docs/a.md).\n"))
+
+    def edit(folder):
+        assert (folder / "company/company.yaml").is_file() and not (folder / "password.txt").exists()
+        (folder / "README.md").write_text("# Zero\n\nSee [a](docs/a.md).\n")
+    asked = play(monkeypatch, edit)
     assert main(["company", "try"]) == 0
     out = capsys.readouterr().out
     assert "Problems before: 1. After: 0." in out and "wait for a person, because:\n- company.yaml says" in out and "+See [a](docs/a.md)." in out
