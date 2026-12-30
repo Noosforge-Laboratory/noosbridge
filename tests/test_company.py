@@ -575,3 +575,11 @@ def test_the_owner_decides_whether_code_goes_live_alone(hub, monkeypatch, alone)
     git(hub.path, "reset", "-q", "--hard")
     engine.publish_code(type("Args", (), {"patch": str(patch), "sha": hashlib.sha256(patch.read_bytes()).hexdigest(), "issue": "7", "trusted": "true", "passed": "true", "review": "none", "answer": str(answer)}))
     assert any(c[:2] == ("pr", "merge") for c in hub.calls) == (alone is True)
+
+
+def test_the_workflows_get_every_result_they_ask_for(monkeypatch, tmp_path):
+    monkeypatch.delenv(engine.turn.TOKEN, raising=False)
+    given = engine.turn.turn("a", {}, "", "", tmp_path, tmp_path, {}).keys()
+    action = yaml.safe_load((ROOT / ".github/actions/ai-turn/action.yml").read_text("utf-8"))
+    asked = {v["value"].partition("steps.ask.outputs.")[2].strip(" }") for v in action["outputs"].values() if "steps.ask." in v["value"]}
+    assert asked and asked <= given

@@ -1,0 +1,7 @@
+  tasks:                # what you and other people with rights here write in issues with the label "company: tasks"
+    tasks: true         # nobody can prove that a task is done, so every change waits for you
+    may_change: [{list}]
+    writer:   {{model: opus, turns: 80, usd: 6}}
+    reviewer: {{model: opus, turns: 50, usd: 4}}
+    schedule: "{minute} 23 * * *"   # UTC
+    # tests: tests.yml  # a workflow that has to pass as well. It needs `workflow_dispatch:` under `on:`

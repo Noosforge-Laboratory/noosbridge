@@ -1,0 +1,8 @@
+  record:               # facts from public pages, each with the words that prove it
+    check: noosbridge company record record
+    may_change: [record/]
+    writer:   {{model: sonnet, turns: 60, usd: 3}}
+    reviewer: {{model: opus, turns: 40, usd: 3}}
+    schedule: "{minute} 22 * * *"   # UTC
+    alone: false        # true: a change goes live without you when the check, the reviewer and the fixed rules all agree
+    problems: 10        # at most this many in one go

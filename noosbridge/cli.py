@@ -8,8 +8,9 @@ import os
 import sys
 
 from . import InputError, __version__, check, mcp_server, openapi, scan, server, sunsets, watch
+from .company import cli as company
 
-COMMANDS = (check, watch, openapi, scan, server, mcp_server)
+COMMANDS = (check, watch, openapi, scan, server, mcp_server, company)
 HELP = {
     "sunsets": "what `noosbridge` does without a command",
     "check": "compare a notice from a provider with a list of customers",
@@ -18,6 +19,7 @@ HELP = {
     "scan": "find the calls to API providers in source code",
     "serve": "open the web interface, on this machine only",
     "mcp": "let an AI app on this machine use NoosBridge",
+    "company": "a company of AI roles that keeps a project right",
 }
 EXAMPLES = """
 examples:
@@ -34,7 +36,7 @@ def _help() -> str:
     parser.add_argument("--version", action="store_true", help="show the version")
     commands = "\n".join(f"  {name:<9} {text}" for name, text in HELP.items())
     return (f"{parser.format_help()}{EXAMPLES}\ncommands (noosbridge COMMAND --help):\n{commands}\n\n"
-            "All commands except sunsets speak Vietnamese for now.\n")
+            "All commands except sunsets and company speak Vietnamese for now.\n")
 
 
 def _route(argv: list[str]) -> list[str]:

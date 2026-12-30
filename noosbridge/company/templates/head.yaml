@@ -1,0 +1,12 @@
+# What this company does, who works in it, and where it stops by itself. After a change: noosbridge company sync
+name: {name}
+mission: {mission}
+owner: {owner}
+limits:
+  leave_week: 0.75      # the company rests when this part of the weekly limit of your Claude plan is used
+  leave_now: 0.80       # the same for the five-hour limit
+  files: 10             # a bigger change waits for a person
+  lines: 300
+  removed: 60
+  waiting_days: 30      # a change that nobody decides on is closed after this time
+work:

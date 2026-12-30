@@ -102,9 +102,9 @@ def unpack(files) -> None:
 # --- Pull requests ---
 
 def finish(kind: str, branch: str, title: str, body: str, person: list[str], labels: tuple[str, ...] = (), patience: int = 1200, *,
-           base: str = "main", tests: str = "tests.yml", trailers: str = "", work: Path = Path("work")) -> str:
+           base: str = "main", tests: str = "tests.yml", trailers: str = "", foot: str = "", work: Path = Path("work")) -> str:
     """Commit the index to a branch, open the pull request and merge it when no rule asks for a person and the tests pass, if there are any.
-    Gives the commit on main, or nothing."""
+    `foot` stays the end of the text. Gives the commit on main, or nothing."""
     run("git", "config", "user.name", BOT[0])
     run("git", "config", "user.email", BOT[1])
     work.mkdir(exist_ok=True)
@@ -114,7 +114,7 @@ def finish(kind: str, branch: str, title: str, body: str, person: list[str], lab
     head = run("git", "rev-parse", "HEAD").strip()
     if person:
         body += "\n\n**A person has to decide**, because:\n\n" + plain("\n".join(person))
-    (work / "body.md").write_text(body, "utf-8")
+    (work / "body.md").write_text(body + (f"\n\n{foot}" if foot else ""), "utf-8")
     if there := ours("--state", "open", "--head", branch):
         run("gh", "pr", "edit", str(there[0]["number"]), "--title", title, "--body-file", str(work / "body.md"))
     else:

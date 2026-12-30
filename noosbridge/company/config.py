@@ -26,10 +26,11 @@ class Role:
 class Line:
     """One line of work: a command that says what is wrong, and two roles that make it say less."""
     name: str
-    check: str                              # exit 0: nothing is wrong. exit 1: every line it prints is one problem. Anything else: the check is broken
     may_change: tuple[str, ...]             # files, and folders that end with /
     writer: Role
     reviewer: Role
+    check: str = ""                         # exit 0: nothing is wrong. exit 1: every line it prints is one problem. Anything else: the check is broken
+    tasks: bool = False                     # true: the work is what people of this repository wrote in issues with the label `company: NAME`
     schedule: str = "13 22 * * *"           # cron, UTC
     alone: bool = False                     # true: words and data go live without a person when check, reviewer and rules agree. Code never does
     problems: int = 10                      # given to the writer in one go
@@ -79,21 +80,24 @@ def _line(name, data) -> Line:
     if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", name):
         _fail(f"{where}: a name has small letters, digits and dashes")
     data = _known(data, Line, where, ("name",))
-    for key in ("check", "may_change", "writer", "reviewer"):
+    for key in ("may_change", "writer", "reviewer"):
         if not data.get(key):
             _fail(f"{where} needs {key}")
+    if not data.get("check") and data.get("tasks") is not True:
+        _fail(f"{where} needs a check, a command that says what is wrong. Without one it can only do tasks: true")
+    if data.get("tasks") and data.get("alone"):
+        _fail(f"{where}: no program can prove that a task is done, so alone does not go together with tasks")
     lists = {key: data.get(key, []) for key in ("may_change", "after_merge")}
     for key, value in lists.items():
         if not isinstance(value, list) or not all(isinstance(x, str) and PATH.fullmatch(x) for x in value):
             _fail(f"{where}: {key} is a list of names inside the project, without dots at the start")
-    if bad := [x for x in lists["may_change"] if x.rstrip("/") in ("company", "company-work")]:
+    if bad := [x for x in lists["may_change"] if x.partition("/")[0] in ("company", "company-work")]:
         _fail(f"{where}: no role may change {bad[0]}")
-    for key, kind in (("check", str), ("schedule", str), ("tests", str), ("alone", bool), ("problems", int)):
+    for key, kind in (("check", str), ("schedule", str), ("tests", str), ("tasks", bool), ("alone", bool), ("problems", int)):
         if key in data and type(data[key]) is not kind:
             _fail(f"{where}: {key} has the wrong type")
     try:
-        if not shlex.split(data["check"]):
-            raise ValueError
+        shlex.split(data.get("check", ""))
     except ValueError:
         _fail(f"{where}: check is not a command")
     if not CRON.fullmatch(data.get("schedule", Line.schedule)):

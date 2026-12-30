@@ -42,9 +42,9 @@ def claude(folder: str | Path, prompt: str, *flags: str, seconds: int = 1500) ->
 
 def turn(name: str, role: dict, text: str, prompt: str, folder: str | Path, out: Path, limits: dict, schema: dict | None = None, local: bool = False) -> dict:
     """role: model, turns, usd and write. Leaves answer.md, answer.json (with a schema) and usage.json in `out`.
-    Gives ran (it worked and finished), rested (it did not start) and passed (a reviewer found nothing)."""
+    Gives ran (it worked and finished), rested (it did not start), spent (it used up its turns or its money before the end) and passed (a reviewer found nothing)."""
     out.mkdir(parents=True, exist_ok=True)
-    rest = {"ran": False, "rested": True, "passed": False}
+    rest = {"ran": False, "rested": True, "spent": False, "passed": False}
     if not os.environ.get(TOKEN) and not local:
         print(f"::notice::The secret {TOKEN} is missing, so the AI roles cannot work.")
         return rest
@@ -72,4 +72,4 @@ def turn(name: str, role: dict, text: str, prompt: str, folder: str | Path, out:
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as f:
             f.write(f"### {name}\n\n{plain((out / 'answer.md').read_text('utf-8'))}\n\n{plain(json.dumps(usage))}\n")
-    return {"ran": good, "rested": False, "passed": bool(good and schema) and (result.get("structured_output") or {}).get("verdict") == "pass"}
+    return {"ran": good, "rested": False, "spent": str(result.get("subtype")).startswith("error_max"), "passed": bool(good and schema) and (result.get("structured_output") or {}).get("verdict") == "pass"}
