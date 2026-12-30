@@ -32,6 +32,7 @@ class Review:
     results: list[Result]
     warnings: list[str]
     strange: Counter = field(default_factory=Counter)  # (cột, tên lạ) -> số dòng
+    file: str | None = None  # tên tệp khách, để biết báo cáo rà danh sách nào
 
     def group(self, verdict: str) -> list[Result]:
         return [r for r in self.results if r.verdict == verdict]

@@ -198,7 +198,9 @@ def robots_allow(text: str, url: str) -> bool:
 class Web:
     """Chỉ https kể cả sau chuyển hướng, theo robots.txt, không dồn dập một máy chủ."""
 
-    def __init__(self):
+    def __init__(self, hosts: set[str] | None = None):
+        """hosts: các tên miền được phép mở, kể cả sau chuyển hướng. None là mọi tên miền."""
+        self.hosts = hosts
         self.robots: dict[str, str | Unreadable] = {}
         self.last: dict[str, float] = {}
 
@@ -214,6 +216,8 @@ class Web:
             url = urldefrag(url).url
             if not is_https(url):
                 raise Unreadable("trang chuyển sang địa chỉ không phải https")
+            if self.hosts is not None and urlsplit(url).netloc.lower() not in self.hosts:
+                raise Unreadable(f"trang chuyển sang {urlsplit(url).netloc}, tên miền này không có trong danh bạ")
             if robots and not self._allowed(url):
                 raise Unreadable("robots.txt của trang không cho công cụ tự động đọc")
             asked = {}
@@ -345,6 +349,22 @@ def _tidy(line: str) -> str:
     return " ".join(line.split())
 
 
+def lines_of(text: str) -> list[str]:
+    return [line for line in map(_tidy, text.split("\n")) if line.strip("| ")]
+
+
+def _parse_html(text: str) -> tuple[str, _Reader]:
+    reader = _Reader()
+    reader.feed(text)
+    reader.close()
+    return "".join(reader.text).replace("~~~~", ""), reader
+
+
+def html_lines(text: str) -> list[str]:
+    """Các dòng chữ của một tệp HTML có sẵn trên máy, không xét trang có đủ nội dung hay không."""
+    return lines_of(_parse_html(text)[0])
+
+
 def read(url: str, final: str, reply: Reply) -> list[str]:
     """Các dòng chữ của trang. Không thấy nội dung thì báo Unreadable, không trả về danh sách gần trống."""
     declared = reply.headers.get("content-type", "")
@@ -359,10 +379,8 @@ def read(url: str, final: str, reply: Reply) -> list[str]:
         text = reply.body.decode("utf-8", "replace")
     login = False
     if "html" in kind or (not kind and head.lstrip().startswith("<")):
-        reader = _Reader()
-        reader.feed(text)
-        reader.close()
-        text, readable = "".join(reader.text).replace("~~~~", ""), reader.has_content()
+        text, reader = _parse_html(text)
+        readable = reader.has_content()
         login = reader.password and reader.size["page"] < 5 * MIN_TEXT
     elif "json" in kind or "yaml" in kind or (kind.startswith("text/") and "xml" not in kind):
         if "json" in kind:
@@ -377,7 +395,7 @@ def read(url: str, final: str, reply: Reply) -> list[str]:
         raise Unreadable("trang đòi đăng nhập")
     if not readable:
         raise Unreadable("phần nội dung của trang gần như không có chữ, có thể hiện bằng JavaScript hoặc cần đăng nhập")
-    return [line for line in map(_tidy, text.split("\n")) if line.strip("| ")]
+    return lines_of(text)
 
 
 # --- So với lần trước ---
@@ -394,18 +412,21 @@ def _extra(lines: list[str], other: list[str]) -> list[str]:
     return out
 
 
-def hints(line: str, today: dt.date) -> list[str]:
-    """Từ khoá và ngày trong tương lai có trong một dòng."""
-    found = [m[0].lower() for m in HINT.finditer(line)] + (["chữ bị gạch"] if re.search(r"(?<!~)~~[^~]", line) else [])
+def dates(line: str):
+    """Các ngày viết trong một dòng: (chữ, ngày, có ghi rõ ngày trong tháng không)."""
     for pattern in DATES:
         for m in pattern.finditer(line):
             month = int(m["m"]) if m["m"].isdigit() else MONTHS.index(m["m"].lower()) + 1
             try:
-                if dt.date(int(m["y"]), month, int(m["d"] or 1)) > today:
-                    found.append(m[0])
+                yield m[0], dt.date(int(m["y"]), month, int(m["d"] or 1)), bool(m["d"])
             except ValueError:
                 pass
-    return list(dict.fromkeys(found))
+
+
+def hints(line: str, today: dt.date) -> list[str]:
+    """Từ khoá và ngày trong tương lai có trong một dòng."""
+    found = [m[0].lower() for m in HINT.finditer(line)] + (["chữ bị gạch"] if re.search(r"(?<!~)~~[^~]", line) else [])
+    return list(dict.fromkeys(found + [text for text, day, _ in dates(line) if day > today]))
 
 
 @dataclass(frozen=True)

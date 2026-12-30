@@ -1,10 +1,13 @@
 [project]
 name = "noosbridge"
-version = "0.1.0"
+version = "0.2.0"
 description = "Đối chiếu thông báo thay đổi API với cấu hình khách hàng, chỉ ra khách nào bị ảnh hưởng"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = ["PyYAML>=6.0.4"]  # bản cũ hơn hết bộ nhớ vì khóa gộp "<<" lồng nhau
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.4,<3"]
 
 [project.scripts]
 noosbridge = "noosbridge.cli:main"

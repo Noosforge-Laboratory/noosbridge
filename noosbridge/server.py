@@ -19,7 +19,7 @@ from importlib import resources
 import yaml
 
 from . import InputError, customers, notice, report, rules, vendors
-from .names import normalise
+from .names import normalise, slug
 
 HOST = "127.0.0.1"
 MAX_CSV = 10 * 1024 * 1024
@@ -67,10 +67,6 @@ def _text(item: dict, key: str) -> str:
     return str(item.get(key) or "").strip()
 
 
-def _slug(title: str) -> str:
-    return "-".join(filter(None, map(normalise, re.split(r"[\W_]+", title))))[:60].strip("-")
-
-
 def _to_yaml(form: dict) -> str:
     errors: dict[str, str] = {}
     title, provider = _text(form, "title"), _text(form, "provider")
@@ -112,9 +108,11 @@ def _to_yaml(form: dict) -> str:
         if alias and alias not in aliases and normalise(alias) != normalise(name):
             aliases.append(alias)
 
+    if form.get("draft"):
+        errors["draft"] = "Hãy so với thông báo gốc rồi đánh dấu vào đây."
     if errors:
         raise FormError(errors)
-    data = {"id": _text(form, "id") or _slug(title), "title": title, "provider": provider}
+    data = {"id": _text(form, "id") or slug(title), "title": title, "provider": provider}
     for key in ("announced", "deadline"):
         if value := _text(form, key):
             try:
@@ -138,6 +136,7 @@ def _to_form(n: notice.Notice) -> dict:
         "actions": [" ".join(a.split()) for a in n.actions],
         "names": [{"column": f, "alias": a, "name": name} for f, group in n.names.items()
                   for name, aliases in group.items() for a in aliases or [name]],
+        "draft": n.draft, "quotes": n.quotes,
     }
 
 
@@ -157,7 +156,7 @@ def api_open(meta: dict, raw: bytes) -> dict:
             text = raw.decode("utf-8-sig")
         except UnicodeDecodeError:
             raise InputError("Tệp thông báo không phải UTF-8.") from None
-        return {"form": _to_form(notice.parse(text, _text(meta, "name").rpartition(".")[0] or "thong-bao"))}
+        return {"form": _to_form(notice.parse(text, _text(meta, "name").rpartition(".")[0] or "thong-bao", allow_draft=True))}
 
 
 def api_columns(meta: dict, raw: bytes) -> dict:

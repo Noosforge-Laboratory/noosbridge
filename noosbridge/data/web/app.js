@@ -175,7 +175,22 @@ function readForm() {
     id: state.id, ...Object.fromEntries(TEXT_FIELDS.map(k => [k, $(k).value])),
     match: readConditions(), actions: $("actions").value.split("\n"),
     names: [...$("names").children].map(li => li.read()),
+    draft: !$("draft-box").hidden && !$("draft-ok").checked,
   };
+}
+
+/** Bản nháp của AI: hiện câu trích ngay dưới từng mục, và đòi đánh dấu đã so trước khi rà hoặc lưu. */
+function drawDraft({draft, quotes, match, note}) {
+  $("draft-box").hidden = !draft;
+  $("draft-ok").checked = false;
+  $("draft-note").textContent = note;
+  document.querySelectorAll(".quote").forEach(p => p.remove());
+  if (!draft) return;
+  for (const [key, text] of Object.entries(quotes)) {
+    const [group, ...rest] = key.split("."), at = match.findIndex(c => c.column === rest.join("."));
+    const box = document.querySelector(`[data-field="${group === "match" ? `match-${at}` : group}"]`);
+    box?.append(el("p", {className: "hint quote"}, `Trích: “${text}”`));
+  }
 }
 
 function fillForm(form) {
@@ -188,6 +203,7 @@ function fillForm(form) {
   form.names.forEach(addName);
   $("names-box").open = false;
   renumber();
+  drawDraft(form);
   drawDates();
   state.saved = JSON.stringify(readForm());
 }

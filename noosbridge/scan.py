@@ -227,8 +227,9 @@ def _tidy(raw: str, public=frozenset()) -> str:
 
 
 class Scanner:
-    def __init__(self, targets: list[Target], changes: Changes | None = None, owner: tuple[tuple[str, ...], str] = ((), "")):
-        """owner: (các mã, tên) nhà cung cấp của tệp thay đổi, ghi vào các chỗ chỉ thấy đường dẫn."""
+    def __init__(self, targets: list[Target], changes: Changes | None = None, owner: tuple[tuple[str, ...], str] = ((), ""), private=lambda path: False):
+        """owner: (các mã, tên) nhà cung cấp của tệp thay đổi, ghi vào các chỗ chỉ thấy đường dẫn. private: tệp nào không được mở."""
+        self.private = private
         exact_first = sorted(targets, key=lambda t: (t.host.startswith("*."), "{" in t.host))
         self.targets = [(t, max(re.split(r"\{[^{}]*\}|^\*", t.host), key=len), _host_regex(t.host)) for t in exact_first]
         self.changes, self.owner = changes, owner
@@ -241,6 +242,9 @@ class Scanner:
         for path in _files(root.resolve(), found.skipped):
             name = clean(path.relative_to(root.resolve()).as_posix())
             try:
+                if self.private(path):
+                    found.skipped.setdefault("private", []).append(name)
+                    continue
                 raw = path.read_bytes()
             except OSError:
                 found.skipped["unreadable"].append(name)
@@ -473,25 +477,37 @@ def _print(projects: list[Project], silent: list[str], warnings: list[str], chan
     print(NOTE)
 
 
-def run(args) -> int:
-    for d in args.dirs:
+@dataclass
+class Found:
+    projects: list[Project]
+    hosts: list[str]
+    silent: list[str]  # nhà cung cấp chưa có tên miền API trong danh bạ
+    warnings: list[str]
+
+
+def search(dirs: list[Path], changes: Changes | None = None, vendor: str | None = None, hosts=(), private=lambda path: False) -> Found:
+    for d in dirs:
         if not d.is_dir():
             raise InputError(f"{d} không phải thư mục.")
-    changes = load_changes(args.changes) if args.changes else None
     directory = vendors.load_all()
-    targets, owner = plan(directory, args.vendor, args.host, changes)
+    targets, owner = plan(directory, vendor, hosts, changes)
     if not targets and not (changes and changes.routes):
         raise InputError("Chưa có tên miền API nào để tìm. Thêm --host, ví dụ --host api.example.vn.")
-    scanner = Scanner(targets, changes, owner)
-    projects = [scanner.project(d) for d in {d.resolve(): d for d in args.dirs}.values()]
-    silent = [v.name for v in directory if not v.api_hosts and args.vendor in (None, v.slug)]
-    warnings = _warnings(targets, changes)
+    scanner = Scanner(targets, changes, owner, private)
+    projects = [scanner.project(d) for d in {d.resolve(): d for d in dirs}.values()]
+    silent = [v.name for v in directory if not v.api_hosts and vendor in (None, v.slug)]
+    return Found(projects, [t.host for t in targets], silent, _warnings(targets, changes))
+
+
+def run(args) -> int:
+    changes = load_changes(args.changes) if args.changes else None
+    found = search(args.dirs, changes, args.vendor, args.host)
     if args.json:
         print(json.dumps({
             "projects": [{"name": p.name, "dir": p.dir, "files": p.files, "counts": p.counts(), "usages": [asdict(u) for u in p.usages],
-                          "skipped": p.skipped} for p in projects],
-            "hosts": [t.host for t in targets], "vendors_without_hosts": silent, "warnings": warnings, "note": NOTE,
+                          "skipped": p.skipped} for p in found.projects],
+            "hosts": found.hosts, "vendors_without_hosts": found.silent, "warnings": found.warnings, "note": NOTE,
         }, ensure_ascii=False, indent=2))
     else:
-        _print(projects, silent, warnings, bool(changes))
+        _print(found.projects, found.silent, found.warnings, bool(changes))
     return 0

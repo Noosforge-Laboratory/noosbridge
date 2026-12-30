@@ -8,10 +8,10 @@
 
 <p><b>Tìm khách hàng nào bị ảnh hưởng khi đối tác đổi hoặc ngừng API</b></p>
 
-<p>Công cụ đối chiếu thông báo với danh sách khách và nêu lý do cho từng kết luận.<br>Chạy trên máy của bạn, danh sách khách không rời khỏi máy.</p>
+<p>Công cụ đối chiếu thông báo với danh sách khách và nêu lý do cho từng kết luận.<br>Chạy trên máy của bạn. Danh sách khách không rời khỏi máy, trừ khi bạn chọn cho ứng dụng AI xem.</p>
 
 <p>
-<img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10 trở lên">
+<img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11 trở lên">
 <img src="https://img.shields.io/badge/JavaScript-no_build-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript, không cần build">
 <a href="https://github.com/Noosforge-Laboratory/noosbridge/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Noosforge-Laboratory/noosbridge/tests.yml?branch=main&style=flat-square&label=tests" alt="Kiểm thử"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2EAD33?style=flat-square" alt="Giấy phép: Apache-2.0"></a>
@@ -25,7 +25,7 @@
 
 ---
 
-> **Trạng thái:** v0.1.0, bản đầu tiên. Đã thử với danh sách khách giả, chưa dùng với danh sách thật. Chương trình hiện chỉ có tiếng Việt.
+> **Trạng thái:** v0.2.0, còn ở giai đoạn đầu. Đã thử với danh sách khách giả, chưa dùng với danh sách thật. Chương trình hiện chỉ có tiếng Việt.
 
 > **Tác giả:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut))
 
@@ -46,17 +46,21 @@ Thông báo trong ảnh là thật: [tài liệu của Casso](https://flow.casso
 | **`watch`** | Xem tài liệu và nhật ký thay đổi công khai của đối tác, cho biết có gì mới so với lần trước |
 | **`openapi`** | So hai tệp OpenAPI hoặc Swagger, liệt kê thay đổi làm hỏng phần mềm đang dùng |
 | **`scan`** | Tìm dự án nào đang gọi API của đối tác, và chỗ gọi nào sẽ hỏng |
+| **`mcp`** | Cho ứng dụng AI trên máy bạn, như Claude Code, đọc thông báo, soạn nháp và chạy lệnh rà |
 
 Đi kèm là [danh bạ nhà cung cấp](noosbridge/data/vendors) thường dùng ở Việt Nam: sàn và phần mềm bán hàng, hãng vận chuyển, cổng thanh toán, hóa đơn điện tử. Mỗi tệp có tên gọi khác, link tài liệu, tên miền API và ngày chúng tôi mở link để kiểm tra.
 
-**Công cụ không đoán.** Tên gõ sai, tên lạ hoặc ô trống đều vào nhóm "thiếu dữ liệu", không bao giờ vào nhóm "không ảnh hưởng". Kết luận không dùng AI.
+**Công cụ không đoán.** Tên gõ sai, tên lạ hoặc ô trống đều vào nhóm "thiếu dữ liệu", không bao giờ vào nhóm "không ảnh hưởng". Ứng dụng AI có thể soạn nháp thông báo giúp bạn, nhưng không quyết định khách nào bị ảnh hưởng. Việc đó do quy tắc cố định làm.
 
 ## Kiến trúc
 
 ```mermaid
 flowchart LR
   pages["Trang công khai của đối tác"] --> watch
-  watch -- "thông báo nháp" --> person["Bạn điền nốt"]
+  watch -- "thông báo nháp" --> person["Bạn điền nốt và xác nhận"]
+  pages --> ai["Ứng dụng AI của bạn, qua mcp"]
+  mail["Email đã lưu"] --> ai
+  ai -- "bản nháp có câu trích" --> person
   person --> notice["Thông báo (YAML)"]
   notice --> check["check / serve"]
   csv["Danh sách khách (CSV)"] --> check
@@ -70,14 +74,14 @@ flowchart LR
 
 | Lớp | Cách làm |
 |---|---|
-| Các lệnh | Thư viện chuẩn của Python, thêm PyYAML |
+| Các lệnh | Thư viện chuẩn của Python, thêm PyYAML. Riêng `mcp` cần thư viện MCP chính thức |
 | Giao diện web | HTML, CSS và JavaScript thuần, chạy ở 127.0.0.1 |
 | Danh bạ | Mỗi nhà cung cấp một tệp YAML |
-| Lưu trữ | Không lưu dữ liệu khách. `watch` giữ lại nội dung lần cuối của các trang công khai |
+| Lưu trữ | Không lưu dữ liệu khách. `watch` và `mcp` giữ lại nội dung lần cuối của các trang công khai |
 
 ## Cài đặt
 
-Cần Python 3.10 trở lên, và [uv](https://docs.astral.sh/uv/) hoặc pipx.
+Cần Python 3.11 trở lên, và [uv](https://docs.astral.sh/uv/) hoặc pipx.
 
     uv tool install git+https://github.com/Noosforge-Laboratory/noosbridge
     noosbridge serve
@@ -121,6 +125,39 @@ Lần đầu, công cụ lưu nội dung hiện tại. Các lần sau, nó cho x
 
 Lệnh chỉ in tên miền, đường dẫn, tệp và số dòng, không in mã nguồn của bạn. Có mẫu ở [examples/openapi](examples/openapi).
 
+### Dùng từ ứng dụng AI
+
+MCP là chuẩn để các ứng dụng như Claude gọi chương trình khác. Cài NoosBridge kèm phần MCP, rồi tạo một thư mục cho các tệp của bạn:
+
+    uv tool install --force "noosbridge[mcp] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
+    mkdir ~/noosbridge-data
+
+Với Claude Code:
+
+    claude mcp add --scope user noosbridge -- noosbridge mcp --root ~/noosbridge-data
+
+Ứng dụng khác thường nhận một đoạn như sau. Hãy ghi đường dẫn đầy đủ:
+
+```json
+{
+  "mcpServers": {
+    "noosbridge": {
+      "command": "noosbridge",
+      "args": ["mcp", "--root", "/home/me/noosbridge-data"]
+    }
+  }
+}
+```
+
+Bỏ danh sách khách vào thư mục đó, rồi nhờ: *"Casso sắp ngừng một bản API cũ. Đọc trang của họ, soạn thông báo rồi rà khach.csv giúp tôi."*
+
+1. Ứng dụng đọc trang của đối tác, hoặc email bạn đã lưu thành `.txt`, `.html` hay `.eml`, rồi lưu bản nháp vào `nhap/`.
+2. Mỗi mục trong bản nháp phải kèm câu trích nguyên văn. NoosBridge dò câu đó trong nguồn, và bỏ mục nào có câu trích không tồn tại hoặc không chứa đúng tên hay ngày đã ghi.
+3. **Bạn so bản nháp với thông báo gốc.** Mở nó trong `noosbridge serve` rồi đánh dấu vào ô, hoặc xoá dòng `draft`. Chưa làm bước này thì lệnh rà sẽ từ chối.
+4. Lệnh rà chạy. Ứng dụng nhận được số lượng và nơi lưu báo cáo. Nó không nhận mã khách, trừ khi bạn thêm `--show-customers`. Nếu nó đòi đọc hoặc quét bảng tính, danh sách khách hay báo cáo thì sẽ bị từ chối.
+
+Trang web hay email có thể cài lời dụ AI. Vì vậy các công cụ này chỉ mở trang có trong danh bạ, chỉ đọc và ghi trong thư mục bạn chọn, không chạy lệnh và không gửi gì ra ngoài.
+
 ## Giới hạn
 
 - Kết luận chỉ đúng khi danh sách khách đúng. Danh sách cũ thì báo cáo cũng cũ.
@@ -130,6 +167,11 @@ Lệnh chỉ in tên miền, đường dẫn, tệp và số dòng, không in m�
 - `openapi` xét các thay đổi thường gặp và liệt kê phần chưa so được. [oasdiff](https://github.com/oasdiff/oasdiff) đầy đủ hơn.
 - `scan` che các đoạn đường dẫn giống khóa, nhưng khóa ngắn vẫn có thể lọt. Hãy đọc kết quả trước khi gửi cho người khác.
 - `scan` không tìm thấy gì không có nghĩa là API không được dùng. Tên miền có thể nằm trong cơ sở dữ liệu, biến môi trường hoặc thư viện của hãng.
+- Khi dùng `mcp`, những gì ứng dụng đọc sẽ tới công ty đứng sau nó: nội dung thông báo, và với `scan` là tên dự án, tên tệp, số dòng, đường dẫn API.
+- NoosBridge chỉ kiểm soát công cụ của chính nó. Ứng dụng AI nào tự đọc và sửa được tệp thì cũng có thể mở danh sách khách hoặc tự xoá dòng `draft`. NoosBridge có dặn nó đừng làm, nhưng không chặn được.
+- Danh sách khách lưu thành tệp chữ được nhận ra nhờ tiêu đề cột. Không có dòng tiêu đề thì nó giống mọi tệp chữ khác, nên đừng để tệp như vậy trong thư mục đó.
+- Câu trích chứng minh chữ đó có trong nguồn, không chứng minh bản nháp hiểu đúng. Hãy xem kỹ nhất phần điều kiện: thừa một điều kiện là có thể giấu mất một khách bị ảnh hưởng.
+- `mcp` mới thử với Claude Code.
 - Giao diện web mới thử trên Chromium.
 
 ## Tài liệu

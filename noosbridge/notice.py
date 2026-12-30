@@ -2,7 +2,7 @@
 import datetime as dt
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -10,7 +10,7 @@ import yaml
 from . import InputError
 from .names import split_cell
 
-KEYS = {"id", "title", "provider", "announced", "deadline", "source", "match", "actions", "names", "note"}
+KEYS = {"id", "title", "provider", "announced", "deadline", "source", "match", "actions", "names", "note", "draft", "quotes"}
 
 
 class _Loader(yaml.SafeLoader):
@@ -46,6 +46,8 @@ class Notice:
     deadline: dt.date | None = None
     source: str | None = None
     note: str | None = None
+    draft: bool = False  # trợ lý AI soạn, chưa có người xác nhận
+    quotes: dict[str, str] = field(default_factory=dict)  # mục -> câu trong thông báo gốc, ví dụ match.api_version
 
 
 def _text(value, key: str) -> str:
@@ -79,7 +81,8 @@ def load(path: Path) -> Notice:
         raise InputError("Tệp thông báo không phải UTF-8.") from None
 
 
-def parse(text: str, default_id: str = "thong-bao") -> Notice:
+def parse(text: str, default_id: str = "thong-bao", allow_draft: bool = False) -> Notice:
+    """allow_draft: chỉ dùng để mở bản nháp cho người xem và sửa, không dùng để rà."""
     try:
         data = yaml.load(text, _Loader)
     except (yaml.YAMLError, ValueError, RecursionError) as e:
@@ -89,21 +92,30 @@ def parse(text: str, default_id: str = "thong-bao") -> Notice:
     # Gõ nhầm "dealine" mà bỏ qua thì báo cáo sẽ mất hạn, nên mục lạ là lỗi.
     if unknown := [str(k) for k in data if k not in KEYS]:
         raise InputError(f"Tệp thông báo có mục lạ: {', '.join(unknown)}. Các mục dùng được: {', '.join(sorted(KEYS))}.")
-    if missing := [k for k in ("title", "provider", "match", "actions") if data.get(k) is None]:
+    draft = "draft" in data and str(data["draft"]).strip().casefold() not in ("false", "no")
+    if draft and not allow_draft:
+        raise InputError("Đây là bản nháp, chưa có người xác nhận. Hãy so từng mục với thông báo gốc, nhất là match, rồi xoá dòng draft. "
+                         "Hoặc mở tệp này trong noosbridge serve để xác nhận.")
+    missing = [k for k in ("title", "provider", "match", "actions") if data.get(k) is None]
+    if missing and not draft:
         raise InputError(f"Tệp thông báo thiếu mục: {', '.join(missing)}.")
-    if not isinstance(data["match"], dict) or not data["match"]:
+    data |= {k: {"match": {}, "actions": []}.get(k, "") for k in missing}
+    if not isinstance(data["match"], dict) or not (data["match"] or draft):
         raise InputError("Mục match phải có ít nhất một điều kiện, ví dụ carrier: SuperShip.")
     names = data.get("names") or {}
     if not isinstance(names, dict) or not all(isinstance(v, dict) for v in names.values()):
         raise InputError("Mục names phải có dạng: cột -> tên chuẩn -> danh sách cách viết khác.")
+    quotes = data.get("quotes") or {}
+    if not isinstance(quotes, dict):
+        raise InputError("Mục quotes phải có dạng: tên mục -> câu trích.")
     source = None if data.get("source") is None else _text(data["source"], "source")
-    title = _text(data["title"], "title")
+    title = "" if "title" in missing else _text(data["title"], "title")
     return Notice(
         id=re.sub(r"[^\w-]+", "-", _text(data.get("id") or default_id, "id")).strip("-") or "thong-bao",
         title=title,
-        provider=_text(data["provider"], "provider"),
+        provider="" if "provider" in missing else _text(data["provider"], "provider"),
         match={str(k): [t for v in _list(v, f"match.{k}") for t in split_cell(v) or [v]] for k, v in data["match"].items()},
-        actions=_list(data["actions"], "actions"),
+        actions=[] if "actions" in missing else _list(data["actions"], "actions"),
         names={
             str(f): {str(c): _list(a, f"names.{f}.{c}") if a else [] for c, a in group.items()}
             for f, group in names.items()
@@ -112,4 +124,6 @@ def parse(text: str, default_id: str = "thong-bao") -> Notice:
         deadline=_date(data.get("deadline"), "deadline"),
         source=source,
         note=None if data.get("note") is None else _text(data["note"], "note"),
+        draft=draft,
+        quotes={str(k): _text(v, f"quotes.{k}") for k, v in quotes.items()},
     )

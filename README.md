@@ -8,10 +8,10 @@
 
 <p><b>Find out which of your customers are affected when a partner changes or stops an API</b></p>
 
-<p>It matches a notice against your customer list and gives a reason for every answer.<br>It runs on your computer, and your customer list stays there.</p>
+<p>It matches a notice against your customer list and gives a reason for every answer.<br>It runs on your computer. Your customer list stays there unless you choose to show it to an AI app.</p>
 
 <p>
-<img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10 or newer">
+<img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11 or newer">
 <img src="https://img.shields.io/badge/JavaScript-no_build-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript without a build step">
 <a href="https://github.com/Noosforge-Laboratory/noosbridge/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Noosforge-Laboratory/noosbridge/tests.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2EAD33?style=flat-square" alt="License: Apache-2.0"></a>
@@ -25,7 +25,7 @@
 
 ---
 
-> **Status:** v0.1.0, first version. Tested with made-up customer lists. It has not been used on a real one yet. The program speaks Vietnamese only.
+> **Status:** v0.2.0, an early version. Tested with made-up customer lists. It has not been used on a real one yet. The program speaks Vietnamese only.
 
 > **Author:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut))
 
@@ -46,17 +46,21 @@ The notice in the picture is real: [Casso's documentation](https://flow.casso.vn
 | **`watch`** | Visits the partners' public documentation and change logs, and shows what is new since last time |
 | **`openapi`** | Compares two OpenAPI or Swagger files and lists what breaks existing clients |
 | **`scan`** | Finds which of your projects call a partner's API, and which calls a change breaks |
+| **`mcp`** | Lets an AI app on your computer, such as Claude Code, read a notice, draft it for you and run the check |
 
 It comes with a [directory of vendors](noosbridge/data/vendors) used in Vietnam: platforms, carriers, payment gateways and e-invoice providers, with their other names, documentation and API hosts. Links were opened by us, and each file has the date.
 
-**It does not guess.** A misspelt name, an unknown name or an empty cell goes to "missing data", never to "not affected". No AI is involved in the answer.
+**It does not guess.** A misspelt name, an unknown name or an empty cell goes to "missing data", never to "not affected". An AI app can draft the notice for you, but it never decides who is affected. Fixed rules do that.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   pages["Partners' public pages"] --> watch
-  watch -- "draft notice" --> person["You complete it"]
+  watch -- "draft notice" --> person["You complete and confirm it"]
+  pages --> ai["Your AI app, through mcp"]
+  mail["Saved email"] --> ai
+  ai -- "draft with quotes" --> person
   person --> notice["Notice (YAML)"]
   notice --> check["check / serve"]
   csv["Customer list (CSV)"] --> check
@@ -70,14 +74,14 @@ flowchart LR
 
 | Layer | Implementation |
 |---|---|
-| Commands | Python standard library, plus PyYAML |
+| Commands | Python standard library, plus PyYAML. `mcp` also needs the official MCP library |
 | Web page | Plain HTML, CSS and JavaScript, served on 127.0.0.1 |
 | Vendor directory | One YAML file per vendor |
-| Storage | None for customer data. `watch` keeps the last text of public pages |
+| Storage | None for customer data. `watch` and `mcp` keep the last text of public pages |
 
 ## Install
 
-You need Python 3.10 or newer, and [uv](https://docs.astral.sh/uv/) or pipx.
+You need Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/) or pipx.
 
     uv tool install git+https://github.com/Noosforge-Laboratory/noosbridge
     noosbridge serve
@@ -121,6 +125,39 @@ The first run stores what the pages say now. Later runs show the lines that chan
 
 Only the host, path, file and line are printed, never your source code. There is a sample in [examples/openapi](examples/openapi).
 
+### Use it from an AI app
+
+MCP is the standard that lets apps such as Claude call other programs. Install NoosBridge with its MCP part, and make a folder for your files:
+
+    uv tool install --force "noosbridge[mcp] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
+    mkdir ~/noosbridge-data
+
+For Claude Code:
+
+    claude mcp add --scope user noosbridge -- noosbridge mcp --root ~/noosbridge-data
+
+Other apps usually take a block like this. Write the full paths:
+
+```json
+{
+  "mcpServers": {
+    "noosbridge": {
+      "command": "noosbridge",
+      "args": ["mcp", "--root", "/home/me/noosbridge-data"]
+    }
+  }
+}
+```
+
+Put the customer list in that folder, then ask: *"Casso is stopping an old API version. Read their page, draft the notice and check khach.csv."*
+
+1. The app reads the partner's page, or an email you saved as `.txt`, `.html` or `.eml`, and saves a draft in `nhap/`.
+2. Every item in the draft needs a word-for-word quote. NoosBridge looks for the quote in the source, and leaves the item out if the quote is not there or does not contain that name or date.
+3. **You compare the draft with the original notice.** Open it in `noosbridge serve` and tick the box, or delete the `draft` line. Until then, the check refuses it.
+4. The check runs. The app gets the numbers and the place of the report. It does not get customer codes, unless you add `--show-customers`. Spreadsheets, customer lists and reports are refused if the app asks to read or scan them.
+
+A web page or an email can contain text that tries to steer the AI. So these tools open only pages in the vendor directory, read and write only in the folder you chose, run no commands and send nothing out.
+
 ## Limits
 
 - The answer is only as good as your list. If the list is out of date, so is the report.
@@ -130,6 +167,11 @@ Only the host, path, file and line are printed, never your source code. There is
 - `openapi` covers common breaking changes and lists what it could not compare. [oasdiff](https://github.com/oasdiff/oasdiff) covers more.
 - `scan` hides parts of a path that look like a key, but a short key can still show. Read the result before you share it.
 - `scan` finding nothing does not prove that an API is unused. Hosts can come from a database, the environment or a vendor's library.
+- With `mcp`, what the app reads goes to the company behind it: the notices, and from `scan` the project names, file names, line numbers and API paths.
+- NoosBridge controls only its own tools. If your AI app can also read and edit files, it could open the customer list or delete the `draft` line by itself. NoosBridge tells it not to, but cannot stop it.
+- A customer list saved as plain text is recognised by its column titles. Without a title row it looks like any other text, so do not keep one in that folder.
+- A quote proves that the words are in the source, not that the draft understood them. Look hardest at the conditions: one too many can hide an affected customer.
+- `mcp` was tried in Claude Code only.
 - The web page was tried in Chromium only.
 
 ## Documentation
