@@ -5,26 +5,25 @@ their work, decides with fixed rules what may be merged without a person, and me
 change waits for a person.
 """
 import argparse
-import ast
 import datetime as dt
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
 import time
-from collections import Counter
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+sys.path += [str(ROOT), str(ROOT / "tools")]  # at the end, so that no file there can pose as a module of Python
+import rules  # noqa: E402
 from noosbridge import registry  # noqa: E402
 
 WORK = Path("work")
-DATA = "noosbridge/data/sunsets/"
+DATA = rules.DATA
 BOT = ("github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com")
 COMPANY = yaml.safe_load((ROOT / "company/company.yaml").read_text("utf-8"))
 LIMITS, ROLES, ORDER = COMPANY["limits"], COMPANY["roles"], COMPANY["order"]
@@ -81,8 +80,13 @@ def waiting() -> int:
     return len(gh("pr", "list", "--state", "open", "--label", PERSON, "--limit", "100", "--json", "number"))
 
 
+def ours(*flags: str) -> list[dict]:
+    """Pull requests from branches of this repository. Anybody can name a branch of a fork like ours."""
+    return [p for p in gh("pr", "list", *flags, "--limit", "1000", "--json", "number,headRefName,createdAt,isCrossRepository") if not p["isCrossRepository"]]
+
+
 def branches() -> set[str]:
-    return {p["headRefName"] for p in gh("pr", "list", "--state", "open", "--limit", "100", "--json", "headRefName")}
+    return {p["headRefName"] for p in ours("--state", "open")}
 
 
 # --- One turn of an AI role ---
@@ -112,11 +116,11 @@ def ask(args) -> None:
     out.mkdir(parents=True, exist_ok=True)
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and not args.local:
         print("::notice::The secret CLAUDE_CODE_OAUTH_TOKEN is missing, so the AI roles cannot work. See company/README.md.")
-        return output(ran=False)
+        return output(ran=False, rested=True)
     used = claude(args.folder, "Say ok.", "--tools", "", "--model", "haiku", "--max-turns", "1", seconds=120).get("used") or {}
     if (used.get("seven_day") or 0) >= LIMITS["leave_week"] or (used.get("five_hour") or 0) >= LIMITS["leave_now"]:
         print(f"::notice::The company rests: {used} of the plan is used, and the rest belongs to its owner.")
-        return output(ran=False)
+        return output(ran=False, rested=True)
     role, text = ROLES[args.role], (ROOT / "company/roles" / f"{args.role}.md").read_text("utf-8")
     write = role.get("write", False)
     flags = ["--tools", "Read,Glob,Grep" + (",Edit,Write" if write else ""), "--permission-mode", "acceptEdits" if write else "dontAsk",
@@ -138,7 +142,7 @@ def ask(args) -> None:
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as f:
             f.write(f"### {args.role}\n\n{plain((out / 'answer.md').read_text('utf-8'))}\n\n{plain(json.dumps(usage))}\n")
-    output(ran=good, passed="schema" in role and (result.get("structured_output") or {}).get("verdict") == "pass")
+    output(ran=good, rested=False, passed="schema" in role and (result.get("structured_output") or {}).get("verdict") == "pass")
 
 
 _TEXT = {"type": "string"}
@@ -169,10 +173,12 @@ def data_task(args) -> None:
     pages = tool.fetch([u for p in providers for u in (*p.pages, *(s.source for s in p.sunsets))])
     broken, new, unread = tool.look(providers, pages, today)
     WORK.mkdir(exist_ok=True)
-    (WORK / "report.md").write_text(tool.report(broken, new, unread), "utf-8")
+    (WORK / "report.md").write_text(tool.report(broken, new, unread), "utf-8", newline="\n")
     begun = branches() if "GH_TOKEN" in os.environ else set()  # a change of this provider already waits for a person
     order = [slug for slug, *_ in broken] + [n[0] for n in sorted(new, key=lambda n: n[1][0])]
-    chosen = [slug for slug in dict.fromkeys(order) if f"company/data-{slug}" not in begun][:args.providers]
+    order = [slug for slug in dict.fromkeys(order) if f"company/data-{slug}" not in begun]
+    turn = today.toordinal() * args.providers % max(len(order), 1)  # another part every day, so that no provider hides the others for ever
+    chosen = (order[turn:] + order[:turn])[:args.providers]
     lines, texts = [], {}
     by_slug = {p.slug: p for p in providers}
     for slug in chosen:
@@ -198,6 +204,7 @@ def data_task(args) -> None:
         if not isinstance(page, str):
             (WORK / "pages" / f"{name}.txt").write_text(f"{url}\n\n{extract(page.text.split(chr(10)), today)}", "utf-8")
     (WORK / "today.md").write_text(f"# Work for {today}\n{chr(10).join(lines)}\n", "utf-8")
+    (WORK / "slugs.json").write_text(json.dumps(chosen), "utf-8")
     output(todo=bool(chosen))
 
 
@@ -212,134 +219,6 @@ def extract(lines: list[str], today: dt.date, around: int = 8, limit: int = 700)
         out += (["[...]"] if i != last + 1 else []) + [lines[i][:600]]
         last = i
     return "\n".join(out)
-
-
-# --- What may be merged without a person ---
-
-def hosts(p: registry.Provider) -> set[str]:
-    return {urlsplit(u).hostname for u in (p.homepage, *p.pages, *(s.source for s in p.sunsets))}
-
-
-MARKUP = re.compile(r"https?:|www\.|[<>\[\]`]|\.(?:com|net|org|io|xyz|ru|cn)/", re.I)
-
-
-def judge_data(old: dict[str, registry.Provider], new: dict[str, registry.Provider], verdicts: dict[str, bool], known: list[dict], limit: int = LIMITS["entries_a_day"]) -> list[str]:
-    """Why these changes to the record need a person; empty when they do not. The proof itself is checked by tools/sunsets.py."""
-    why, changed = [], 0
-    allowed = {c["slug"]: c for c in known}
-    for slug, before in old.items():
-        if slug not in new:
-            why.append(f"{slug}: the file is gone")
-    for slug, p in new.items():
-        before = old.get(slug)
-        if p == before:
-            continue
-        if before is None:
-            c = allowed.get(slug)
-            if c is None:
-                why.append(f"{slug}: a provider that is not in company/candidates.yaml")
-                continue
-            if any(getattr(p, k) != c.get(k) for k in ("name", "category", "homepage", "country")) or not set(p.pages) <= set(c["pages"]):
-                why.append(f"{slug}: name, category, homepage or pages differ from company/candidates.yaml")
-            trusted, entries = {urlsplit(u).hostname for u in (c["homepage"], *c["pages"])}, {}
-        else:
-            if (p.name, p.category, p.homepage, p.country) != (before.name, before.category, before.homepage, before.country):
-                why.append(f"{slug}: name, category, homepage or country changed")
-            trusted, entries = hosts(before), {s.id: s for s in before.sunsets}
-        if foreign := {h for h in hosts(p) if h not in trusted}:
-            why.append(f"{slug}: pages on a new host: {', '.join(sorted(map(str, foreign)))}")
-        old_ignore = before.ignore if before else ()
-        if added := [t for t in p.ignore if t not in old_ignore]:
-            if any(len(t.strip()) < 8 for t in added):
-                why.append(f"{slug}: a new text in `ignore` is too short")
-            if not verdicts.get(f"{slug}/ignore"):
-                why.append(f"{slug}: the reviewer did not confirm the new texts in `ignore`")
-        now = {s.id: s for s in p.sunsets}
-        for id in entries.keys() - now.keys():
-            changed += 1
-            why.append(f"{slug}/{id}: the entry was removed")
-        for id, s in now.items():
-            if s == entries.get(id):
-                continue
-            changed += 1
-            if not verdicts.get(f"{slug}/{id}"):
-                why.append(f"{slug}/{id}: the reviewer did not confirm it")
-            if any(MARKUP.search(t or "") for t in (s.title, s.instead, s.note)):
-                why.append(f"{slug}/{id}: a link or markup in title, instead or note")
-        why += registry.problems(p)
-    if changed > limit:
-        why.append(f"{changed} entries changed at once, the most is {limit}")
-    return why
-
-
-CLOSED = re.compile(r"\.github/|company/|\.claude|CLAUDE\.md|AGENTS\.md|\.mcp\.json|action\.yml|pyproject\.toml|uv\.lock|LICENSE|\.git|.*\.(?:sh|bat|ps1|exe|so|dll|pyc|pth)$")
-OPEN = re.compile(r"(?:noosbridge|tests|tools|site|docs|examples)/[\w./-]+\.(?:py|md|yaml|yml|js|css|html|txt|csv|json)|README(?:\.vi)?\.md|CHANGELOG\.md|CONTRIBUTING\.md")
-HARMLESS = {"re", "json", "datetime", "collections", "dataclasses", "itertools", "functools", "pathlib", "typing", "textwrap", "bisect", "math", "string",
-            "enum", "unicodedata", "calendar", "statistics", "operator", "pytest", "html", "csv", "io", "yaml", "noosbridge", "__future__"}
-POWERS = {"eval", "exec", "compile", "__import__", "getattr", "setattr", "globals", "vars", "open", "system", "popen", "Popen", "spawn", "fork", "kill", "urlopen", "urlretrieve",
-          "Request", "connect", "create_connection", "socket", "import_module", "unlink", "remove", "rmtree", "rmdir", "rename", "chmod", "symlink", "write_text", "write_bytes",
-          "putenv", "Unpickler", "unsafe_load", "full_load", "UnsafeLoader", "FullLoader", "Loader", "FileIO", "load_module", "breakpoint", "settrace", "environ", "modules", "Web"}
-REACHING = {"watch", "server", "mcp_server"}  # our own modules that open connections
-SECRET = re.compile(r"sk-ant-|gh[pousr]_\w{20}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")
-
-
-def powers(source: str) -> Counter:
-    """How often a Python file imports or uses something that reaches beyond the program."""
-    found = Counter()
-    for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Import):
-            found.update(f"import {a.name}" for a in node.names if a.name.partition(".")[0] not in HARMLESS or a.name.rpartition(".")[2] in REACHING)
-        elif isinstance(node, ast.ImportFrom) and not node.level and (node.module or "").partition(".")[0] not in HARMLESS:
-            found[f"import {node.module}"] += 1
-        elif isinstance(node, ast.ImportFrom):
-            found.update(f"import {a.name}" for a in node.names if a.name in REACHING or node.module in REACHING)
-        elif isinstance(node, ast.Name) and (node.id in POWERS or re.fullmatch(r"__\w+__", node.id) and node.id not in ("__name__", "__file__", "__package__", "__doc__", "__version__")):
-            found[node.id] += 1
-        elif isinstance(node, ast.Attribute) and (node.attr in POWERS or re.fullmatch(r"__\w+__", node.attr) and node.attr not in ("__name__", "__file__", "__doc__", "__class__")):
-            found[f".{node.attr}"] += 1
-    return found
-
-
-def judge_code(files: dict[str, tuple[str | None, str | None]], modes: set[str], known_hosts: set[str], needs_test: bool = True) -> tuple[list[str], list[str]]:
-    """(why the change is refused, why it needs a person). files: path -> (text before, text after), None when absent or not text."""
-    refuse, person, added_lines = [], [], 0
-    if modes - {"100644"}:
-        refuse.append(f"file modes {', '.join(sorted(modes - {'100644'}))}: links and executables are not accepted")
-    for path, (before, after) in files.items():
-        if CLOSED.match(path):
-            refuse.append(f"{path} belongs to the machinery")
-            continue
-        if not OPEN.fullmatch(path) or ".." in path:
-            refuse.append(f"{path} is not a place or a type of file the company works on")
-            continue
-        if after is None:
-            person.append(f"{path} is deleted or is not text")
-            continue
-        if path.startswith("noosbridge/data/") and not path.startswith("noosbridge/data/web/"):
-            person.append(f"{path} is data, which has its own way in")
-        fresh = list((Counter(after.split("\n")) - Counter((before or "").split("\n"))).elements())
-        added_lines += len(fresh)
-        text = "\n".join(fresh)
-        if SECRET.search(text):
-            refuse.append(f"{path} contains something that looks like a key")
-        if strange := {h.lower() for h in re.findall(r"//([\w-]+(?:\.[\w-]+)*\.[a-zA-Z]{2,})", text)} - known_hosts:
-            person.append(f"{path}: new web addresses: {', '.join(sorted(strange)[:5])}")
-        if path.endswith(".py"):
-            try:
-                more = powers(after) - powers(before or "")
-            except (SyntaxError, ValueError):
-                refuse.append(f"{path} is not valid Python")
-                continue
-            if more:
-                person.append(f"{path} uses {', '.join(sorted(more))}")
-        elif re.search(r"\.(?:js|html)$", path) and re.search(r"\b(?:fetch|eval|Function|import|XMLHttpRequest|WebSocket|sendBeacon|innerHTML|outerHTML|insertAdjacentHTML|cookie|localStorage)\b|\bsrc=|\bon\w+=", text):
-            person.append(f"{path} loads, stores or injects something new")
-    code = [p for p in files if p.startswith(("noosbridge/", "tools/", "site/")) and p.endswith((".py", ".js"))]
-    if needs_test and code and not any(p.startswith("tests/") for p in files):
-        person.append("the code changed and no test did")
-    if len(files) > LIMITS["files"] or added_lines > LIMITS["lines"]:
-        person.append(f"{len(files)} files and {added_lines} new lines are too much for one step")
-    return refuse, person
 
 
 # --- Git and GitHub ---
@@ -370,18 +249,31 @@ def providers_at(ref: str | None) -> dict[str, registry.Provider]:
     return {(slug := Path(n).stem): registry.parse(slug, text_at(ref, n)) for n in names.splitlines() if n.endswith(".yaml")}
 
 
-def apply(patch: Path) -> bool:
+def apply(patch: Path, sha: str | None = None) -> bool:
+    """Put a patch into the index only. The files stay those of main, so nothing of an unjudged change can be run or imported."""
     if not patch.is_file() or not patch.read_bytes().strip():
         return False
-    run("git", "apply", "--index", "--whitespace=nowarn", str(patch))
+    if sha is not None and hashlib.sha256(patch.read_bytes()).hexdigest() != sha:
+        raise SystemExit("refused: this is not the patch that was tested and reviewed")
+    run("git", "apply", "--cached", "--whitespace=nowarn", str(patch))
     return bool(run("git", "diff", "--cached", "--name-only"))
+
+
+def unpack(files) -> None:
+    """Bring files from the index to the disk."""
+    for path in files:
+        Path(path).unlink(missing_ok=True)
+        if run("git", "ls-files", "--", path):
+            run("git", "checkout-index", "--force", "--", path)
 
 
 def take(args) -> None:
     """Put the change of a role into the files, unless it touches the machinery that the next steps run."""
-    if apply(Path(args.patch)):
-        if closed := [f for f in staged()[0] if CLOSED.match(f)]:
+    if apply(Path(args.patch), args.sha):
+        files, modes = staged()
+        if closed := [f for f in files if rules.CLOSED.match(f)] or sorted(modes - {"100644"}):
             raise SystemExit(f"refused: {', '.join(closed)}")
+        unpack(files)
 
 
 def pick(args) -> None:
@@ -394,6 +286,8 @@ def pick(args) -> None:
         rank = min((ORDER.index(x) for x in labels if x in ORDER), default=None)
         if rank is None or labels & {STUCK, PERSON} or f"company/issue-{i['number']}" in begun:
             continue
+        if ours("--state", "all", "--head", f"company/issue-{i['number']}"):
+            continue  # somebody closed the change for it
         repo = os.environ["GITHUB_REPOSITORY"]
         full = gh("api", f"repos/{repo}/issues/{i['number']}")
         # Nobody can register a name with brackets, so this really is the planner. A label alone proves nothing.
@@ -412,7 +306,7 @@ def pick(args) -> None:
     output(issue=issue["number"], trusted=trusted)
 
 
-def finish(branch: str, title: str, body: str, person: list[str], labels: tuple[str, ...] = (), patience: int = 1200) -> bool:
+def finish(kind: str, branch: str, title: str, body: str, person: list[str], labels: tuple[str, ...] = (), patience: int = 1200) -> bool:
     """Commit the index to a branch, open the pull request and merge it when all tests pass and no rule asks for a person."""
     run("git", "config", "user.name", BOT[0])
     run("git", "config", "user.email", BOT[1])
@@ -424,11 +318,12 @@ def finish(branch: str, title: str, body: str, person: list[str], labels: tuple[
     if person:
         body += "\n\n**A person has to decide**, because:\n\n" + plain("\n".join(person))
     (WORK / "body.md").write_text(body, "utf-8")
-    if not gh("pr", "list", "--head", branch, "--state", "open", "--json", "number"):
+    if not ours("--state", "open", "--head", branch):
         run("gh", "pr", "create", "--base", "main", "--head", branch, "--title", title, "--body-file", str(WORK / "body.md"))
+    number = str(ours("--state", "open", "--head", branch)[0]["number"])
     for label in (*labels, *([PERSON] if person else [])):
         run("gh", "label", "create", label, "--force")
-        run("gh", "pr", "edit", branch, "--add-label", label)
+        run("gh", "pr", "edit", number, "--add-label", label)
     # A push with the workflow token starts no tests by itself, so they are started by hand on the same commit.
     run("gh", "workflow", "run", "tests.yml", "--ref", branch)
     if person:
@@ -437,12 +332,17 @@ def finish(branch: str, title: str, body: str, person: list[str], labels: tuple[
     print(f"tests of {head[:9]}: {state}")
     if state != "success":
         run("gh", "label", "create", PERSON, "--force")
-        run("gh", "pr", "edit", branch, "--add-label", PERSON)
-        run("gh", "pr", "comment", branch, "--body", f"The tests ended with: {state}. The company does not merge this.")
+        run("gh", "pr", "edit", number, "--add-label", PERSON)
+        run("gh", "pr", "comment", number, "--body", f"The tests ended with: {state}. The company does not merge this.")
         return False
-    run("gh", "pr", "merge", branch, "--squash", "--delete-branch", "--match-head-commit", head, "--subject", title, "--body", f"Merged by the company after the tests passed on {head}.")
+    # The last line is how the company knows its own changes later. No AI writes it.
+    run("gh", "pr", "merge", number, "--squash", "--delete-branch", "--match-head-commit", head, "--subject", title,
+        "--body", f"Merged by the company after the tests passed on {head}.\n\n{MARK}: {kind}")
     after_merge()
     return True
+
+
+MARK = "Company-Change"
 
 
 def tests_of(commit: str, patience: int) -> str:
@@ -469,19 +369,23 @@ def after_merge(released: bool = False) -> None:
 
 
 def publish_data(args) -> None:
-    if not apply(Path(args.patch)):
+    if not apply(Path(args.patch), args.sha):
         return print("nothing changed today")
     files, modes = staged()
-    if strange := [f for f in files if not re.fullmatch(re.escape(DATA) + r"[a-z0-9.-]+\.yaml", f)] or modes - {"100644"}:
+    if strange := [f for f in files if not re.fullmatch(re.escape(DATA) + r"[a-z0-9][a-z0-9.-]*\.yaml", f)] or sorted(modes - {"100644"}):
         raise SystemExit(f"refused: {strange}")
     old, new = providers_at("HEAD"), providers_at("")
     answer = json.loads(Path(args.review).read_text("utf-8")) if Path(args.review).is_file() else None
     entries = (answer or {}).get("entries", [])
     verdicts = {e["id"]: e["ok"] for e in entries}
     notes = Path(args.answer).read_text("utf-8") if Path(args.answer).is_file() else ""
+    today = json.loads(Path(args.today).read_text("utf-8"))
+    unpack(files)  # YAML in one folder, which is only read
     good, bad = [], {}  # each provider for itself, so that one doubt does not hold up the others
     for slug in sorted(Path(f).stem for f in files):
-        why = judge_data({s: p for s, p in old.items() if s == slug}, {s: p for s, p in new.items() if s == slug}, verdicts, candidates())
+        why = rules.judge_data({s: p for s, p in old.items() if s == slug}, {s: p for s, p in new.items() if s == slug}, verdicts, candidates(), LIMITS["entries_a_day"],
+                               {slug: files[f"{DATA}{slug}.yaml"]})
+        why += [] if slug in today else [f"{slug}: not part of today's work"]
         if slug in new:
             proof = subprocess.run([sys.executable, "tools/sunsets.py", "check", slug], capture_output=True, text=True, encoding="utf-8")
             why += (proof.stdout.strip().splitlines()[:-1] or ["the check failed"]) if proof.returncode else []
@@ -489,52 +393,64 @@ def publish_data(args) -> None:
             bad[slug] = why
         else:
             good.append(slug)
-    texts = {path: after for path, (_, after) in files.items()}
     start = run("git", "rev-parse", "HEAD").strip()
 
     def publish(slugs: list[str], branch: str, person: list[str]) -> bool:
         run("git", "switch", "--detach", "--discard-changes", start)
         for path in (f"{DATA}{slug}.yaml" for slug in slugs):
             Path(path).unlink(missing_ok=True)
-            if texts[path] is not None:
-                Path(path).write_text(texts[path], "utf-8", newline="")
+            if (after := files[path][1]) is not None:
+                Path(path).write_text(after, "utf-8", newline="")
             run("git", "add", path)
         doubts = "\n".join(f"{e['id']}: {e['why']}" for e in entries if not e["ok"] and e["id"].partition("/")[0] in slugs)
         body = (f"The daily look at the providers' pages changed: {', '.join(slugs)}.\n\n" + ("" if person else "Every quote was found again on its page just before this was opened.\n\n")
                 + f"What the data role says:\n\n{plain(notes)}\n" + (f"\nWhat the reviewer doubts:\n\n{plain(doubts)}\n" if doubts else ""))
-        return finish(branch, f"Record: {', '.join(slugs)[:60]}", body, person, ("record",))
+        return finish("data", branch, f"Record: {', '.join(slugs)[:60]}", body, person, ("record",))
     for slug, why in bad.items():
         publish([slug], f"company/data-{slug}", why)
-    output(merged=bool(good) and publish(good, f"company/data-day-{dt.date.today()}", []))
+    output(merged=bool(good) and publish(good, "company/data-day", []))
+
+
+def stuck(args) -> None:
+    """The company tried this issue and has nothing to show. Without the label it would try the same again every day."""
+    run("gh", "label", "create", STUCK, "--force", "--description", "The company tried and could not do it. Remove the label to try again")
+    run("gh", "issue", "edit", args.issue, "--add-label", STUCK)
+
+
+def own_source(module: str) -> str | None:
+    """Source of one of our modules, as it would be after the change in the index."""
+    return text_at("", f"noosbridge/{module}.py")
 
 
 def publish_code(args) -> None:
-    if not apply(Path(args.patch)):
-        run("gh", "label", "create", STUCK, "--force", "--description", "The company tried and changed nothing. Remove the label to try again")
-        run("gh", "issue", "edit", args.issue, "--add-label", STUCK)
-        return print("the engineer changed nothing")
+    if not apply(Path(args.patch), args.sha):
+        print("the engineer changed nothing")
+        return stuck(args)
     files, modes = staged()
-    known = {h.lower() for h in re.findall(r"//([\w-]+(?:\.[\w-]+)*\.[a-zA-Z]{2,})", run("git", "grep", "-hIoE", r"//[A-Za-z0-9._-]+", "HEAD"))}
-    refuse, person = judge_code(files, modes, known)
+    known = rules.addresses(run("git", "grep", "-hIoE", r"(https?:)?//[A-Za-z0-9._~/:-]+", "HEAD"))
+    refuse, person = rules.judge_code(files, modes, known, own_source, LIMITS["files"], LIMITS["lines"])
     if refuse:
-        raise SystemExit("refused:\n" + "\n".join(refuse))
+        print("refused:\n" + "\n".join(refuse))
+        return stuck(args)
     if args.trusted != "true":
         person.append("the task was written by somebody outside the team")
     review = json.loads(Path(args.review).read_text("utf-8")) if Path(args.review).is_file() else None
-    if not review or review["verdict"] != "pass":
+    if args.passed != "true":  # said by the reviewer's own job; the file is only for people to read
         person.append("the reviewer still sees a problem" if review else "there is no review")
     problems = "\n".join(f"- {p['file']}: {p['input']} -> {p['goes_wrong']}" for p in (review or {}).get("problems", []))
     title = gh("issue", "view", args.issue, "--json", "title")["title"]
     body = (f"Closes #{args.issue}\n\nWritten by an AI role, reviewed by a second one that did not see the first one's reasons.\n\n{plain(Path(args.answer).read_text('utf-8'))}\n"
             + (f"\nWhat the reviewer found last:\n\n{plain(problems)}\n" if problems else ""))
-    output(merged=finish(f"company/issue-{args.issue}", re.sub(r"[^\w .,:()/'-]", "", title)[:70].strip() or f"Issue {args.issue}", body, person))
+    output(merged=finish("code", f"company/issue-{args.issue}", re.sub(r"[^\w .,:()/'-]", "", title)[:70].strip() or f"Issue {args.issue}", body, person))
 
 
 def health(args) -> None:
     """After the tests failed on main: take back the newest code change of the company, if it is younger than two weeks, and let the engineer rest."""
-    log = run("git", "log", "--first-parent", "-n", "40", "--since=14 days ago", "--fixed-strings", f"--author={BOT[1]}", "--format=%H%x09%s", "HEAD").splitlines()
-    mine = [line.split("\t", 1) for line in log if not line.split("\t", 1)[1].startswith(("Record: ", "Take back: ", "Release "))]
-    mine = [c for c in mine if c[1] not in {line.split("Take back: ", 1)[1] for line in log if "Take back: " in line}]
+    log = run("git", "log", "--first-parent", "-n", "60", "--since=14 days ago", "--fixed-strings", f"--author={BOT[1]}",
+              f"--format=%H%x09%(trailers:key={MARK},valueonly,separator=%x20)%x09%s", "HEAD").splitlines()
+    changes = [line.split("\t", 2) for line in log]
+    back = {kind.removeprefix("revert ") for _, kind, _ in changes if kind.startswith("revert ")}
+    mine = [(commit, title) for commit, kind, title in changes if kind == "code" and commit not in back]
     WORK.mkdir(exist_ok=True)
     tail = Path(args.log).read_text("utf-8", "replace")[-3000:]
     run("gh", "label", "create", REST, "--force", "--description", "The engineer rests for a week. Close the issue to end it now")
@@ -545,50 +461,52 @@ def health(args) -> None:
         run("gh", "issue", "create", "--title", about, "--label", REST, "--body", f"{why}\n\n{plain(tail)}")
     if not mine:
         return
-    run("git", "config", "user.name", BOT[0])
-    run("git", "config", "user.email", BOT[1])
-    run("git", "revert", "--no-commit", commit)
-    run("git", "revert", "--quit")  # the change stays in the index, and git can switch to a branch again
-    finish(f"company/revert-{commit[:9]}", f"Take back: {title}", f"The tests fail on main. This takes back {commit}.", [])
+    # The change log stays out: releases have moved its lines since.
+    (WORK / "back.patch").write_bytes(subprocess.run(["git", "diff", "--binary", commit, f"{commit}^", "--", ".", ":(exclude)CHANGELOG.md"], check=True, capture_output=True).stdout)
+    run("git", "apply", "--index", "--3way", str(WORK / "back.patch"))
+    finish(f"revert {commit}", f"company/revert-{commit[:9]}", f"Take back: {title}", f"The tests fail on main. This takes back {commit}.", [])
 
 
 def release(args) -> None:
-    """A new version when users can notice something, main is healthy, and the newest code change is at least three days old."""
+    """A new version when the program is not the one people use any more, main is healthy, and the newest code is at least three days old."""
     text = Path("CHANGELOG.md").read_text("utf-8")
     m = re.search(r"(?ms)^## \[Unreleased\]\n(.*?)(?=^## \[)", text)
-    if not m or not m[1].strip():
+    notes = m[1].strip() if m else ""
+    differs = run("git", "diff", "--name-only", "refs/tags/v0", "HEAD", "--", *PROGRAM)
+    if not m or not differs:
         return print("nothing to release")
-    newest = int(run("git", "log", "-n", "1", "--format=%ct", "HEAD", "--", "noosbridge/*.py", "noosbridge/data/web", "action.yml") or 0)
-    if time.time() - newest < LIMITS["soak_days"] * 86400:
+    newest = run("git", "log", "-n", "1", f"--format=%ct %(trailers:key={MARK},valueonly,separator=%x20)", "HEAD", "--", *PROGRAM).strip()
+    if time.time() - int(newest.split()[0]) < LIMITS["soak_days"] * 86400 and " revert " not in newest:  # a mistake that was taken back goes out at once
         return print(f"the newest code is younger than {LIMITS['soak_days']} days")
     old = re.search(r'^version = "(\d+)\.(\d+)\.(\d+)"$', Path("pyproject.toml").read_text("utf-8"), re.M)
     major, minor, patch = map(int, old.groups())
-    new = f"{major}.{minor + 1}.0" if "### Added" in m[1] else f"{major}.{minor}.{patch + 1}"
+    new = f"{major}.{minor + 1}.0" if "### Added" in notes else f"{major}.{minor}.{patch + 1}"
+    more = "" if notes else "\n### Changed\n\n- Small fixes.\n"
     for path, before, after in (("pyproject.toml", old[0], f'version = "{new}"'), ("noosbridge/__init__.py", f'"{".".join(old.groups())}"', f'"{new}"'),
                                 ("uv.lock", f'name = "noosbridge"\n{old[0]}', f'name = "noosbridge"\nversion = "{new}"'),
-                                ("CHANGELOG.md", "## [Unreleased]\n", f"## [Unreleased]\n\n## [{new}] - {dt.date.today()}\n")):
+                                ("CHANGELOG.md", "## [Unreleased]\n", f"## [Unreleased]\n\n## [{new}] - {dt.date.today()}\n{more}")):
         content = Path(path).read_text("utf-8")
         assert content.count(before) == 1, path
-        Path(path).write_text(content.replace(before, after), "utf-8")
+        Path(path).write_text(content.replace(before, after), "utf-8", newline="\n")
         run("git", "add", path)
     WORK.mkdir(exist_ok=True)
-    if finish(f"company/release-{new}", f"Release {new}", f"Version {new}.\n\n{m[1].strip()}", []):
-        (WORK / "notes.md").write_text(m[1].strip(), "utf-8")
+    if finish("release", f"company/release-{new}", f"Release {new}", f"Version {new}.\n\n{notes}", []):
+        (WORK / "notes.md").write_text(notes or "Small fixes.", "utf-8")
         run("gh", "release", "create", f"v{new}", "--target", "main", "--title", f"v{new}", "--notes-file", str(WORK / "notes.md"))
         after_merge(released=True)
 
 
 def tidy(args) -> None:
     """Close what nobody decided for a month, so that the company does not get stuck when no person looks."""
-    for pr in gh("pr", "list", "--state", "open", "--label", PERSON, "--limit", "100", "--json", "number,createdAt,headRefName,isCrossRepository"):
+    for pr in ours("--state", "open", "--label", PERSON):
         age = dt.datetime.now(dt.UTC) - dt.datetime.fromisoformat(pr["createdAt"])
-        if pr["isCrossRepository"] or not pr["headRefName"].startswith("company/") or age < dt.timedelta(days=LIMITS["waiting_days"]):
+        if not pr["headRefName"].startswith("company/") or age < dt.timedelta(days=LIMITS["waiting_days"]):
             continue
         run("gh", "pr", "close", str(pr["number"]), "--delete-branch", "--comment", f"Nobody decided this in {LIMITS['waiting_days']} days, so the company closes it. Reopen it when you want it.")
         if m := re.fullmatch(r"company/issue-(\d+)", pr["headRefName"]):
             run("gh", "label", "create", STUCK, "--force")
             run("gh", "issue", "edit", m[1], "--add-label", STUCK)
-    for i in gh("issue", "list", "--label", REST, "--state", "open", "--json", "number,createdAt"):  # this runs only when main is healthy
+    for i in gh("issue", "list", "--label", REST, "--state", "open", "--json", "number,createdAt") if args.healthy == "true" else []:
         if dt.datetime.now(dt.UTC) - dt.datetime.fromisoformat(i["createdAt"]) >= dt.timedelta(days=LIMITS["rest_days"]):
             run("gh", "issue", "close", str(i["number"]), "--comment", "The tests pass again and the rest is over.")
 
@@ -685,13 +603,14 @@ def main() -> None:
     command("go", go, ("--code", flag))
     command("ask", ask, ("role", {"choices": list(ROLES)}), ("--prompt", need), ("--in", {"dest": "folder", "default": "."}), ("--out", need), ("--local", flag))
     command("data-task", data_task, ("--providers", {"type": int, "default": 6}), ("--tries", {"type": int, "default": 5}))
-    command("take", take, ("patch", {}))
+    command("take", take, ("patch", {}), ("--sha", {}))
     command("pick", pick)
-    command("publish-data", publish_data, ("--patch", need), ("--answer", need), ("--review", need))
-    command("publish-code", publish_code, ("--patch", need), ("--answer", need), ("--review", need), ("--issue", need), ("--trusted", need))
+    command("publish-data", publish_data, ("--patch", need), ("--sha", need), ("--answer", need), ("--review", need), ("--today", need))
+    command("publish-code", publish_code, ("--patch", need), ("--sha", need), ("--answer", need), ("--review", need), ("--passed", need), ("--issue", need), ("--trusted", need))
+    command("stuck", stuck, ("--issue", need))
     command("health", health, ("--log", need))
     command("release", release)
-    command("tidy", tidy)
+    command("tidy", tidy, ("--healthy", need))
     command("ideas", ideas)
     command("plan", plan, ("--answer", need))
     command("trial", trial, ("--usage", {"default": "usage"}))

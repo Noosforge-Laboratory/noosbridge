@@ -10,7 +10,7 @@ limits:
   waiting_days: 30      # nobody decided in this time: the change is closed, and the work goes on
   ideas: 5              # the planner adds none while so many tasks are open
   rest_days: 7          # the engineer rests this long after a change had to be taken back
-  entries_a_day: 25     # changed entries of the record in one go
+  entries_a_day: 25     # changed entries of one provider in one go
   files: 12             # size of one code change
   lines: 400
   soak_days: 3          # a release waits until the newest code is this old

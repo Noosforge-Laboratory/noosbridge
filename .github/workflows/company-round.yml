@@ -5,10 +5,14 @@ on:
     inputs:
       round: {type: string, required: true}
       from: {type: string, default: ""}  # the round this one repairs
+      from-patch: {type: string, default: ""}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: {required: false}  # the environment `company` holds it; the jobs below name that environment
     outputs:
       ran: {value: "${{ jobs.write.outputs.ran }}"}
+      rested: {value: "${{ jobs.write.outputs.rested }}"}
+      patch: {value: "${{ jobs.write.outputs.patch }}"}
+      passed: {value: "${{ jobs.review.outputs.passed }}"}
       good: {value: "${{ jobs.test.outputs.ok == 'true' && jobs.review.outputs.passed == 'true' }}"}
 permissions: {}
 jobs:
@@ -17,7 +21,7 @@ jobs:
     timeout-minutes: 45
     permissions: {contents: read}
     environment: {name: company, deployment: false}
-    outputs: {ran: "${{ steps.turn.outputs.ran }}"}
+    outputs: {ran: "${{ steps.turn.outputs.ran }}", rested: "${{ steps.turn.outputs.rested }}", patch: "${{ steps.turn.outputs.patch }}"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with: {persist-credentials: false}
@@ -27,13 +31,13 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with: {pattern: "*-${{ inputs.from }}", path: "${{ runner.temp }}/last"}
       - if: inputs.from != ''
-        env: {FROM: "${{ inputs.from }}"}
+        env: {FROM: "${{ inputs.from }}", SHA: "${{ inputs.from-patch }}"}
         run: |
-          python3 -m pip install -q --break-system-packages "PyYAML>=6.0.4"
+          python3 -m pip install -q --break-system-packages --require-hashes -r company/requirements.txt
           cd "$RUNNER_TEMP/last"
           { echo "# Tests"; cat "test-$FROM/tests.txt"; echo "# Review"; cat "review-$FROM/answer.json" || true; } > "$GITHUB_WORKSPACE/work/problems.md"
           cd "$GITHUB_WORKSPACE"
-          python3 company/engine.py take "$RUNNER_TEMP/last/write-$FROM/change.patch"
+          python3 company/engine.py take "$RUNNER_TEMP/last/write-$FROM/change.patch" --sha "$SHA"
       - id: turn
         uses: $/.github/actions/ai-turn
         with:
@@ -59,9 +63,10 @@ jobs:
       - id: test
         continue-on-error: true
         shell: bash
+        env: {SHA: "${{ needs.write.outputs.patch }}"}
         run: |
           set -o pipefail
-          python company/engine.py take "$RUNNER_TEMP/write/change.patch"
+          python company/engine.py take "$RUNNER_TEMP/write/change.patch" --sha "$SHA"
           python -m pip install -q ".[mcp]"
           python -m pytest -q 2>&1 | tail -n 150 | tee "$RUNNER_TEMP/out/tests.txt"
       - if: always()
@@ -89,10 +94,11 @@ jobs:
         with: {name: "test-${{ inputs.round }}", path: work}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with: {name: "write-${{ inputs.round }}", path: "${{ runner.temp }}/write"}
-      - run: |
+      - env: {SHA: "${{ needs.write.outputs.patch }}"}
+        run: |
           cp "$RUNNER_TEMP/write/change.patch" work/change.patch
-          python3 -m pip install -q --break-system-packages "PyYAML>=6.0.4"
-          python3 company/engine.py take work/change.patch
+          python3 -m pip install -q --break-system-packages --require-hashes -r company/requirements.txt
+          python3 company/engine.py take work/change.patch --sha "$SHA"
       - id: turn
         uses: $/.github/actions/ai-turn
         with: {role: reviewer, prompt: "Review work/change.patch.", token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", artifact: "review-${{ inputs.round }}"}

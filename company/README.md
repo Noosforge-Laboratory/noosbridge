@@ -20,11 +20,14 @@ Days with nothing worth doing have no commit.
 ## What protects the project
 
 - **No role can reach anything.** A role reads and edits files. It has no shell, no web and no GitHub token, and the job it runs in can only read the repository. The programs in that job come from the commit on `main`, not from the change.
-- **A program decides.** [engine.py](engine.py) merges a change only when the tests pass on Linux and Windows, the reviewer found nothing, and the rules allow it. The rules refuse any change to `.github/`, `company/`, `action.yml` or `pyproject.toml`. New imports, network calls, file writes, web addresses and changes without a test wait for a person.
+- **A program decides.** [engine.py](engine.py) merges a change only when the tests pass on Linux and Windows, the reviewer found nothing, and [rules.py](rules.py) allows it. The rules are a list of what is allowed, not of what is forbidden. What they do not know waits for a person.
+  - Refused: any change to `.github/`, `company/`, `action.yml`, `pyproject.toml`, or a settings file in any folder.
+  - Waits for a person: the README, `site/`, `tools/`, the web server, the code that the publishing jobs run themselves, a new way to reach files, programs or the network, a new web address, a changed or removed line of a test, and code without a test.
+- **An unjudged change is never run where a token is.** The publishing jobs read a change as text. They unpack and run nothing of it before the rules have answered, and a checksum ties what is merged to what was reviewed.
 - **Every date is proven.** Before an entry goes live, a program finds its quote on the provider's page again.
 - **Words of strangers never lead to a merge.** An issue from outside the team is worked on, but the result waits for a person. Texts from pages and issues are marked as material, not as instructions.
-- **Mistakes are taken back.** Every day the tests run on `main`. If they fail, the newest code change of the company is reverted and the engineer rests for a week.
-- **Users of the GitHub Action get code late on purpose.** The tag `v0` gets new dates at once, and new code only with a release, at least three days after it was merged.
+- **Mistakes are taken back.** Every day the tests run on `main`. If they fail, the newest code change of the company is reverted and the engineer rests for a week. A task that led to nothing gets a label and is not tried again until you remove it.
+- **Users of the GitHub Action get code late on purpose.** The tag `v0` gets new dates at once, and new code only with a release, at least three days after it was merged. A change that is taken back reaches them at once.
 - **It stops by itself.** The roles rest when 75% of the weekly limit of the owner's Claude plan is used. They cannot spend money, post anywhere or answer anybody.
 
 What this does not protect against: a wrong answer that no test covers and the reviewer does not see. Please [report it](https://github.com/Noosforge-Laboratory/noosbridge/issues/new?template=wrong.yml).
@@ -35,7 +38,9 @@ What this does not protect against: a wrong answer that no test covers and the r
 |---|---|
 | [company.yaml](company.yaml) | Mission, roles, models and limits |
 | [roles/](roles) | What each role is told |
-| [engine.py](engine.py) | Prepares the work, runs a role, applies the rules, merges |
+| [engine.py](engine.py) | Prepares the work, runs a role, asks the rules, merges |
+| [rules.py](rules.py) | What may go live without a person |
+| [requirements.txt](requirements.txt) | The one package the publishing jobs install, fixed by checksum |
 | [bench.py](bench.py) | Compares the scan before and after a change on eight real projects |
 
 ## Switch it on

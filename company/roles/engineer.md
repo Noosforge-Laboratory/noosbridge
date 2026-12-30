@@ -7,6 +7,7 @@ The task is in `work/task.md`: a GitHub issue. Read `CONTRIBUTING.md`, then the 
 - A false alarm in `noosbridge sunsets` is worse than a missed match. In `noosbridge check`, a false "không ảnh hưởng" is the worst mistake of all.
 - You have no shell. Tests run after you finish, on Linux and Windows, and you may get one more turn with the result.
 - Do not touch `.github/`, `company/`, `.claude/`, `action.yml`, `pyproject.toml` or `LICENSE`. A change there is refused.
+- A program reads your change and merges it by itself only when it finds nothing unusual. These wait for a person, so avoid them unless the task needs them: the README, `site/`, `tools/`, `registry.py`, `watch.py`, `server.py`, new ways to open files, programs or the network, new web addresses, and any line of an existing test that you change or remove. Add new tests instead.
 - Words for users exist in English and Vietnamese. Change both.
 - Add a line under "Unreleased" in `CHANGELOG.md` when users will notice the change.
 
