@@ -1,8 +1,9 @@
 """The data for the model "is something going to stop?". Every label was given by the people who wrote the text, none by an AI.
 
-train.jsonl      lines of change logs. Their authors put each line under a heading such as Removed, Deprecated, Added or Fixed
+train.jsonl      lines of change logs. Their authors put each line under a heading such as Removed, Deprecated, Added or Fixed.
+                 And release notes of Google Cloud until 2025, with the kind that Google gave them
 microsoft.jsonl  updates of Azure: does Microsoft's own list call it a retirement? Not used for training
-google.jsonl     release notes of Google Cloud with the kind that Google gave them. Not used for training
+google.jsonl     release notes of Google Cloud of 2026. Not used for training
 projects.jsonl   change logs of other projects than those in train.jsonl
 
 The texts are read when they are needed and are not kept in this repository.
@@ -16,23 +17,29 @@ import re
 import sys
 import time
 import urllib.request
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE, UNTIL = Path(__file__).parent, "2026-12-30"  # newer notices are not used, so that two models are measured on the same texts
 YES = {"deprecated", "deprecations", "deprecation", "deprecated features", "removed", "removals", "removal"}
 NO = {"added", "fixed", "fixes", "bug fixes", "bugfixes", "features", "new features", "feature", "changed", "security", "improved", "improvements", "enhancements", "performance improvements", "documentation"}
+MONTHS = {m: i for i, m in enumerate("January February March April May June July August September October November December".split(), 1)}
 HEADING = re.compile(r"#{2,5}\s*(?:[^\w#]*)?([\w ]+?)\W*$")
-GOOGLE = ("gcp", "service-mesh", "apigee", "kubernetes-engine", "config-connector", "pubsub", "dataflow", "dataproc", "spanner", "run", "storage", "looker", "vertex-ai", "appengine", "composer", "bigtable", "monitoring", "logging", "chronicle")
-KINDS = {"Deprecated": 1, "Feature": 0, "Fixed": 0, "Security": 0, "Issue": 0, "Libraries": 0}
+GOOGLE = """agent-builder alloydb apigee artifact-registry backup-disaster-recovery batch bigquery bigtable binary-authorization build certificate-manager chronicle composer compute contact-center/insights/docs
+container-optimized-os data-fusion dataflow dataform dataplex dataproc datastream deep-learning-vm deploy dialogflow document-ai endpoints eventarc filestore firestore functions generative-ai-app-builder healthcare-api iam
+identity-platform kms kubernetes-engine load-balancing logging looker memorystore/docs/redis migrate/virtual-machines/docs monitoring network-connectivity network-intelligence-center pubsub recaptcha run scheduler secret-manager
+security-command-center service-mesh spanner speech-to-text sql storage tasks text-to-speech tpu translate vertex-ai video-intelligence vision vmware-engine vpc workflows workstations""".split()
+LAST_YEAR = "2026-01-01"  # notes of Google before this day are learned, later ones are only for the test: a model has to know tomorrow's notices from yesterday's
+KINDS = {"deprecated": 1, "feature": 0, "fixed": 0, "security": 0, "issue": 0, "libraries": 0}  # changed, breaking and announcement can be both, so they are left out
+ENDS = re.compile(r"deprecat|sunset|end[ -]of[ -](?:life|support)|retir|discontinu|\bremov|shut ?down|shut down|turned down|no longer|\bstop", re.I)
 
 
-def fetch(url: str) -> str:
+def fetch(url: str, most: int = 4_000_000) -> str:
     for wait in (2, 8, 0):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; noosbridge)"}), timeout=20) as r:
-                return r.read(4_000_000).decode("utf-8", "replace")
+                return r.read(most).decode("utf-8", "replace")
         except OSError as e:
             if getattr(e, "code", 0) in (403, 404, 410):
                 return ""
@@ -77,18 +84,27 @@ def microsoft() -> list[dict]:
     return [{"text": f"{bare(x['title'])}. {bare(x['description'] or '')}", "label": int("Retirements" in (x.get("tags") or [])), "from": x["id"]} for _, x in sorted(found.items())]
 
 
-def google() -> list[dict]:
-    out = {}
-    with ThreadPoolExecutor(5) as pool:
-        feeds = pool.map(lambda n: fetch(f"https://cloud.google.com/feeds/{n}-release-notes.xml"), GOOGLE)
-    for entry in (e for feed in feeds for e in re.findall(r"<entry>.*?</entry>", feed, re.S)):
-        day, body = re.search(r"<updated>([\d-]{10})", entry), re.search(r"<content[^>]*>(.*?)</content>", entry, re.S)
-        if not day or not body or day[1] > UNTIL:
-            continue
-        for kind, part in re.findall(r"<h3>([^<]*)</h3>(.*?)(?=<h3>|$|\]\]>)", html.unescape(body[1]), re.S):
-            if kind in KINDS and len((t := bare(part)).split()) >= 4:
-                out.setdefault(t[:150], {"text": t[:1500], "label": KINDS[kind], "from": day[1]})
-    return list(out.values())
+def google() -> tuple[list[dict], list[dict]]:
+    """(to learn, for the test) from the release notes of Google Cloud, under CC BY 4.0. Google gave each note its kind."""
+    def page(name: str) -> str:
+        return fetch(f"https://docs.cloud.google.com/{name if '/docs' in name else name + '/docs'}/release-notes", 12_000_000)
+    old, new, alike = {}, {}, Counter()
+    with ThreadPoolExecutor(6) as pool:
+        pages = list(pool.map(page, GOOGLE))
+    for name, text in zip(GOOGLE, pages):
+        day = ""
+        for m in re.finditer(r'<h2 id="(\w+?)_(\d{1,2})_(\d{4})"|devsite-label-release-([a-z]+)">[^<]*</span>(.*?)</div>', text, re.S):
+            if m[1]:
+                day = f"{m[3]}-{MONTHS.get(m[1], 0):02}-{int(m[2]):02}"
+            elif m[4] in KINDS and "2000" < day <= UNTIL and len((t := bare(m[5])).split()) >= 4:
+                part = old if day < LAST_YEAR else new
+                alike[id(part), shape := re.sub(r"\d+", "0", t)[:60]] += 1
+                if alike[id(part), shape] <= 4:  # some notes come every month with another number
+                    part.setdefault(t[:150], {"text": t[:1500], "label": KINDS[m[4]], "from": f"{name} {day}"})
+    print(f"google: {sum(bool(x) for x in pages)} of {len(GOOGLE)} pages", file=sys.stderr)
+    # The pages of a provider are read line by line, so the model also learns from single sentences that speak of an end.
+    parts = [{**r, "text": s} for r in old.values() for s in re.split(r"(?<=[.!?:]) +(?=[A-Z])", r["text"]) if s != r["text"] and ENDS.search(s) and len(s.split()) >= 4]
+    return [*old.values(), *parts], list(new.values())
 
 
 def main() -> None:
@@ -97,13 +113,14 @@ def main() -> None:
         texts = pool.map(lambda p: fetch(f"https://raw.githubusercontent.com/{p[0]}/{p[1]}/CHANGELOG.md"), projects)
         rows = {p[0]: changes(p[0], t) for p, t in zip(projects, texts)}
     held = {name for name in rows if int(hashlib.sha256(name.lower().encode()).hexdigest(), 16) % 5 == 0}  # one project in five is only for the test
-    files = {"train": [r for n, some in rows.items() if n not in held for r in some], "projects": [r for n in sorted(held) for r in rows[n]], "microsoft": microsoft(), "google": google()}
+    learn, later = google()
+    files = {"train": [r for n, some in rows.items() if n not in held for r in some] + learn, "projects": [r for n in sorted(held) for r in rows[n]], "microsoft": microsoft(), "google": later}
     out = Path(os.environ["MODEL_DATA"])
     for name, some in files.items():
         (out / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in some), "utf-8")
         print(f"{name}: {len(some)} texts, {sum(r['label'] for r in some)} with yes", file=sys.stderr)
     used = [f"{name} {commit} {license}" for name, commit, license in projects if rows[name] and name not in held]
-    (out / "sources.txt").write_text("Change logs that the model was trained on: project, commit, license\n\n" + "\n".join(used) + "\n", "utf-8")
+    (out / "sources.txt").write_text("Release notes of Google Cloud until 2025, https://docs.cloud.google.com/release-notes, by Google, CC BY 4.0. Marks and links were removed, and long notes were cut.\n\nChange logs that the model was trained on: project, commit, license\n\n" + "\n".join(used) + "\n", "utf-8")
 
 
 if __name__ == "__main__":
