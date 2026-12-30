@@ -318,6 +318,7 @@ def _end(gaps: list[tuple[str, str]]) -> int:
 def status(root: Path) -> dict:
     """What a company does now, as far as this account may see it."""
     company, repo = config.load(root), repository(root)
+    lines = {x.branch for x in company.work.values()}
     out = {"name": company.name, "mission": company.mission, "repository": repo, "on": None, "lines": []}
     variables = _gh("api", f"repos/{repo}/actions/variables") if repo else None
     if variables is not None:
@@ -333,6 +334,8 @@ def status(root: Path) -> dict:
             "waiting": [{k: p[k] for k in ("number", "title", "url")} for p in mine if p["state"] == "OPEN"],
             "merged": sum(p["state"] == "MERGED" for p in mine), "closed_by_a_person": sum(p["state"] == "CLOSED" for p in mine),
             "stuck": next((i["url"] for i in issues if i["title"] == f"Stuck: {line.name}"), None)})
+    # Changes of other roles in the same project, such as those of a company that brings an engine of its own.
+    out["others"] = [{k: p[k] for k in ("number", "title", "url")} for p in changes if p["state"] == "OPEN" and not p["isCrossRepository"] and p["headRefName"].startswith("company/") and p["headRefName"] not in lines]
     return out
 
 
@@ -342,6 +345,8 @@ def show(args) -> int:
         print(json.dumps(data, ensure_ascii=False, indent=2))
         return 0
     print(f"{data['name']}: {'GitHub does not say whether it is on' if data['on'] is None else 'on' if data['on'] else 'off'}" + (f", until {data['until']}" if data.get("until") else ""))
+    for p in data["others"]:
+        print(f"  open: {p['title']}  {p['url']}")
     for x in data["lines"]:
         last = x["last_run"]
         print(f"\n{x['name']}  ({'may go live alone' if x['alone'] else 'waits for you'}, {x['schedule_utc']} UTC)\n  last run: " + (f"{last['createdAt'][:16].replace('T', ' ')} {last['conclusion'] or last['status']}  {last['url']}" if last else "none"))

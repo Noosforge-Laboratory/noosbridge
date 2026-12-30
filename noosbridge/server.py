@@ -19,6 +19,7 @@ from importlib import resources
 import yaml
 
 from . import InputError, customers, notice, report, rules, vendors
+from .company import panel
 from .names import normalise, slug
 
 HOST = "127.0.0.1"
@@ -31,6 +32,9 @@ STATIC = {
     "/app.js": ("app.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
     "/icon.svg": ("icon.svg", "image/svg+xml"),
+    "/company": ("company.html", "text/html"),
+    "/company.js": ("company.js", "text/javascript"),
+    "/company.css": ("company.css", "text/css"),
     "/sample/thong-bao.yaml": ("sample/thong-bao.yaml", "text/plain"),
     "/sample/khach.csv": ("sample/khach.csv", "text/csv"),
 }
@@ -195,6 +199,7 @@ def api_file(meta: dict, raw: bytes) -> dict:
 
 
 API = {"/api/open": api_open, "/api/columns": api_columns, "/api/review": api_review, "/api/file": api_file}
+API |= {path: lambda meta, raw, answer=answer: answer(meta) for path, answer in panel.API.items()}
 
 
 class Server(ThreadingHTTPServer):

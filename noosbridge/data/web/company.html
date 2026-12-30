@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoosBridge</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="company.css">
+<script src="company.js" defer></script>
+</head>
+<body class="panel">
+<a class="skip" href="#main" data-t="skip"></a>
+<header>
+  <div>
+    <h1 data-t="title"></h1>
+    <p data-t="lead"></p>
+  </div>
+  <div class="buttons">
+    <a class="button" href="/" data-t="notices"></a>
+    <button type="button" id="language"></button>
+  </div>
+</header>
+<noscript><p class="banner">Trang này cần JavaScript để chạy. This page needs JavaScript.</p></noscript>
+<div class="columns">
+  <nav aria-labelledby="list-title">
+    <h2 id="list-title" data-t="companies"></h2>
+    <ul id="list"></ul>
+    <details id="add-box">
+      <summary data-t="add"></summary>
+      <form id="add" novalidate>
+        <div class="field"><label for="folder" data-t="folder"></label><input id="folder" type="text" autocomplete="off" spellcheck="false" aria-describedby="add-error"></div>
+        <p id="add-error" class="error" role="alert"></p>
+        <button data-t="addNow"></button>
+      </form>
+    </details>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<p id="live" class="sr" role="status"></p>
+</body>
+</html>
