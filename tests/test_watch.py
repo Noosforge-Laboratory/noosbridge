@@ -3,6 +3,7 @@ import datetime as dt
 import gzip
 import http.server
 import json
+import socket
 import threading
 import time
 
@@ -302,6 +303,29 @@ def test_send_timeouts(server, monkeypatch):
     release.set()
     with pytest.raises(Unreadable, match="kết nối hỏng|không trả lời"):  # Windows chờ thay vì từ chối ngay
         watch._send("http://127.0.0.1:1/", {})
+
+
+def test_slow_headers_cannot_hold_the_run(monkeypatch):
+    """Mỗi byte đến đúng hạn, nhưng cả phần đầu trả lời thì mãi không xong."""
+    monkeypatch.setattr(watch, "TOTAL_TIME", 0.5)
+    stop = threading.Event()
+
+    def drip(listener):
+        with listener.accept()[0] as c:
+            c.sendall(b"HTTP/1.1 200 OK\r\nX: ")
+            for _ in range(100):  # 5 giây, để khi lỗi quay lại thì bài này hỏng chứ không treo
+                if stop.wait(0.05):
+                    break
+                c.sendall(b"a")
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        slow = threading.Thread(target=drip, args=(listener,), daemon=True)
+        slow.start()
+        began = time.monotonic()
+        with pytest.raises(Unreadable, match="chưa xong"):
+            watch._send(f"http://127.0.0.1:{listener.getsockname()[1]}/", {})
+        assert time.monotonic() - began < 3
+        stop.set()
+        slow.join(5)
 
 
 # --- Tách chữ và so sánh ---

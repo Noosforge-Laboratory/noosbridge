@@ -203,15 +203,24 @@ def _host_regex(host: str) -> re.Pattern:
     return re.compile(rf"{body}(?![\w-])(?!\.[\w-])(?!@)(?!:[^\s/@\"'`]{{0,200}}@)", re.IGNORECASE)
 
 
-def _tidy(raw: str) -> str:
-    """Đường dẫn an toàn để in: bỏ mã nằm trong chỗ chèn biến, che đoạn giống khoá."""
+def _like_secret(part: str) -> bool:
+    """Số hoặc mã dài, hay chữ và số xen kẽ nhiều lần như aB3xK9mQ2p."""
+    return bool(re.search(r"\d{8,}|[0-9a-fA-F]{16,}", part) or (len(part) >= 20 and re.search(r"\d", part))
+                or (len(part) >= 10 and len(re.findall(r"[A-Za-z]\d", part)) >= 3))
+
+
+def _tidy(raw: str, public=frozenset()) -> str:
+    """Đường dẫn an toàn để in: bỏ mã nằm trong chỗ chèn biến, che đoạn giống khoá.
+
+    public: các đoạn có sẵn trong tài liệu API. Chúng không phải khoá, và nếu che thì sẽ sót chỗ gọi bị ảnh hưởng.
+    """
     path = re.sub(HOLE, "{}", raw.replace("\\/", "/"))
     path = re.split(r"%(?:3f|23|26|3d|40)", path, flags=re.IGNORECASE)[0].rstrip(".:!*")
     parts = []
     for part in path.split("/"):
         if re.fullmatch(r":[A-Za-z_]\w*", part):
             part = "{}"
-        elif re.search(r"\d{8,}|[0-9a-fA-F]{16,}", part) or (len(part) >= 20 and re.search(r"\d", part)):
+        elif part not in public and _like_secret(part):
             part = "{…}"
         parts.append(part)
     return clean("/".join(parts))
@@ -225,6 +234,7 @@ class Scanner:
         self.changes, self.owner = changes, owner
         self.lone: dict[tuple, list[dict]] = {}  # cùng một đường dẫn lặp lại nhiều lần trong mã
         self.words = {s for r in changes.routes for s in r.path if "{" not in s} if changes else set()
+        self.public = self.words.union(*changes.bases) if changes else set()
 
     def project(self, root: Path) -> Project:
         found = Project(clean(root.resolve().name or root), clean(root))
@@ -267,7 +277,7 @@ class Scanner:
                     continue
                 taken.add(m.end())
                 rest = AFTER_HOST.match(text, m.end())
-                usage = Usage(target.vendors, target.name, target.host, _tidy(rest[1]) or None, file, 0)
+                usage = Usage(target.vendors, target.name, target.host, _tidy(rest[1], self.public) or None, file, 0)
                 if target.limit:
                     hits = self._judge(usage, target.limit, bool(JOINED.match(text, rest.end())), scheme and scheme[1].lower())
                     usage.changes = [{**c, "match": MAYBE if target.limit == MAYBE else level} for level, c in hits]
@@ -305,7 +315,7 @@ class Scanner:
         if not any(w in text for w in self.words):
             return
         for m in LONE_PATH.finditer(text):
-            path = _tidy(m[2])
+            path = _tidy(m[2], self.public)
             if host := HOST_IN_PATH.match(path):
                 if re.fullmatch(r"(?:\{\})+(?::(?:\d+|\{\}))?", host[1]):
                     path = path[host.end():]

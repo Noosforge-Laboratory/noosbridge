@@ -84,6 +84,8 @@ def test_host_boundaries(text):
     ("/hook/${key('BIMAT')}", "/hook/{}"),
     ("/hook/a1B2c3D4e5F6g7H8i9J0k", "/hook/{…}"),
     ("/bot123456:AAbbCCddEEff/send", "/{…}/send"),
+    ("/hook/aB3xK9mQ2pL7", "/hook/{…}"),
+    ("/oauth2/v2/s3-upload/2024-01/getOrderV2List", "/oauth2/v2/s3-upload/2024-01/getOrderV2List"),
     ("/users/0901234567", "/users/{…}"),
     ("/a%3Fkey=BIMAT", "/a"),
     ("/a;s=BIMAT", "/a"),
@@ -91,6 +93,15 @@ def test_host_boundaries(text):
 ])
 def test_paths_are_safe_to_print(raw, path):
     assert find(f"`https://api.x.vn{raw}`")[0].path == path
+
+
+def test_published_path_is_not_masked_as_a_secret(changes):
+    """Che đoạn này thì lời gọi bị ảnh hưởng sẽ không được báo."""
+    path = "/lay-danh-sach-don-hang-v2"
+    td = changes(path, server="https://api.x.vn/cong-ket-noi-doi-tac-2024")
+    assert hits(f'"https://api.x.vn/cong-ket-noi-doi-tac-2024{path}"', td) == [("api.x.vn", f"/cong-ket-noi-doi-tac-2024{path}", MATCH)]
+    assert hits(f'get("{path}")', td) == [(None, path, MAYBE)]
+    assert find('"https://api.x.vn/lay-danh-sach-don-hang-v3"', td)[0].path == "/{…}"
 
 
 @pytest.mark.parametrize("text, expected", [

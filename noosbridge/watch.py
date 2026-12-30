@@ -13,6 +13,7 @@ import http.client
 import io
 import json
 import os
+import queue
 import re
 import shlex
 import socket
@@ -20,6 +21,7 @@ import ssl
 import string
 import sys
 import tempfile
+import threading
 import time
 import unicodedata
 import urllib.error
@@ -103,7 +105,28 @@ def _headers(message) -> dict[str, str]:
 
 
 def _send(url: str, headers: dict[str, str]) -> Reply:
-    """Một yêu cầu, một trả lời. Chỉ gọi qua Web, nơi kiểm tra https và giữ nhịp."""
+    """Một yêu cầu, một trả lời, trong TOTAL_TIME giây. Chỉ gọi qua Web, nơi kiểm tra https và giữ nhịp.
+
+    Chạy ở luồng riêng vì TIMEOUT tính lại sau mỗi byte: máy chủ nhỏ giọt phần đầu trả lời có thể giữ cả lượt xem mãi mãi.
+    """
+    done = queue.SimpleQueue()
+
+    def work():
+        try:
+            done.put(_fetch(url, headers))
+        except BaseException as e:
+            done.put(e)
+    threading.Thread(target=work, daemon=True).start()
+    try:
+        got = done.get(timeout=TOTAL_TIME)
+    except queue.Empty:
+        raise Unreadable(f"tải quá {TOTAL_TIME} giây chưa xong") from None
+    if isinstance(got, BaseException):
+        raise got
+    return got
+
+
+def _fetch(url: str, headers: dict[str, str]) -> Reply:
     stop = time.monotonic() + TOTAL_TIME
     try:
         with _OPENER.open(urllib.request.Request(url, headers=headers), timeout=TIMEOUT) as r:
