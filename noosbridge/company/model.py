@@ -101,7 +101,10 @@ def gather(plan: Plan, root: Path, out: Path) -> dict[str, list[dict]]:
         words[0] = sys.executable
     env = {k: v for k, v in os.environ.items() if not re.search(r"TOKEN|SECRET|KEY|PASSWORD|COMPANY_TOOLS", k)} | {"MODEL_DATA": str(out.resolve()), "PYTHONUTF8": "1"}
     env.pop("PYTHONPATH", None)
-    done = subprocess.run(words, cwd=root, env=env, stdin=subprocess.DEVNULL, timeout=1500, stdout=2)  # what it prints is for people, and not one of the problems
+    try:
+        done = subprocess.run(words, cwd=root, env=env, stdin=subprocess.DEVNULL, timeout=1500, stdout=2)  # what it prints is for people, and not one of the problems
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise InputError(f"the command for the data did not run: {e}") from None
     if done.returncode:
         raise InputError(f"the command for the data ended with {done.returncode}")
     return read(plan, out)
@@ -113,8 +116,11 @@ def read(plan: Plan, out: Path) -> dict[str, list[dict]]:
         path = out / f"{name}.jsonl"
         if not path.is_file():
             raise InputError(f"the command for the data wrote no {name}.jsonl")
-        rows = [json.loads(x) for x in path.read_text("utf-8").splitlines() if x.strip()]
-        if not all(isinstance(r.get("text"), str) and r["text"].strip() and r.get("label") in (0, 1) for r in rows) or len({r["label"] for r in rows}) != 2:
+        try:
+            rows = [json.loads(x) for x in path.read_text("utf-8").split("\n") if x.strip()]  # splitlines() would also cut at signs that JSON allows inside of a text
+        except ValueError as e:
+            raise InputError(f"{name}.jsonl is not readable: {e}") from None
+        if not all(isinstance(r, dict) and isinstance(r.get("text"), str) and r["text"].strip() and r.get("label") in (0, 1) for r in rows) or len({r["label"] for r in rows}) != 2:
             raise InputError(f'{name}.jsonl needs lines such as {{"text": "...", "label": 0}}, and both labels')
         found[name] = rows
     # A text that is in a test must not be learned by heart.

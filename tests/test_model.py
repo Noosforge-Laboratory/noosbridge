@@ -64,7 +64,7 @@ for name, some in rows.items():
     assert "2 texts for training were double or in a test" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("name, text, reason", [("second", None, "wrote no second.jsonl"), ("first", '{"text": "a", "label": 1}\n', "both labels"), ("train", '{"text": "", "label": 1}\n{"text": "b", "label": 0}\n', "needs lines such as"),
+@pytest.mark.parametrize("name, text, reason", [("second", None, "wrote no second.jsonl"), ("first", "{", "first.jsonl is not readable"), ("first", "1\n2\n", "needs lines such as"), ("first", '{"text": "a", "label": 1}\n', "both labels"), ("train", '{"text": "", "label": 1}\n{"text": "b", "label": 0}\n', "needs lines such as"),
                                                  ("train", '{"text": "a", "label": 0.7}\n{"text": "b", "label": 0}\n', "needs lines such as")])
 def test_data_that_is_no_data(folder, tmp_path, name, text, reason):
     for x in ("train", "first", "second"):
@@ -72,6 +72,17 @@ def test_data_that_is_no_data(folder, tmp_path, name, text, reason):
     (tmp_path / f"{name}.jsonl").write_text(text, "utf-8") if text else (tmp_path / f"{name}.jsonl").unlink()
     with pytest.raises(InputError, match=reason):
         model.read(model.load(folder()), tmp_path)
+
+
+def test_a_text_may_hold_every_sign(folder, tmp_path):
+    for x in ("train", "first", "second"):
+        (tmp_path / f"{x}.jsonl").write_text(json.dumps({"text": f"{x} a\u2028b\x85c", "label": 1}, ensure_ascii=False) + f'\r\n{{"text": "{x}", "label": 0}}\n', "utf-8", newline="")
+    assert model.read(model.load(folder()), tmp_path)["train"][0]["text"] == "train a\u2028b\x85c"
+
+
+def test_a_program_that_is_not_there(folder, tmp_path):
+    with pytest.raises(InputError, match="did not run"):
+        model.gather(model.load(folder({"data": "no-such-program-here"})), tmp_path, tmp_path / "out")
 
 
 def test_a_broken_program_for_the_data_is_loud(folder, tmp_path):
