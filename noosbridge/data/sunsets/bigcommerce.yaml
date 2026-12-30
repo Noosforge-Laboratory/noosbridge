@@ -1,0 +1,26 @@
+name: BigCommerce
+category: commerce
+homepage: https://docs.bigcommerce.com
+pages:
+  - https://docs.bigcommerce.com/changelog
+ignore:
+  - the old Bambora domains are retired
+  - "2038-01-19"
+sunsets:
+  - id: storefront-token-server-to-server
+    title: Storefront API tokens used from a server
+    kind: feature
+    date: 2027-03-31
+    quote: "will continue supporting server-to-server requests until March 31, 2027"
+    source: https://docs.bigcommerce.com/changelog
+    instead: Private tokens
+    note: Applies to tokens created on or before June 30, 2026. Newer ones do not work from a server. Browser use is not affected.
+    checked: 2026-12-30
+  - id: v2-shipping-quotes-query-parameters
+    title: Query parameters on the V2 order shipping quotes endpoints
+    kind: feature
+    date: 2027-01-19
+    quote: "Starting January 19, 2027, the V2 Orders API endpoints that list shipping quotes"
+    source: https://docs.bigcommerce.com/changelog
+    note: Only requests with a query parameter, such as page or limit, fail. They then return 400 Bad Request.
+    checked: 2026-12-30

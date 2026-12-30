@@ -1,0 +1,215 @@
+/* A station shows its departures twice, and so does this page: the yellow printed timetable in light mode, the black board in dark mode.
+   White paper is always the provider's own words or something you can type in. Fonts: Archivo at 85% width, cut down by site/assets.py. */
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC,U+2190-2193,U+2212}
+@font-face{font-family:Archivo;src:url(fonts/archivo-vietnamese.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-323,U+1EA0-1EF9,U+20AB}
+
+:root{color-scheme:light dark;
+--page:#ffd91a;--ink:#14130f;--mute:#5a4c00;--rule:#c39f00;--heavy:#14130f;--head:#14130f;--on-head:#ffd91a;--title:#14130f;
+--paper:#fffdf3;--on-paper:#14130f;--paper-mute:#5f5a48;--mark:#ffe96b;--hover:#ffe769;
+--flap:transparent;--fold:none;
+--last:#b00020;--on-last:#fff;--board:#14130f;--on-board:#ffd91a;--sched:transparent;--on-sched:#14130f;--edge:#14130f;--urgent:#a3001c}
+@media(prefers-color-scheme:dark){:root{
+--page:#0e0f0f;--ink:#f2f0e6;--mute:#a9a798;--rule:#2b2d2b;--heavy:#ffd91a;--head:#0e0f0f;--on-head:#ffd91a;--title:#ffd91a;
+--paper:#1f2120;--on-paper:#f2f0e6;--paper-mute:#b3b1a2;--mark:#5a4b00;--hover:#191b1a;
+--flap:#1d1f1e;--fold:linear-gradient(#0e0f0f,#0e0f0f) 0/3px 3px no-repeat,linear-gradient(#0e0f0f,#0e0f0f) 100%/3px 3px no-repeat,linear-gradient(rgb(255 255 255/.085) 50%,transparent 0);
+--last:#d3271b;--on-last:#fff;--board:#ffd91a;--on-board:#14130f;--sched:#1d1f1e;--on-sched:#f2f0e6;--edge:#8d8c80;--urgent:#ff8d7d}}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:4rem;scrollbar-color:var(--ink) var(--page)}
+body{margin:0 auto;max-width:80rem;padding:0 clamp(1rem,3vw,2.5rem) 3rem;background:var(--page);color:var(--ink);font:400 1.0625rem/1.5 Archivo,"Archivo Narrow","Helvetica Neue",Arial,sans-serif;font-kerning:normal;word-spacing:.05em}
+h1,h2,h3,p,ul,dl,dd,figure,blockquote,fieldset{margin:0;padding:0}
+ul{list-style:none}
+h1,h2,h3{line-height:1.15;text-wrap:balance}
+h1,h2,p,dd{overflow-wrap:anywhere}
+h2{font-size:1.5rem;letter-spacing:-.01em}
+h3{font-size:1.0625rem}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+code{font:.9em/1.5 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;overflow-wrap:anywhere}
+.name{white-space:nowrap}
+::selection{background:var(--ink);color:var(--page)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main:focus{outline:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:1rem;top:-5rem;z-index:3;padding:.6rem 1rem;background:var(--ink);color:var(--page)}
+.skip:focus{top:.5rem}
+@media(scripting:none){.js{display:none!important}}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1.5rem;padding:.75rem 0}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;text-decoration:none}
+.brand img{display:block}
+nav{display:flex;flex-wrap:wrap;gap:0 1.35rem}
+nav a{padding:.4rem 0;text-decoration-color:transparent}
+nav a:hover,nav [aria-current]{text-decoration-color:currentColor;text-decoration-thickness:2px}
+
+/* The head of the timetable */
+.mast{display:grid;grid-template-columns:auto minmax(18rem,34rem);justify-content:space-between;align-items:end;gap:1rem 3rem;padding:.5rem 0 1.1rem;border-bottom:6px solid var(--heavy)}
+h1{color:var(--title);font-size:clamp(3rem,8.4vw,6rem);line-height:.92;letter-spacing:-.035em;font-weight:700}
+.lead{font-size:1.25rem;line-height:1.35;text-wrap:pretty}
+.facts{display:flex;flex-wrap:wrap;gap:0 1.4rem;margin-top:.5rem;font-variant-numeric:tabular-nums;color:var(--mute)}
+.small{grid-template-columns:minmax(0,1fr) minmax(18rem,34rem)}
+.small h1{font-size:clamp(2.5rem,6vw,4.25rem)}
+
+/* The one command */
+.check{display:grid;grid-template-columns:minmax(16rem,1fr) minmax(0,auto);align-items:center;gap:.6rem 1.5rem;padding:1rem 0}
+.check h2{font-size:1.1875rem}
+.copy{display:flex;background:var(--paper);color:var(--on-paper);min-width:0}
+.copy code{flex:1;min-width:0;padding:.75rem .9rem;font-size:.8125rem;white-space:pre-wrap}
+button{font:inherit;font-weight:700;color:var(--page);background:var(--ink);border:0;border-radius:0;padding:.55rem 1rem;min-height:2.75rem;cursor:pointer}
+button:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:2px}
+.copy button{flex:none;min-width:5.5rem}
+
+/* Filters. The states double as the key to the board */
+.filters{display:grid;grid-template-columns:minmax(14rem,2fr) 1fr 1fr;gap:.75rem 1rem;padding:1rem 0 0;border-top:1px solid var(--heavy)}
+.field{display:grid;gap:.2rem;font-weight:700;font-size:.9375rem;min-width:0}
+input[type=search],select{width:100%;min-width:0;height:2.75rem;padding:0 .7rem;font:inherit;font-weight:400;font-size:1.0625rem;color:var(--on-paper);background-color:var(--paper);border:1px solid var(--edge);border-radius:0}
+select{appearance:none;padding-right:2.2rem;background-image:linear-gradient(45deg,transparent 50%,currentColor 0),linear-gradient(-45deg,transparent 50%,currentColor 0);background-size:.4rem .4rem;background-position:right 1.1rem top 55%,right .76rem top 55%;background-repeat:no-repeat;text-overflow:ellipsis}
+::placeholder{color:var(--paper-mute);opacity:1}
+fieldset{grid-column:1/-1;border:0;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem 1rem}
+fieldset:not([data-states="4"]){grid-template-columns:repeat(3,1fr)}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+fieldset label{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.7rem;padding:.4rem .7rem .4rem .4rem;border:1px solid var(--rule);cursor:pointer;line-height:1.2}
+fieldset label:hover{border-color:var(--edge)}
+fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+fieldset label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+fieldset label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+fieldset b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.means{color:var(--mute);font-size:.9375rem}
+
+/* A state on its flap: the word is always there, colour only helps */
+.state span{display:inline-block;min-width:7.4rem;padding:.36rem .55rem .24rem;text-align:center;text-transform:uppercase;font-weight:700;font-size:.875rem;line-height:1.35;letter-spacing:.03em;white-space:nowrap;background:var(--fold),var(--sched);color:var(--on-sched);box-shadow:inset 0 0 0 1px var(--edge)}
+[data-s=last-call] .state span{background:var(--fold),var(--last);color:var(--on-last);box-shadow:none}
+[data-s=boarding] .state span{background:var(--fold),var(--board);color:var(--on-board);box-shadow:none}
+[data-s=departed] .state span{background:var(--fold),var(--flap);color:var(--mute);box-shadow:inset 0 0 0 1px var(--rule)}
+/* Past their day but maybe still answering, so not faded: a broken edge for support that ended, a double one for another version */
+[data-s=unsupported] .state span{box-shadow:none;outline:1px dashed var(--edge);outline-offset:-1px}
+[data-s=replaced] .state span{box-shadow:none;outline:3px double var(--edge);outline-offset:-3px}
+
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem 2rem;padding:.9rem 0 .5rem;font-variant-numeric:tabular-nums}
+.bar p:last-child,.foot p:last-child{display:flex;flex-wrap:wrap;gap:0 1.1rem}
+
+/* The board */
+.board{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.board thead th{position:sticky;top:0;z-index:1;padding:.5rem .75rem;background:var(--head);color:var(--on-head);text-align:left;font-size:.9375rem;font-weight:700}
+.board td,.board tbody th{padding:.35rem .75rem;height:2.9rem;border-bottom:1px solid var(--rule);text-align:left;font-weight:400;line-height:1.25}
+.board tr>:last-child{text-align:right;padding-right:0;width:1%}
+.board thead tr>:last-child{padding-right:.75rem}
+.board tr>:first-child{width:1%;white-space:nowrap;padding-left:0}
+.board thead tr>:first-child{padding-left:.75rem}
+.board tbody th a{display:block;padding:.3rem 0;font-size:1.1875rem;font-weight:700;text-decoration-color:transparent;overflow-wrap:anywhere}
+.board tbody tr:hover>*{background:var(--hover)}
+.board tbody tr:hover a{text-decoration-color:currentColor}
+.board .month>*{border-top:2px solid var(--heavy)}
+time{display:inline-block;padding:.28rem .75rem .22rem;min-width:7.6rem;background:var(--fold),var(--flap);white-space:nowrap}
+.left{white-space:nowrap}
+.board [data-e] .left{max-width:12.5rem;white-space:normal;text-wrap:balance}
+.left b{font-size:1.25rem}
+.board tr>:nth-child(4){text-align:right}
+[data-s=last-call] .left b{color:var(--urgent)}
+.board [data-s=departed] :is(td,th,a){color:var(--mute)}
+.board [data-s=departed] a{font-weight:400}
+.more{display:block;width:100%;margin-top:1rem;font-size:1.125rem}
+.none{padding:2rem 0;font-size:1.25rem}
+.none button{margin-top:1rem;font-size:1.0625rem}
+
+/* A slot turns only when what it shows changes: first the upper half of the new text, then the flap falls */
+@media(prefers-reduced-motion:no-preference){
+.turn>*{animation:turn .26s cubic-bezier(.3,0,.2,1) both;animation-delay:calc(var(--slot)*10ms)}
+@keyframes turn{0%{clip-path:inset(0 0 100%);transform:perspective(40rem) rotateX(-50deg)}35%{clip-path:inset(0 0 50%);transform:none}50%{clip-path:inset(0 0 50%)}100%{clip-path:inset(0);transform:none}}
+button,fieldset label{transition:box-shadow .12s ease-out}
+}
+
+/* Below the board, and the smaller pages */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:.75rem 3rem;margin-top:3.5rem;padding-top:1rem;border-top:2px solid var(--heavy)}
+.about p{max-width:68ch}
+.about>div:not(.copy)>*+*{margin-top:1rem}
+.mast+.about{margin-top:.5rem;border-top:0}
+.proof{background:var(--paper);color:var(--on-paper);padding:1rem 1.15rem;max-width:52rem}
+.proof blockquote{font-size:1.25rem;line-height:1.4;overflow-wrap:anywhere}
+.proof mark{background:var(--mark);color:inherit;padding:.05em .15em;font-weight:700;white-space:nowrap}
+.proof figcaption{margin-top:.45rem;color:var(--paper-mute);font-size:.9375rem;overflow-wrap:anywhere}
+.proof figcaption p{color:var(--on-paper);margin-top:.35rem}
+.proof figcaption a{color:var(--on-paper);margin-right:.75rem}
+.providers{columns:3 13rem;column-gap:2.5rem}
+.providers>div{break-inside:avoid;padding-bottom:1.25rem}
+.providers li{font-variant-numeric:tabular-nums;color:var(--mute)}
+.providers li a{color:var(--ink)}
+.providers a{display:inline-block;padding:.15rem 0}
+.pages li{overflow-wrap:anywhere}
+.fields>div{display:grid;grid-template-columns:minmax(9rem,15rem) minmax(0,1fr);gap:.1rem 1.5rem;padding:.5rem 0;border-bottom:1px solid var(--rule)}
+.fields dt{overflow-wrap:anywhere;font-weight:700}
+
+.stop{display:grid;grid-template-columns:12.5rem minmax(0,1fr);gap:1rem 2rem;padding:1.6rem 0;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.stop:first-child{border-top:2px solid var(--heavy)}
+.stop:target{outline:3px solid var(--ink);outline-offset:.75rem;border-color:transparent}
+.stop time{font-size:1.375rem;font-weight:700;padding-block:.2rem}
+:root .stop time{padding-inline:var(--pad,0)}
+.stop .left{margin:.25rem 0 .7rem;white-space:normal;text-wrap:balance}
+.stop h2 a{text-decoration-color:transparent}
+.stop h2 a:hover{text-decoration-color:currentColor}
+.stop .proof{margin:.7rem 0 .8rem}
+.stop dl{display:grid;gap:.3rem}
+.stop dl>div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:0 1rem}
+.stop dt{color:var(--mute)}
+.stop dd ul{display:flex;flex-wrap:wrap;gap:.1rem 1.1rem}
+
+.foot{margin-top:4rem;padding-top:1rem;border-top:6px solid var(--heavy);display:flex;flex-wrap:wrap;gap:.25rem 3rem;justify-content:space-between}
+.lost div>div+div{margin-top:1.5rem}
+
+@media(prefers-color-scheme:dark){:root{--pad:.6rem}.board td,.board tbody th{border-color:var(--rule)}}
+
+@media(max-width:60rem){
+.mast,.check,.about{grid-template-columns:minmax(0,1fr)}
+.filters{grid-template-columns:1fr 1fr}
+.find{grid-column:1/-1}
+fieldset,fieldset:not([data-states="4"]){grid-template-columns:1fr 1fr;gap:.5rem}
+}
+@media(max-width:46rem){
+.about{margin-top:2.5rem}
+#main{display:flex;flex-direction:column;reading-flow:flex-visual}
+/* The next departures come first on a phone; the command, which a phone cannot run, comes after them */
+.check,.about{order:1}
+.check{margin-top:2rem;border-top:1px solid var(--heavy)}
+.top{padding:.6rem 0 .3rem}
+h1{font-size:clamp(2.75rem,15.4vw,6rem)}
+.field>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+nav{gap:0 1rem;font-size:1rem}
+nav a:first-child{display:none}
+.mast{padding-bottom:.8rem;gap:.6rem;border-bottom-width:4px}
+.check .copy code{white-space:nowrap;overflow-x:auto}
+.filters{gap:.5rem;padding-top:.8rem;border-top:0}
+select{font-size:1rem;padding:0 1.7rem 0 .5rem;background-position:right .9rem top 55%,right .56rem top 55%}
+.bar{padding:.7rem 0 .2rem}
+.lead{font-size:1.125rem}
+fieldset label{grid-template-columns:1fr auto;gap:.1rem .5rem;padding:.3rem .55rem .3rem .3rem}
+fieldset .state{grid-column:1/-1}
+fieldset .state span{display:block;min-width:0!important}
+.means{padding-left:.25rem;font-size:.875rem}
+/* In Vietnamese the state itself already says it */
+html:lang(vi) .means{display:none}
+html:lang(vi) fieldset .state{grid-column:auto}
+/* Each row becomes three lines: day and state, what stops, who and how long */
+.board,.board tbody{display:block}
+.board thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.board tbody tr{display:grid;grid-template-columns:minmax(0,1fr) fit-content(64%);align-items:center;padding:.7rem 0 .75rem;border-bottom:1px solid var(--rule)}
+.board tbody tr>*{height:auto;width:auto!important;padding:0!important;border:0!important}
+.board tbody tr.month{border-top:2px solid var(--heavy)}
+.board tbody th{grid-column:1/-1;order:1}
+.board tbody th a{padding:.4rem 0 .2rem}
+.board tbody td:nth-child(3){order:2;padding-right:1rem!important}
+.board tbody .left{order:3;text-align:right}
+.state{order:0}
+time{min-width:0;padding-inline:var(--pad,0)}
+.stop{grid-template-columns:minmax(0,1fr)}
+.stop .when{display:grid;grid-template-columns:1fr auto;align-items:center}
+.stop time{justify-self:start}
+.stop .left{margin:0;order:1}
+.stop dl>div{grid-template-columns:6.4rem minmax(0,1fr)}
+.fields>div{grid-template-columns:minmax(0,1fr)}
+.providers{columns:2;column-gap:1.25rem}
+.foot{display:block}
+.foot p+p{margin-top:.75rem}
+}
+@media print{.js,.more,.check,nav,.skip{display:none!important}body{print-color-adjust:exact}}
+@media(forced-colors:active){.state span{border:1px solid}fieldset label:has(:checked){outline:3px solid Highlight}}

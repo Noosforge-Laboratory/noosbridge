@@ -1,0 +1,80 @@
+name: Together AI
+category: ai
+homepage: https://www.together.ai
+pages:
+  - https://docs.together.ai/docs/deprecations
+sunsets:
+  - id: serverless-media-models
+    title: FLUX, Stable Diffusion XL, Veo, other image and video models, and Qwen API models
+    kind: model
+    date: 2027-01-04
+    quote: "2027-01-04 | black-forest-labs/FLUX.1.1-pro"
+    source: https://docs.together.ai/docs/deprecations
+    note: Applies to serverless inference on Together only.
+    find:
+      tokens:
+        - Qwen/Qwen3.8-Flash
+        - Qwen/Qwen4-Max
+        - Qwen/Qwen3.7-Max
+        - Qwen/Qwen3.7-Plus
+        - Qwen/Qwen3.6-Plus
+        - Wan-AI/wan2.7-t2v
+        - Wan-AI/wan2.7-i2v
+        - Wan-AI/wan2.7-r2v
+        - Wan-AI/wan2.7-videoedit
+        - alibaba/happyhorse-1.1-t2v
+        - alibaba/happyhorse-1.1-i2v
+        - alibaba/happyhorse-1.1-r2v
+        - alibaba/happyhorse-1.0-t2v
+        - alibaba/happyhorse-1.0-i2v
+        - alibaba/happyhorse-1.0-r2v
+        - HappyHorse/HappyHorse-1.0-T2V
+        - HappyHorse/HappyHorse-1.0-I2V
+        - alibaba/happyhorse-1.0-video-edit
+        - black-forest-labs/FLUX.1.1-pro
+        - black-forest-labs/FLUX.1-kontext-pro
+        - black-forest-labs/FLUX.1-kontext-max
+        - black-forest-labs/FLUX.2-max
+        - black-forest-labs/FLUX-3
+        - black-forest-labs/FLUX.2-pro
+        - black-forest-labs/FLUX.2-flex
+        - black-forest-labs/FLUX.2-dev
+        - google/gemini-3-pro-image
+        - google/flash-image-3.1
+        - google/flash-image-3.1-lite
+        - google/flash-image-2.5
+        - openai/gpt-image-2
+        - openai/gpt-image-1.5
+        - Qwen/Qwen-Image
+        - Qwen/Qwen-Image-2.0
+        - Qwen/Qwen-Image-2.0-Pro
+        - ByteDance/Seedream-5.0-lite
+        - ByteDance-Seed/Seedream-4.0
+        - ByteDance-Seed/Seedream-3.0
+        - ideogram/ideogram-4.0
+        - ideogram/ideogram-3.0
+        - prunaai/p-image-ideogram
+        - Rundiffusion/Juggernaut-Lightning-Flux
+        - RunDiffusion/Juggernaut-pro-flux
+        - stabilityai/stable-diffusion-xl-base-1.0
+        - Wan-AI/Wan2.6-image
+        - google/veo-3.1
+        - google/veo-3.1-lite
+        - ByteDance/Seedance-2.5
+        - ByteDance/Seedance-2.0
+        - ByteDance/Seedance-1.0-pro
+        - ByteDance/Seedance-1.0-lite
+        - MiniMaxAI/MiniMax-H3
+        - minimax/hailuo-02
+        - minimax/video-01-director
+        - pixverse/pixverse-v6
+        - pixverse/pixverse-v5.6
+        - pixverse/pixverse-v5
+        - prunaai/p-video-animate
+        - prunaai/p-video-replace
+        - vidu/vidu-q3
+        - vidu/vidu-q3-turbo
+        - vidu/vidu-q1
+        - cartesia/sonic-3
+      context: [api.together.xyz, api.together.ai, TOGETHER_API_KEY, "from together import", together-ai]
+    checked: 2026-12-30

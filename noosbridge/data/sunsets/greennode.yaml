@@ -1,0 +1,15 @@
+name: GreenNode (VNG Cloud)
+category: ai
+homepage: https://greennode.ai
+country: VN
+pages:
+  - https://docs.greennode.ai/ai-stack/release-notes
+sunsets:
+  - id: maas-old-catalog
+    title: MaaS models that are not in the catalog of August 2026
+    kind: model
+    date: 2026-09-02
+    quote: "until September 2, 2026 before old-model requests start returning errors"
+    source: https://docs.greennode.ai/ai-stack/release-notes
+    note: Only models missing from the new catalog are concerned. GreenNode does not list their names on this page.
+    checked: 2026-12-30

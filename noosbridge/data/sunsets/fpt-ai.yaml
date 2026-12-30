@@ -1,0 +1,59 @@
+name: FPT AI Inference
+category: ai
+homepage: https://marketplace.fptcloud.com/en
+country: VN
+pages:
+  - https://ai-docs.fptcloud.com/fpt-ai-inference/fpt-ai-inference/tutorials/model-deprecations.md
+sunsets:
+  - id: saola4-medium
+    title: SaoLa4-medium
+    kind: model
+    date: 2026-05-29
+    quote: "SaoLa4-medium</td><td>29/05/2026"
+    source: https://ai-docs.fptcloud.com/fpt-ai-inference/fpt-ai-inference/tutorials/model-deprecations.md
+    instead: Qwen3.6-27B
+    find:
+      tokens: [SaoLa4-medium]
+    checked: 2026-12-30
+  - id: saola4-small
+    title: SaoLa4-small
+    kind: model
+    date: 2026-05-29
+    quote: "SaoLa4-small</td><td>29/05/2026"
+    source: https://ai-docs.fptcloud.com/fpt-ai-inference/fpt-ai-inference/tutorials/model-deprecations.md
+    note: The replacement on FPT's list, SaoLa3.1-medium, was itself switched off on July 31, 2026.
+    find:
+      tokens: [SaoLa4-small]
+    checked: 2026-12-30
+  - id: fpt-ai-kie-v1.7
+    title: FPT.AI-KIE-v1.7 (document extraction)
+    kind: model
+    date: 2026-06-05
+    quote: "FPT.AI-KIE-v1.7</td><td>05/06/2026"
+    source: https://ai-docs.fptcloud.com/fpt-ai-inference/fpt-ai-inference/tutorials/model-deprecations.md
+    instead: gemma-4-26B-A4B-it
+    find:
+      tokens: [FPT.AI-KIE-v1.7]
+    checked: 2026-12-30
+  - id: qwen3-32b
+    title: Qwen3-32B and SaoLa-Llama3.1-planner on FPT AI Inference
+    kind: model
+    date: 2026-07-06
+    quote: "Qwen3-32B</td><td>6/7/2026"
+    source: https://ai-docs.fptcloud.com/fpt-ai-inference/fpt-ai-inference/tutorials/model-deprecations.md
+    note: Qwen3-32B stops only at FPT. Other providers set their own dates.
+    find:
+      tokens: [Qwen3-32B, SaoLa-Llama3.1-planner]
+      context: [fptcloud]
+    checked: 2026-12-30
+  - id: glm-5.1
+    title: GLM-5.1 and SaoLa3.1-medium on FPT AI Inference
+    kind: model
+    date: 2026-07-31
+    quote: "GLM-5.1</td><td>31/07/2026"
+    source: https://ai-docs.fptcloud.com/fpt-ai-inference/fpt-ai-inference/tutorials/model-deprecations.md
+    note: GLM-5.1 stops only at FPT. Other providers set their own dates.
+    find:
+      tokens: [GLM-5.1, SaoLa3.1-medium]
+      context: [fptcloud]
+    checked: 2026-12-30

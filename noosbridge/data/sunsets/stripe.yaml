@@ -1,0 +1,48 @@
+name: Stripe
+category: payments
+homepage: https://stripe.com
+pages:
+  - https://docs.stripe.com/terminal/references/sdk-versioning.md
+sunsets:
+  - id: terminal-sdk-1-to-3
+    title: Terminal iOS and Android SDK 1.x, 2.x and 3.x
+    kind: sdk
+    date: 2027-01
+    quote: "3.x.x | September 2023 | | October 2025 | January 2027"
+    source: https://docs.stripe.com/terminal/references/sdk-versioning.md
+    instead: Terminal SDK 4.0.0 or later
+    note: From then on these versions cannot connect to card readers or take payments.
+    checked: 2026-12-30
+  - id: terminal-react-native-beta-23
+    title: Terminal React Native SDK 0.0.1-beta.23 and earlier
+    kind: sdk
+    date: 2027-01
+    quote: "0.0.1-beta.14 to 0.0.1-beta.23 | 3.x.x | 3.x.x | January 2027"
+    source: https://docs.stripe.com/terminal/references/sdk-versioning.md
+    instead: Terminal React Native SDK 6.0.0 or later
+    note: The scan looks for the first and last of these versions only, so check the ones in between by hand.
+    find:
+      tokens: [0.0.1-beta.13, 0.0.1-beta.14, 0.0.1-beta.23]
+      context: [stripe-terminal-react-native]
+    checked: 2026-12-30
+  - id: terminal-sdk-4
+    title: Terminal iOS and Android SDK 4.x
+    kind: sdk
+    date: 2027-10
+    quote: "4.x.x | October 2024 | October 2025 | October 2026 | October 2027"
+    source: https://docs.stripe.com/terminal/references/sdk-versioning.md
+    instead: Terminal SDK 5.0.0 or later
+    note: From then on this version cannot connect to card readers or take payments.
+    checked: 2026-12-30
+  - id: terminal-react-native-beta-28
+    title: Terminal React Native SDK 0.0.1-beta.24 to 0.0.1-beta.28
+    kind: sdk
+    date: 2027-10
+    quote: "0.0.1-beta.24 to 0.0.1-beta.28 | 4.x.x | 4.x.x | October 2027"
+    source: https://docs.stripe.com/terminal/references/sdk-versioning.md
+    instead: Terminal React Native SDK 6.0.0 or later
+    note: The scan looks for the first and last of these versions only, so check the ones in between by hand.
+    find:
+      tokens: [0.0.1-beta.24, 0.0.1-beta.28]
+      context: [stripe-terminal-react-native]
+    checked: 2026-12-30

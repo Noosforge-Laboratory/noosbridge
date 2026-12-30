@@ -1,0 +1,41 @@
+name: Kakao
+category: social
+homepage: https://developers.kakao.com
+pages:
+  - https://devtalk.kakao.com/c/notice/108
+ignore:
+  - "2027년 4월 2일(금) 제공 종료됩니다. 종료에 앞서 2027년 1월 2일(토)부터 신규 이용을 중단" # Daum Search closes to new users; both dates are pinned so a changed end date still shows
+  - 신규 제휴 신청을 2027년 1월 24일(일)부터 중단  # the bot API only closes to new partners
+sunsets:
+  - id: shipping-address-v1
+    title: Retrieve shipping address API v1
+    kind: endpoint
+    date: 2027-04-06
+    quote: "Retrieve shipping address API v1 end of support: April 6, 2027 (Tue)"
+    source: https://devtalk.kakao.com/t/api-v2-v1-shipping-address-api-v2-release-and-v1-end-of-support/151885
+    instead: Retrieve shipping address API v2 (/v2/user/shipping_address)
+    note: v2 returns one address, not the whole list.
+    find:
+      urls: [kapi.kakao.com/v1/user/shipping_addresses, /v1/user/shipping_addresses]
+      context: [kakao]
+    checked: 2026-12-30
+  - id: daum-search
+    title: Daum Search API (web, video, image, blog, book, cafe)
+    kind: api
+    date: 2027-04-02
+    quote: "API end of service: April 2, 2027 (Fri) 00:00"
+    source: https://devtalk.kakao.com/t/daum-api-daum-search-api-new-usage-suspension-and-end-of-service/152877
+    note: From January 2, 2027 only apps that called it in the six months before can still use it.
+    find:
+      urls: [dapi.kakao.com/v2/search, dapi.kakao.com/v3/search/book]
+    checked: 2026-12-30
+  - id: javascript-sdk-1.43.6
+    title: JavaScript SDK 1.43.6 and below
+    kind: sdk
+    date: 2026-12-31
+    effect: unsupported
+    quote: "version 1.43.6 and below is scheduled to end support on December 31, 2026"
+    source: https://devtalk.kakao.com/t/javascript-sdk-1-43-6-end-of-support-for-javascript-sdk-version-1-43-6-and-below/149873
+    instead: JavaScript SDK v2, or 1.44.0 when moving to v2 is difficult
+    note: After this day Kakao Login and API calls made through these versions fail.
+    checked: 2026-12-30

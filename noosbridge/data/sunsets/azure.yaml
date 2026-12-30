@@ -1,0 +1,107 @@
+name: Microsoft Azure
+category: cloud
+homepage: https://azure.microsoft.com
+pages:
+  - https://learn.microsoft.com/en-us/azure/key-vault/general/control-plane-api-retirement
+  - https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement
+  - https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/whats-new
+ignore:
+  - Existing blueprint assignments
+  - Phase 3
+  - postponed the retirement
+  - Phase 4 (retired, January 31, 2027)
+  - Preview, retiring Jan 31, 2027
+sunsets:
+  - id: document-intelligence-v3.0
+    title: Document Intelligence (Form Recognizer) REST API v3.0 (2022-08-31)
+    kind: version
+    date: 2029-03-30
+    effect: unsupported
+    quote: "REST API 2022-08-31 v3.0 reaches end of support on March 30, 2029"
+    source: https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/whats-new
+    instead: Version 2024-11-30 (v4.0)
+    find:
+      tokens: ["2022-08-31"]
+      context: [formrecognizer]
+    checked: 2026-12-30
+  - id: bing-maps-enterprise
+    title: Bing Maps for Enterprise, REST services and map controls
+    kind: api
+    date: 2028-06-30
+    quote: "scheduled to retire and shut down on June 30, 2028"
+    source: https://learn.microsoft.com/en-us/azure/azure-maps/migrate-bing-maps-overview
+    instead: Azure Maps
+    note: Free (Basic) accounts have already been switched off.
+    find:
+      urls: ["*.virtualearth.net"]
+    checked: 2026-12-30
+  - id: document-intelligence-v2.1
+    title: Document Intelligence (Form Recognizer) REST API v2.1
+    kind: version
+    date: 2027-09-15
+    effect: unsupported
+    quote: "Document Intelligence REST API v2.1 reaches end of support on September 15, 2027"
+    source: https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/whats-new
+    instead: Version 2024-11-30 (v4.0)
+    find:
+      urls: [/formrecognizer/v2.1]
+      context: [cognitiveservices.azure.com, api.cognitive.microsoft.com, Ocp-Apim-Subscription-Key]
+    checked: 2026-12-30
+  - id: sql-rest-2014-04-01
+    title: Azure SQL Database REST API version 2014-04-01
+    kind: version
+    date: 2027-06-30
+    quote: "extending the retirement date by one year to 30 June 2027"
+    source: https://learn.microsoft.com/en-us/rest/api/sql/retirement
+    checked: 2026-12-30
+  - id: key-vault-preview-2024-2026
+    title: Key Vault management API, preview versions from 2024-04-01 to 2026-06-01
+    kind: version
+    date: 2027-06-27
+    quote: "June 27, 2027 | 2024-04-01-preview, 2024-12-01-preview, 2026-03-01-preview, 2026-06-01-preview"
+    source: https://learn.microsoft.com/en-us/azure/key-vault/general/control-plane-api-retirement
+    instead: The latest stable version
+    note: Only versions that end in -preview. The retirement of stable versions has been postponed.
+    checked: 2026-12-30
+  - id: key-vault-preview-2021-2023
+    title: Key Vault management API, preview versions from 2021-06-01 to 2023-08-01
+    kind: version
+    date: 2027-04-27
+    quote: "April 27, 2027 | 2021-06-01-preview, 2021-11-01-preview, 2022-02-01-preview, 2023-08-01-preview"
+    source: https://learn.microsoft.com/en-us/azure/key-vault/general/control-plane-api-retirement
+    instead: The latest stable version
+    note: Only versions that end in -preview. The retirement of stable versions has been postponed.
+    checked: 2026-12-30
+  - id: front-door-classic
+    title: Azure Front Door (classic)
+    kind: api
+    date: 2027-03-31
+    quote: "Azure Front Door (classic) retires on March 31, 2027"
+    source: https://learn.microsoft.com/en-us/azure/frontdoor/classic-overview
+    instead: Azure Front Door Standard or Premium
+    checked: 2026-12-30
+  - id: content-moderator
+    title: Azure Content Moderator
+    kind: api
+    date: 2027-03-15
+    quote: "deprecated as of February 2024 and will be retired on March 15, 2027"
+    source: https://learn.microsoft.com/en-us/azure/ai-services/content-moderator/overview
+    instead: Azure AI Content Safety
+    checked: 2026-12-30
+  - id: key-vault-preview-2014-2021
+    title: Key Vault management API, preview versions from 2014-12-19 to 2021-04-01
+    kind: version
+    date: 2027-02-28
+    quote: "February 28, 2027 | 2014-12-19-preview, 2018-02-14-preview, 2020-04-01-preview, 2021-04-01-preview"
+    source: https://learn.microsoft.com/en-us/azure/key-vault/general/control-plane-api-retirement
+    instead: The latest stable version
+    note: Only versions that end in -preview. The retirement of stable versions has been postponed.
+    checked: 2026-12-30
+  - id: blueprints
+    title: Azure Blueprints and its API
+    kind: api
+    date: 2027-01-31
+    quote: "January 31, 2027 | Azure Blueprints is retired. The API no longer responds"
+    source: https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement
+    note: Definitions, versions and assignments that nobody exported are deleted on that day.
+    checked: 2026-12-30

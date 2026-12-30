@@ -1,0 +1,18 @@
+name: Nhanh.vn
+category: commerce
+homepage: https://nhanh.vn
+country: VN
+pages:
+  - https://developers.nhanh.group/v2/
+  - https://developers.nhanh.group/app/changelog/
+sunsets:
+  - id: open-api-v2
+    title: Open API v2.0
+    kind: version
+    date: 2026-11-30
+    quote: "API v2.0 đã ngừng hỗ trợ từ sau ngày 30/11/2026"
+    source: https://developers.nhanh.group/app/access-token/
+    instead: Open API v3.0
+    find:
+      urls: [pos.open.nhanh.vn/api/oauth/access_token]
+    checked: 2026-12-30

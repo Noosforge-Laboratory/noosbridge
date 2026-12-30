@@ -1,0 +1,16 @@
+name: Asana
+category: business
+homepage: https://asana.com
+pages:
+  - https://forum.asana.com/c/forum-en/api/api-changelog/204
+sunsets:
+  - id: mcp-v1
+    title: MCP server V1 (mcp.asana.com/sse)
+    kind: endpoint
+    date: 2026-08-05
+    quote: "Update: Extended to Wed 5 Aug 2026"
+    source: https://forum.asana.com/t/new-v2-mcp-server-now-generally-available/1122647
+    instead: https://mcp.asana.com/v2/mcp
+    find:
+      urls: [mcp.asana.com/sse]
+    checked: 2026-12-30

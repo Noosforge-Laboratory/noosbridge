@@ -1,0 +1,47 @@
+name: Microsoft 365 and Graph
+category: business
+homepage: https://learn.microsoft.com/en-us/graph/
+pages:
+  - https://learn.microsoft.com/en-us/graph/whats-new-overview
+  - https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/deprecation-of-ews-exchange-online
+ignore:
+  - enumeration type
+sunsets:
+  - id: ews-exchange-online
+    title: Exchange Web Services (EWS) in Exchange Online
+    kind: api
+    date: 2027-04
+    quote: "April 2027: EWS is fully disabled"
+    source: https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/deprecation-of-ews-exchange-online
+    instead: Microsoft Graph
+    note: Organizations are switched off step by step since October 2026. Exchange Server is not concerned.
+    find:
+      urls: [outlook.office365.com/EWS, outlook.office365.com/ews]
+    checked: 2026-12-30
+  - id: defender-advanced-hunting
+    title: Advanced hunting APIs of Microsoft Defender on api.security.microsoft.com
+    kind: endpoint
+    date: 2027-02-01
+    quote: "older APIs are now retired and will stop returning data on February 1, 2027"
+    source: https://learn.microsoft.com/en-us/graph/api/resources/security-api-overview?view=graph-rest-1.0
+    instead: runHuntingQuery in Microsoft Graph
+    find:
+      urls: [api.security.microsoft.com/api/advancedhunting, api.security.microsoft.com/api/advancedqueries]
+    checked: 2026-12-30
+  - id: graph-call-delegation
+    title: Microsoft Graph call delegation APIs for Teams (beta)
+    kind: api
+    date: 2026-12-31
+    quote: "beta are deprecated and will stop returning data on December 31, 2026"
+    source: https://learn.microsoft.com/en-us/graph/api/resources/calldelegation-api-overview?view=graph-rest-beta
+    checked: 2026-12-30
+  - id: graph-security-alerts
+    title: Microsoft Graph legacy security alerts API (/security/alerts)
+    kind: endpoint
+    date: 2026-10-15
+    quote: "legacy alerts API is deprecated and will be retired on October 15, 2026"
+    source: https://learn.microsoft.com/en-us/graph/api/alert-list
+    instead: The alerts and incidents API (/security/alerts_v2)
+    find:
+      urls: [graph.microsoft.com/v1.0/security/alerts, graph.microsoft.com/beta/security/alerts]
+    checked: 2026-12-30

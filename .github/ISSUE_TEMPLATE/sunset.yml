@@ -1,0 +1,21 @@
+name: Something stops / API ngừng
+description: Report an API, version or model with a published stop date. Báo một API, phiên bản hoặc model có ngày ngừng.
+labels: [record]
+body:
+  - type: input
+    id: what
+    attributes: {label: What stops / Thứ sắp ngừng, placeholder: "Example API v2"}
+    validations: {required: true}
+  - type: input
+    id: date
+    attributes: {label: Date / Ngày, placeholder: "2027-06-30"}
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes:
+      label: The provider's own page that says so / Trang của chính hãng ghi ngày này
+      description: Public pages only, no news sites. Chỉ nhận trang công khai của hãng, không nhận trang tin.
+    validations: {required: true}
+  - type: textarea
+    id: code
+    attributes: {label: How it looks in code / Trong mã trông thế nào, placeholder: "https://api.example.com/v2/orders"}

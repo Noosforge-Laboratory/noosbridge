@@ -1,0 +1,89 @@
+name: company-week
+on:
+  schedule: [{cron: "23 23 * * 0"}]  # Monday 06:23 in Vietnam
+  workflow_dispatch:
+permissions: {}
+concurrency: {group: company-week}
+jobs:
+  numbers:
+    if: github.repository == 'Noosforge-Laboratory/noosbridge' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: read, issues: read, pull-requests: read, actions: read}
+    outputs: {go: "${{ steps.go.outputs.go }}", room: "${{ steps.ideas.outputs.room }}"}
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install -q --require-hashes -r company/requirements.txt
+      - id: go
+        run: python company/engine.py go
+        env: {COMPANY: "${{ vars.COMPANY }}", COMPANY_UNTIL: "${{ vars.COMPANY_UNTIL }}"}
+      - if: steps.go.outputs.go == 'true'
+        run: |
+          since=$(date -d '7 days ago' +%F)
+          for flow in company-data company-code; do
+            for id in $(gh run list --workflow "$flow.yml" --created ">=$since" --limit 30 --json databaseId --jq '.[].databaseId'); do
+              gh run download "$id" --dir "usage/$id" 2> /dev/null || true
+            done
+          done
+          python company/engine.py week --usage usage
+      - id: ideas
+        if: steps.go.outputs.go == 'true'
+        run: python company/engine.py ideas
+      - if: steps.go.outputs.go == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with: {name: work, path: work, retention-days: 14}
+  write:
+    needs: numbers
+    if: needs.numbers.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: read}
+    environment: {name: company, deployment: false}
+    outputs: {ran: "${{ steps.turn.outputs.ran }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: work, path: work}
+      - id: turn
+        uses: $/.github/actions/ai-turn
+        with: {role: lead, prompt: "Viết báo cáo tuần từ work/week.json. Câu trả lời của bạn chính là báo cáo.", token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", artifact: write}
+  plan:
+    needs: numbers
+    if: needs.numbers.outputs.go == 'true' && needs.numbers.outputs.room == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions: {contents: read}
+    environment: {name: company, deployment: false}
+    outputs: {ran: "${{ steps.turn.outputs.ran }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: work, path: work}
+      - run: rm work/week.json  # titles and texts of strangers; what the planner writes counts as our own
+      - id: turn
+        uses: $/.github/actions/ai-turn
+        with: {role: planner, prompt: "Choose the next tasks. Start from work/ideas.md.", token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", artifact: plan}
+  publish:
+    needs: [numbers, write, plan]
+    if: ${{ !cancelled() && needs.numbers.outputs.go == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: read, issues: write}
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", RAN: "${{ needs.write.outputs.ran }}", PLANNED: "${{ needs.plan.outputs.ran }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install -q --require-hashes -r company/requirements.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {path: "${{ runner.temp }}/in"}
+      - run: |
+          if [ "$PLANNED" = true ]; then python company/engine.py plan --answer "$RUNNER_TEMP/in/plan/answer.json"; fi
+          if [ "$RAN" = true ]; then python company/engine.py report --answer "$RUNNER_TEMP/in/write/answer.md"; fi

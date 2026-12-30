@@ -1,0 +1,18 @@
+name: Okta
+category: developer
+homepage: https://www.okta.com
+pages:
+  - https://developer.okta.com/docs/guides/ai-agent-v2api-migration/main/
+  - https://developer.okta.com/docs/release-notes/2026-okta-identity-engine/
+sunsets:
+  - id: ai-agents-api-v1
+    title: Okta for AI Agents APIs, version 1
+    kind: version
+    date: 2027-04-22
+    effect: unsupported
+    quote: "V1 APIs and plans to end support for them on April 22, 2027"
+    source: https://developer.okta.com/docs/guides/ai-agent-v2api-migration/main/
+    instead: The same APIs under /api/v2
+    find:
+      urls: ["*.okta.com/workload-principals/api/v1", "*.okta.com/resource-servers/api/v1/virtual-mcp-servers"]
+    checked: 2026-12-30

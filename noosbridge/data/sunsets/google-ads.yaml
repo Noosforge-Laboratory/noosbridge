@@ -1,0 +1,46 @@
+name: Google Ads API
+category: business
+homepage: https://developers.google.com/google-ads/api
+pages:
+  - https://developers.google.com/google-ads/api/docs/sunset-dates?hl=en
+sunsets:
+  - id: v26
+    title: Google Ads API v26
+    kind: version
+    date: 2027-11
+    quote: "October 14, 2026 | November 2027"
+    source: https://developers.google.com/google-ads/api/docs/sunset-dates?hl=en
+    note: Google gives a month and calls it tentative. Minor versions of v26 stop with it.
+    find:
+      urls: [googleads.googleapis.com/v26]
+    checked: 2026-12-30
+  - id: v25
+    title: Google Ads API v25
+    kind: version
+    date: 2027-08
+    quote: "v25 | July 22, 2026 | August 2027"
+    source: https://developers.google.com/google-ads/api/docs/sunset-dates?hl=en
+    note: Google gives a month and calls it tentative. Minor versions of v25 stop with it.
+    find:
+      urls: [googleads.googleapis.com/v25]
+    checked: 2026-12-30
+  - id: v24
+    title: Google Ads API v24
+    kind: version
+    date: 2027-05
+    quote: "v24 | April 22, 2026 | May 2027"
+    source: https://developers.google.com/google-ads/api/docs/sunset-dates?hl=en
+    note: Google gives a month and calls it tentative. Minor versions of v24 stop with it.
+    find:
+      urls: [googleads.googleapis.com/v24]
+    checked: 2026-12-30
+  - id: v23
+    title: Google Ads API v23
+    kind: version
+    date: 2027-02
+    quote: "v23 | January 28, 2026 | February 2027"
+    source: https://developers.google.com/google-ads/api/docs/sunset-dates?hl=en
+    note: Google gives a month and calls it tentative. Minor versions of v23 stop with it.
+    find:
+      urls: [googleads.googleapis.com/v23]
+    checked: 2026-12-30

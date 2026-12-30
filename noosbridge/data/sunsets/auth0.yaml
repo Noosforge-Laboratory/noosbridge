@@ -1,0 +1,47 @@
+name: Auth0
+category: developer
+homepage: https://auth0.com
+pages:
+  - https://auth0.com/docs/troubleshoot/product-lifecycle/deprecations-and-migrations
+ignore:
+  - cryptographic functions
+  - AD/LDAP connector
+  - extensibility runtime
+sunsets:
+  - id: rules
+    title: Auth0 Rules
+    kind: feature
+    date: 2028-01-31
+    quote: "After January 31, 2028, Rules stop running and are removed"
+    source: https://auth0.com/docs/customize/rules
+    instead: Actions
+    find:
+      urls: ["*.auth0.com/api/v2/rules"]
+    checked: 2026-12-30
+  - id: hooks
+    title: Auth0 Hooks
+    kind: feature
+    date: 2027-04-30
+    quote: "After April 30, 2027, Hooks stop running and are removed"
+    source: https://auth0.com/docs/customize/hooks
+    instead: Actions
+    find:
+      urls: ["*.auth0.com/api/v2/hooks"]
+    checked: 2026-12-30
+  - id: user-profile-50kb
+    title: User profiles larger than 50 KB
+    kind: feature
+    date: 2027-03-04
+    quote: "Deprecated: August 4, 2026 End of life: March 4, 2027"
+    source: https://auth0.com/docs/troubleshoot/product-lifecycle/deprecations-and-migrations
+    note: Only operations on profiles above the new limit are concerned.
+    checked: 2026-12-30
+  - id: custom-database-partial-import
+    title: Partial user import from a custom database connection
+    kind: feature
+    date: 2027-01-20
+    effect: replaced
+    quote: "Deprecated: October 12, 2026 End of life: January 20, 2027"
+    source: https://auth0.com/docs/troubleshoot/product-lifecycle/deprecations-and-migrations
+    note: Password resets and blocked first logins then import the full user at once.
+    checked: 2026-12-30

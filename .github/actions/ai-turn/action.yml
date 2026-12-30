@@ -1,0 +1,44 @@
+name: One turn of an AI role
+description: Lets one role of the company work on the files, without a shell, the web or a GitHub token. Keeps its patch and its answer.
+inputs:
+  role: {description: A role from company/company.yaml, required: true}
+  prompt: {description: What to do now, required: true}
+  token: {description: Token of the owner's Claude plan, required: true}
+  artifact: {description: Name for the result, required: true}
+outputs:
+  ran: {description: Whether the role worked and finished, value: "${{ steps.ask.outputs.ran }}"}
+  rested: {description: Whether it did not start because the token is missing or the plan is used enough, value: "${{ steps.ask.outputs.rested }}"}
+  patch: {description: SHA-256 of the patch, value: "${{ steps.patch.outputs.sha }}"}
+  passed: {description: For a reviewer, whether it found nothing, value: "${{ steps.ask.outputs.passed }}"}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      with: {python-version: "3.14"}
+    - shell: bash
+      run: |
+        # The files here may already hold a change written by a role. Nothing of that may run in this job, which knows the
+        # token: the program comes from the commit itself, and the installers start in an empty folder.
+        mkdir "$RUNNER_TEMP/clean" "$RUNNER_TEMP/empty"
+        git archive HEAD | tar -x -C "$RUNNER_TEMP/clean"
+        cd "$RUNNER_TEMP/empty"
+        python -m pip install -q --require-hashes -r "$RUNNER_TEMP/clean/company/requirements.txt"
+        # The stable release and not a fixed one: this has to run for months without anybody touching it.
+        npm install -g --no-fund --no-audit @anthropic-ai/claude-code@stable
+        cd "$GITHUB_WORKSPACE"
+        # The role can write files. Git reads commands from its own folder, so that folder is out of reach meanwhile.
+        mv .git "$RUNNER_TEMP/git"
+    - id: ask
+      shell: bash
+      env: {CLAUDE_CODE_OAUTH_TOKEN: "${{ inputs.token }}", ROLE: "${{ inputs.role }}", PROMPT: "${{ inputs.prompt }}"}
+      working-directory: ${{ runner.temp }}/empty
+      run: python "$RUNNER_TEMP/clean/company/engine.py" ask "$ROLE" --prompt "$PROMPT" --in "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/out"
+    - id: patch
+      shell: bash
+      run: |
+        rm -rf .git && mv "$RUNNER_TEMP/git" .git
+        git add -A && git diff --cached --binary HEAD > "$RUNNER_TEMP/out/change.patch"
+        # Later jobs run code that an AI wrote. The number travels outside of the files, so nobody can swap the patch after the review.
+        echo "sha=$(sha256sum "$RUNNER_TEMP/out/change.patch" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+      with: {name: "${{ inputs.artifact }}", path: "${{ runner.temp }}/out", retention-days: 14}

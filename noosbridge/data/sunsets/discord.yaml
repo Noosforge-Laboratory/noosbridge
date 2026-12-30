@@ -1,0 +1,23 @@
+name: Discord
+category: messaging
+homepage: https://docs.discord.com/developers
+pages:
+  - https://docs.discord.com/developers/change-log
+ignore:
+  - Social SDK Release
+sunsets:
+  - id: voice-without-e2ee
+    title: Voice connections without end-to-end encryption (DAVE)
+    kind: feature
+    date: 2026-03-01
+    quote: "we will only support E2EE calls starting on March 1st, 2026"
+    source: https://docs.discord.com/developers/change-log
+    instead: The DAVE protocol, for example through libdave
+    checked: 2026-12-30
+  - id: create-guild
+    title: Create Guild endpoint for apps (POST /guilds)
+    kind: endpoint
+    date: 2025-07-15
+    quote: "July 15, 2025: Create Guild endpoint will no longer be available"
+    source: https://docs.discord.com/developers/change-log
+    checked: 2026-12-30

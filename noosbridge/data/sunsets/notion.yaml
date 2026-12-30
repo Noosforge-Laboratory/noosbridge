@@ -1,0 +1,16 @@
+name: Notion
+category: business
+homepage: https://www.notion.com
+pages:
+  - https://developers.notion.com/page/changelog
+sunsets:
+  - id: mcp-sse
+    title: MCP server over SSE (mcp.notion.com/sse)
+    kind: endpoint
+    date: 2027-02-23
+    quote: "The legacy endpoint shuts down on February 23, 2027"
+    source: https://developers.notion.com/page/changelog
+    instead: https://mcp.notion.com/mcp
+    find:
+      urls: [mcp.notion.com/sse]
+    checked: 2026-12-30

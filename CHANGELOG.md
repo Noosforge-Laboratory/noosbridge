@@ -2,6 +2,22 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+## [0.3.0] - 2026-12-30
+
+### Added
+
+- `noosbridge` without a command: finds the APIs, versions, SDKs and AI models in a project that stop, with the day, the line, the replacement and the provider's own words. In English and Vietnamese, as text, JSON or GitHub annotations.
+- A GitHub Action that does the same in a workflow.
+- An open record of dates on which something stops, loses support or is replaced: 349 entries of 74 providers, each with a quote that a program finds again on the provider's page.
+- The website API departures, with a calendar, RSS and JSON.
+- The company: AI roles that keep the record and the code going, and the fixed rules that decide what is merged.
+
+### Changed
+
+- The README is about the record and the company. The commands for customer notices moved to `docs/NOTICES.md`.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

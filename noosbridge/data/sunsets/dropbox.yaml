@@ -1,0 +1,33 @@
+name: Dropbox
+category: business
+homepage: https://www.dropbox.com
+pages:
+  - https://raw.githubusercontent.com/dropbox/dropbox-sdk-python/main/README.rst
+  - https://raw.githubusercontent.com/dropbox/dropbox-sdk-java/main/README.md
+sunsets:
+  - id: get-shared-links
+    title: sharing/get_shared_links endpoint
+    kind: endpoint
+    date: 2026-10
+    quote: "in October 2026. Returns a list of"
+    source: https://raw.githubusercontent.com/dropbox/dropbox-sdk-python/main/dropbox/base.py
+    instead: list_shared_links
+    find:
+      urls: [api.dropboxapi.com/2/sharing/get_shared_links]
+    checked: 2026-12-30
+  - id: python-sdk-before-12.0.2
+    title: Python SDK versions before 12.0.2
+    kind: sdk
+    date: 2026-01
+    quote: "Older versions stopped working in January 2026"
+    source: https://raw.githubusercontent.com/dropbox/dropbox-sdk-python/main/README.rst
+    instead: Python SDK 12.0.2 or later
+    checked: 2026-12-30
+  - id: java-sdk-before-7.0.0
+    title: Java SDK versions before 7.0.0
+    kind: sdk
+    date: 2026-01
+    quote: "Older versions stopped working in January 2026"
+    source: https://raw.githubusercontent.com/dropbox/dropbox-sdk-java/main/README.md
+    instead: Java SDK 7.0.0 or later
+    checked: 2026-12-30

@@ -1,0 +1,146 @@
+name: LinkedIn
+category: social
+homepage: https://developer.linkedin.com
+pages:
+  - https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+sunsets:
+  - id: marketing-api-202611
+    title: LinkedIn Marketing API version 202611
+    kind: version
+    date: 2027-11-16
+    quote: "version 202611 (November 2026) to migrate to the latest versions. | November 16, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202611"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202610
+    title: LinkedIn Marketing API version 202610
+    kind: version
+    date: 2027-10-15
+    quote: "version 202610 (October 2026) to migrate to the latest versions. | October 15, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202610"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202609
+    title: LinkedIn Marketing API version 202609
+    kind: version
+    date: 2027-09-15
+    quote: "version 202609 (September 2026) to migrate to the latest versions. | September 15, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202609"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202608
+    title: LinkedIn Marketing API version 202608
+    kind: version
+    date: 2027-08-17
+    quote: "version 202608 (August 2026) to migrate to the latest versions. | August 17, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202608"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202607
+    title: LinkedIn Marketing API version 202607
+    kind: version
+    date: 2027-07-15
+    quote: "version 202607 (July 2026) to migrate to the latest versions. | July 15, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202607"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202606
+    title: LinkedIn Marketing API version 202606
+    kind: version
+    date: 2027-06-15
+    quote: "version 202606 (June 2026) to migrate to the latest versions. | June 15, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202606"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202605
+    title: LinkedIn Marketing API version 202605
+    kind: version
+    date: 2027-05-15
+    quote: "version 202605 (May 2026) to migrate to the latest versions. | May 15, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202605"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202604
+    title: LinkedIn Marketing API version 202604
+    kind: version
+    date: 2027-04-15
+    quote: "version 202604 (April 2026) to migrate to the latest versions. | April 15, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202604"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202603
+    title: LinkedIn Marketing API version 202603
+    kind: version
+    date: 2027-03-16
+    quote: "version 202603 (March 2026) to migrate to the latest versions. | March 16, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202603"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202602
+    title: LinkedIn Marketing API version 202602
+    kind: version
+    date: 2027-02-15
+    quote: "version 202602 (February 2026) to migrate to the latest versions. | February 15, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202602"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202601
+    title: LinkedIn Marketing API version 202601
+    kind: version
+    date: 2027-01-15
+    quote: "version 202601 (January 2026) to migrate to the latest versions. | January 15, 2027"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202601"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202511
+    title: LinkedIn Marketing API version 202511
+    kind: version
+    date: 2026-11-16
+    quote: "version 202511 (November 2025) to migrate to the latest versions. | November 16, 2026"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202511"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202510
+    title: LinkedIn Marketing API version 202510
+    kind: version
+    date: 2026-10-15
+    quote: "version 202510 (October 2025) to migrate to the latest versions. | October 15, 2026"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202510"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30
+  - id: marketing-api-202509
+    title: LinkedIn Marketing API version 202509
+    kind: version
+    date: 2026-09-15
+    quote: "version 202509 (September 2025) to migrate to the latest versions. | September 15, 2026"
+    source: https://learn.microsoft.com/en-us/linkedin/marketing/integrations/migrations
+    find:
+      tokens: ["202509"]
+      context: [linkedin-version, api.linkedin.com]
+    checked: 2026-12-30

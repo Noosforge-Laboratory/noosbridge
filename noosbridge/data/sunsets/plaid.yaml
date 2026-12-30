@@ -1,0 +1,36 @@
+name: Plaid
+category: payments
+homepage: https://plaid.com
+pages:
+  - https://plaid.com/docs/changelog/
+sunsets:
+  - id: cash-flow-updates
+    title: Cash Flow Updates endpoints (/cra/monitoring_insights)
+    kind: endpoint
+    date: 2027-08-20
+    quote: "are deprecated and will stop functioning on August 20, 2027"
+    source: https://plaid.com/docs/check/migrate-from-cash-flow-updates/
+    instead: Servicing (/cra/servicing/subscription)
+    find:
+      urls: [sandbox.plaid.com/cra/monitoring_insights, /cra/monitoring_insights]
+      context: [plaid]
+    checked: 2026-12-30
+  - id: processor-stripe-bank-account-token
+    title: Stripe bank account token endpoint (/processor/stripe/bank_account_token/create)
+    kind: endpoint
+    date: 2027-07-12
+    quote: "processor set to stripe, and existing integrations must migrate by July 12, 2027"
+    source: https://plaid.com/docs/api/processors/
+    instead: /processor/token/create with processor set to stripe
+    find:
+      urls: [sandbox.plaid.com/processor/stripe/bank_account_token, /processor/stripe/bank_account_token]
+      context: [plaid]
+    checked: 2026-12-30
+  - id: public-key
+    title: Public key for starting Link
+    kind: feature
+    date: 2025-01-31
+    quote: "Announced the elimination of public key support, effective January 31, 2025"
+    source: https://plaid.com/docs/changelog/
+    instead: Link tokens
+    checked: 2026-12-30

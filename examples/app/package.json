@@ -1,0 +1,7 @@
+{
+  "name": "example-shop",
+  "private": true,
+  "dependencies": {
+    "@shopify/polaris": "^13.9.0"
+  }
+}

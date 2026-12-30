@@ -1,0 +1,56 @@
+name: Walmart Marketplace
+category: commerce
+homepage: https://developer.walmart.com
+pages:
+  - https://developer.walmart.com/us-marketplace/docs/walmart-marketplace-api-deprecation-guide
+  - https://developer.walmart.com/us-marketplace/docs/delegated-access-authorization
+ignore:  # both are seller-performance-refunds
+  - Item Not Received Performance Metrics | March 26, 2026 | March 27, 2027
+  - Get Item Not Received Orders Report | March 26, 2026 | March 27, 2027
+sunsets:
+  - id: delegated-access-keys
+    title: Delegated Access keys for solution providers
+    kind: feature
+    date: 2027-04-30
+    quote: "Delegated Access keys will continue to work until the end of April 30, 2027"
+    source: https://developer.walmart.com/us-marketplace/docs/delegated-access-authorization
+    checked: 2026-12-30
+  - id: seller-performance-refunds
+    title: Seller Performance refunds endpoints (summary and report)
+    kind: endpoint
+    date: 2027-03-27
+    quote: "This API is in legacy state and will be removed on March 27, 2027"
+    source: https://developer.walmart.com/us-marketplace/docs/retrieve-order-refunds-summary
+    instead: Returns Performance Metrics and Item Not Received Performance Metrics APIs
+    find:
+      urls: [marketplace.walmartapis.com/v3/insights/performance/refunds, /v3/insights/performance/refunds]
+      context: [walmart]
+    checked: 2026-12-30
+  - id: carrier-rate-quote-legacy
+    title: Legacy carrier rate quote and carrier label endpoints
+    kind: endpoint
+    date: 2027-02-06
+    quote: "Cancel carrier rate quote | Legacy | Cancel booking (New) | February 06, 2026 | February 06, 2027"
+    source: https://developer.walmart.com/us-marketplace/docs/walmart-marketplace-api-deprecation-guide
+    instead: The new carrier rate quote, booking and label endpoints
+    checked: 2026-12-30
+  - id: insights-proseller-badge
+    title: Insights Pro Seller badge endpoint
+    kind: endpoint
+    date: 2025-08-13
+    quote: "Insights proseller badge (GET /v3/insights/prosellerbadge) | Sunset | Functionality discontinued | December 13, 2024 | August 13, 2025"
+    source: https://developer.walmart.com/us-marketplace/docs/walmart-marketplace-api-deprecation-guide
+    find:
+      urls: [marketplace.walmartapis.com/v3/insights/prosellerbadge, /v3/insights/prosellerbadge]
+      context: [walmart]
+    checked: 2026-12-30
+  - id: insights-trending-items
+    title: Insights trending items endpoint
+    kind: endpoint
+    date: 2025-03-31
+    quote: "Trending items (GET /v3/insights/items/trending) | Sunset | Functionality discontinued | October 12, 2024 | March 31, 2025"
+    source: https://developer.walmart.com/us-marketplace/docs/walmart-marketplace-api-deprecation-guide
+    find:
+      urls: [marketplace.walmartapis.com/v3/insights/items/trending, /v3/insights/items/trending]
+      context: [walmart]
+    checked: 2026-12-30

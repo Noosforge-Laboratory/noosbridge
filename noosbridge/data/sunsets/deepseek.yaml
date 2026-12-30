@@ -1,0 +1,16 @@
+name: DeepSeek
+category: ai
+homepage: https://www.deepseek.com
+pages:
+  - https://api-docs.deepseek.com/updates
+sunsets:
+  - id: deepseek-chat
+    title: Model names deepseek-chat and deepseek-reasoner
+    kind: model
+    date: 2026-07-24
+    quote: "deepseek-chat and deepseek-reasoner, will be discontinued in three months (2026-07-24)"
+    source: https://api-docs.deepseek.com/updates
+    find:
+      tokens: [deepseek-chat, deepseek-reasoner]
+      context: [api.deepseek.com, DEEPSEEK_API_KEY, "@ai-sdk/deepseek"]
+    checked: 2026-12-30

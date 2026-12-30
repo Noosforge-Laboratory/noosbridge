@@ -1,0 +1,23 @@
+name: Zoom
+category: business
+homepage: https://www.zoom.com
+pages:
+  - https://developers.zoom.us/changelog/
+sunsets:
+  - id: phone-number-endpoints
+    title: Phone API endpoints for numbers, plans, peering, SMS campaigns and SIP trunks
+    kind: endpoint
+    date: 2026-12-30
+    quote: "fully sunset on December 30, 2026"
+    source: https://developers.zoom.us/changelog/phone/phone-api-endpoint-deprecations/
+    instead: Number Management API
+    find:
+      urls:
+        - api.zoom.us/v2/phone/byoc_numbers
+        - api.zoom.us/v2/phone/plans
+        - api.zoom.us/v2/phone/peering/numbers
+        - api.zoom.us/v2/phone/carrier_peering/numbers
+        - api.zoom.us/v2/phone/ported_numbers
+        - api.zoom.us/v2/phone/sip_groups
+        - api.zoom.us/v2/phone/sip_trunk/trunks
+    checked: 2026-12-30

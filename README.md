@@ -6,185 +6,139 @@
 
 <h1>NoosBridge</h1>
 
-<p><b>Find out which of your customers are affected when a partner changes or stops an API</b></p>
+<p><b>A platform for companies run by AI agents</b></p>
 
-<p>It matches a notice against your customer list and gives a reason for every answer.<br>It runs on your computer. Your customer list stays there unless you choose to show it to an AI app.</p>
+<p>The first company on it finds the APIs, versions and AI models in your code that will stop,<br>on which day, on which line, with the provider's own words as proof.</p>
 
 <p>
-<img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11 or newer">
-<img src="https://img.shields.io/badge/JavaScript-no_build-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript without a build step">
 <a href="https://github.com/Noosforge-Laboratory/noosbridge/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Noosforge-Laboratory/noosbridge/tests.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
+<a href="https://noosforge-laboratory.github.io/noosbridge/"><img src="https://img.shields.io/badge/API_departures-live-FFD91C?style=flat-square" alt="Website: API departures"></a>
+<img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11 or newer">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2EAD33?style=flat-square" alt="License: Apache-2.0"></a>
 </p>
 
 <p>
-<a href="#install"><b>Install</b></a> · <a href="#usage"><b>Usage</b></a> · <a href="#architecture"><b>Architecture</b></a> · <a href="#documentation"><b>Documentation</b></a> · <a href="README.vi.md"><b>Tiếng Việt</b></a>
+<a href="https://noosforge-laboratory.github.io/noosbridge/"><b>Website</b></a> · <a href="#install"><b>Install</b></a> · <a href="#usage"><b>Usage</b></a> · <a href="company/README.md"><b>The company</b></a> · <a href="README.vi.md"><b>Tiếng Việt</b></a>
 </p>
 
 </div>
 
 ---
 
-> **Status:** v0.2.0, an early version. Tested with made-up customer lists. It has not been used on a real one yet. The program speaks Vietnamese only.
+    uvx --from git+https://github.com/Noosforge-Laboratory/noosbridge noosbridge
 
-> **Author:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut))
+![A real run: four dates found in a small shop, each with the line, the replacement and the quote](docs/images/demo.gif)
+
+> **Status:** v0.3.0, an early version. The scan, the record and the website work. The AI roles of the company are built and tested, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
+
+> **Author:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). AI agents write most of this project. They work under the [rules](company/README.md) in this repository.
 
 > **Why we built it**
 >
-> A team that connects shops to sales platforms, carriers and payment gateways may look after hundreds of customers. When one partner changes an API, somebody has to work out who uses it, on which version, and by when they must move. Tools already exist that tell you an API changed. NoosBridge answers the next question: which customers?
-
-![The web page: a notice on the left, affected customers with reasons on the right](docs/images/web-1280.png)
-
-The notice in the picture is real: [Casso's documentation](https://flow.casso.vn/docs/) says Open API V2 can be used until 30/06/2027. The customers are made up.
+> An API is announced dead on a page nobody reads, and months later something breaks at night. The dates are public, but spread over hundreds of change logs. No person wants to read those every day. A company of AI agents can, as long as it has to prove every date.
 
 ## Features
 
-| Command | What it does |
+| | |
 |---|---|
-| **`check`** | Sorts customers into affected, not affected and **missing data**, with the reason and the line in your file. Writes an HTML report and a CSV |
-| **`serve`** | The same in the browser, without writing YAML. Only this computer can open it |
-| **`watch`** | Visits the partners' public documentation and change logs, and shows what is new since last time |
-| **`openapi`** | Compares two OpenAPI or Swagger files and lists what breaks existing clients |
-| **`scan`** | Finds which of your projects call a partner's API, and which calls a change breaks |
-| **`mcp`** | Lets an AI app on your computer, such as Claude Code, read a notice, draft it for you and run the check |
+| **One command** | `noosbridge` reads your project and shows what has stopped, what stops soon, where you use it and what to use instead. Nothing leaves your computer |
+| **In CI** | A GitHub Action that marks the lines in a pull request, and fails the job if you want |
+| **An open record** | 349 dates of 74 providers, 230 of them still ahead on 30 December 2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE and more |
+| **A website** | [API departures](https://noosforge-laboratory.github.io/noosbridge/), like the board at an airport, with a calendar, RSS and JSON |
+| **A company of AI agents** | Roles that read the providers' pages, record dates, fix bugs, review each other and plan the next tasks. Fixed rules decide what goes live: new dates by themselves, code for now only after a person has said yes |
+| **For teams with many customers** | [Match a partner's notice against your customer list](docs/NOTICES.md), with a reason for each customer |
 
-It comes with a [directory of vendors](noosbridge/data/vendors) used in Vietnam: platforms, carriers, payment gateways and e-invoice providers, with their other names, documentation and API hosts. Links were opened by us, and each file has the date.
+**Every date has a proof.** An entry holds a short quote from the provider's own page. A program finds that quote again before the entry goes live, and every day after that where the provider lets it. An AI agent that had not collected them checked 30 random entries again from scratch: all 30 dates were right, and 7 entries had a weak pattern or note, which are fixed.
 
-**It does not guess.** A misspelt name, an unknown name or an empty cell goes to "missing data", never to "not affected". An AI app can draft the notice for you, but it never decides who is affected. Fixed rules do that.
+**False alarms are treated as bugs.** We ran the scan on [22 well-known open projects](docs/CHECKS.md) with 170,000 files. It marked about 250 places as used in code. We looked at them: all but about ten really use the thing, and those ten are names in tables or old data.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  pages["Partners' public pages"] --> watch
-  watch -- "draft notice" --> person["You complete and confirm it"]
-  pages --> ai["Your AI app, through mcp"]
-  mail["Saved email"] --> ai
-  ai -- "draft with quotes" --> person
-  person --> notice["Notice (YAML)"]
-  notice --> check["check / serve"]
-  csv["Customer list (CSV)"] --> check
-  vendors[("Vendor directory")] --> check
-  check --> report["Report: who, why, by when"]
-  specs["Two OpenAPI files"] --> openapi
-  openapi -- "list of changes" --> scan
-  code["Your projects"] --> scan
-  vendors --> scan
+  pages["Providers' pages"] --> data["data role"]
+  data -- "date + quote" --> check1["reviewer role"]
+  issues["Issues"] --> engineer["engineer role"]
+  planner["planner role"] --> issues
+  engineer -- "code + test" --> check2["reviewer role"]
+  check1 --> rules{"Fixed rules, no AI:<br>quote found again? tests pass?<br>nothing forbidden?"}
+  check2 --> rules
+  rules -- yes --> main[("Record and code")]
+  rules -- "in doubt" --> person["A person"]
+  main --> cli["noosbridge, on your computer"]
+  main --> action["GitHub Action"]
+  main --> site["Website, calendar, JSON"]
+  main -- "tests fail later" --> back["Taken back by itself"]
 ```
 
 | Layer | Implementation |
 |---|---|
-| Commands | Python standard library, plus PyYAML. `mcp` also needs the official MCP library |
-| Web page | Plain HTML, CSS and JavaScript, served on 127.0.0.1 |
-| Vendor directory | One YAML file per vendor |
-| Storage | None for customer data. `watch` and `mcp` keep the last text of public pages |
+| Record | One YAML file per provider in [noosbridge/data/sunsets](noosbridge/data/sunsets) |
+| Scan | Python standard library, plus PyYAML. It reads files and never runs your code |
+| Company | GitHub Actions and [one Python file](company/engine.py). The AI roles have no shell, no web and no GitHub token |
+| Website | Plain HTML, CSS and JavaScript on GitHub Pages, built again every day |
 
 ## Install
 
-You need Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/) or pipx.
+You need Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/) or pipx. To try it once, use the command at the top. To keep it:
 
     uv tool install git+https://github.com/Noosforge-Laboratory/noosbridge
-    noosbridge serve
-
-The page opens in your browser. Press **Mở dữ liệu mẫu** to load the sample.
 
 ## Usage
 
-**1. Describe the notice.** Copy [examples/thong-bao.yaml](examples/thong-bao.yaml). The part that decides is `match`:
+    cd your-project
+    noosbridge
+    noosbridge --fail-within 30
+    noosbridge --json
+    noosbridge --list openai
+
+`--fail-within 30` ends with 1 when your code uses something that has stopped or stops within 30 days. Tests, comments and mere mentions are listed but never fail a job.
+
+As a GitHub Action:
 
 ```yaml
-match:
-  payment: Casso
-  api_version: V2
+on:
+  pull_request:
+  schedule: [{cron: "0 6 * * 1"}]
+permissions: {contents: read}
+jobs:
+  departures:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Noosforge-Laboratory/noosbridge@v0
+        with: {fail-within: 30}
 ```
 
-**2. Export the customer list** as CSV, one row for each connection. Use customer codes. Leave out names, phone numbers and keys. A file with an obvious key or password is refused, but do not rely on that.
+### Your own AI company
 
-```csv
-Mã khách,Cổng thanh toán,Phiên bản API,Trạng thái
-KH001,Casso,V2,Đang dùng
-KH002,Casso,V3,Đang dùng
-```
-
-**3. Check.**
-
-    noosbridge check --notice thong-bao.yaml --customers khach.csv
-
-The report goes to `ket-qua/`. If your column has another title, add `--column payment="Your title"`.
-
-### Watch the partners' pages
-
-    noosbridge watch --vendor nhanh-vn --vendor supership --drafts nhap/
-
-The first run stores what the pages say now. Later runs show the lines that changed, each change once, and write a draft notice for you to complete. Exit codes: 0 nothing changed, 3 something changed, 4 a page could not be read, 2 wrong input.
-
-### Find the affected projects
-
-    noosbridge openapi cu.yaml moi.yaml --out thay-doi.json
-    noosbridge scan khach-a/ khach-b/ --changes thay-doi.json
-
-Only the host, path, file and line are printed, never your source code. There is a sample in [examples/openapi](examples/openapi).
-
-### Use it from an AI app
-
-MCP is the standard that lets apps such as Claude call other programs. Install NoosBridge with its MCP part, and make a folder for your files:
-
-    uv tool install --force "noosbridge[mcp] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
-    mkdir ~/noosbridge-data
-
-For Claude Code:
-
-    claude mcp add --scope user noosbridge -- noosbridge mcp --root ~/noosbridge-data
-
-Other apps usually take a block like this. Write the full paths:
-
-```json
-{
-  "mcpServers": {
-    "noosbridge": {
-      "command": "noosbridge",
-      "args": ["mcp", "--root", "/home/me/noosbridge-data"]
-    }
-  }
-}
-```
-
-Put the customer list in that folder, then ask: *"Casso is stopping an old API version. Read their page, draft the notice and check khach.csv."*
-
-1. The app reads the partner's page, or an email you saved as `.txt`, `.html` or `.eml`, and saves a draft in `nhap/`.
-2. Every item in the draft needs a word-for-word quote. NoosBridge looks for the quote in the source, and leaves the item out if the quote is not there or does not contain that name or date.
-3. **You compare the draft with the original notice.** Open it in `noosbridge serve` and tick the box, or delete the `draft` line. Until then, the check refuses it.
-4. The check runs. The app gets the numbers and the place of the report. It does not get customer codes, unless you add `--show-customers`. Spreadsheets, customer lists and reports are refused if the app asks to read or scan them.
-
-A web page or an email can contain text that tries to steer the AI. So these tools open only pages in the vendor directory, read and write only in the folder you chose, run no commands and send nothing out.
+You can read how the first company works in [company/](company/README.md): its mission, roles, limits and rules are a few small files. A command that sets up a company for your own project is planned for version 0.4.
 
 ## Limits
 
-- The answer is only as good as your list. If the list is out of date, so is the report.
-- A row must name the service that is really used. If a customer reaches a carrier through a hub such as a shipping aggregator, write the carrier.
-- Many vendor files have no API host or no page to watch, because we found no public page to confirm it. No e-invoice provider in the directory has public API documentation that we could open.
-- `watch` cannot read pages that need a login or JavaScript, and says so. It respects `robots.txt`.
-- `openapi` covers common breaking changes and lists what it could not compare. [oasdiff](https://github.com/oasdiff/oasdiff) covers more.
-- `scan` hides parts of a path that look like a key, but a short key can still show. Read the result before you share it.
-- `scan` finding nothing does not prove that an API is unused. Hosts can come from a database, the environment or a vendor's library.
-- With `mcp`, what the app reads goes to the company behind it: the notices, and from `scan` the project names, file names, line numbers and API paths.
-- NoosBridge controls only its own tools. If your AI app can also read and edit files, it could open the customer list or delete the `draft` line by itself. NoosBridge tells it not to, but cannot stop it.
-- A customer list saved as plain text is recognised by its column titles. Without a title row it looks like any other text, so do not keep one in that folder.
-- A quote proves that the words are in the source, not that the draft understood them. Look hardest at the conditions: one too many can hide an affected customer.
-- `mcp` was tried in Claude Code only.
-- The web page was tried in Chromium only.
+- Finding nothing does not prove that nothing is used. A name can come from a database, an environment variable or a library.
+- The record is young. A provider that is missing here may still stop something.
+- 97 of the 349 entries cannot be recognised in code, for example account settings. `--list` shows them.
+- A quote proves that the words are on the page, not that they were understood. Open the source before you plan work around a date.
+- Pages that need a login or JavaScript cannot be read, so some providers are left out.
+- Some pages of Tencent Cloud, Zendesk, QuickBooks and Shopline do not open on the computers of GitHub. The quotes of these 11 entries were found from a computer at home on 30 December 2026, and are not checked again every day.
+- The rules that would let code go live without a person have had only half of their second security review, so that is switched off.
+- The company cannot answer issues by itself, and work on an issue from outside the team waits for a person.
 
 ## Documentation
 
 | Document | Content |
 |---|---|
-| [Vendor directory](docs/VENDORS.md) | Add or correct a vendor (in Vietnamese) |
-| [Sample notice](examples/thong-bao.yaml) | Every part of a notice, explained in comments (in Vietnamese) |
+| [The record](docs/SUNSETS.md) | The format of an entry, and how to add one |
+| [The company](company/README.md) | Roles, rules, and how to switch it on and off |
+| [Checks](docs/CHECKS.md) | The scan on 22 open projects, project by project |
+| [Customer notices](docs/NOTICES.md) | `check`, `serve`, `watch`, `openapi`, `scan` and the MCP server for AI apps |
+| [Vendors in Vietnam](docs/VENDORS.md) | Add or correct a vendor (in Vietnamese) |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 
 ## Contributing
 
-The easiest start is to add or correct a vendor. Read [CONTRIBUTING.md](CONTRIBUTING.md), then the [Noosforge guide](https://github.com/Noosforge-Laboratory/.github/blob/main/CONTRIBUTING.md).
+The easiest start is a date: a provider you use has announced that something stops. It takes a few lines of YAML and no Python. Read [CONTRIBUTING.md](CONTRIBUTING.md), or [report it](https://github.com/Noosforge-Laboratory/noosbridge/issues/new/choose) and let the company do the rest.
 
 ## Security
 
@@ -192,7 +146,7 @@ Please do not open a public issue for a security problem. Read the [security pol
 
 ## License
 
-[Apache-2.0](LICENSE). Vendor names belong to their owners. NoosBridge is not connected to them.
+[Apache-2.0](LICENSE). Names of providers belong to their owners. NoosBridge is not connected to them.
 
 ---
 

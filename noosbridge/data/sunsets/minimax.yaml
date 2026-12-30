@@ -1,0 +1,17 @@
+name: MiniMax
+category: ai
+homepage: https://platform.minimax.io
+pages:
+  - https://platform.minimax.io/docs/faq/models
+sunsets:
+  - id: minimax-m2.5-m2.7
+    title: MiniMax-M2.5 and MiniMax-M2.7
+    kind: model
+    date: 2026-11-18
+    quote: "November 18, 2026: These models will be retired."
+    source: https://platform.minimax.io/docs/faq/models
+    note: Applies to MiniMax's own API. Other companies that host these models set their own dates.
+    find:
+      tokens: [MiniMax-M2.7, MiniMax-M2.7-highspeed, MiniMax-M2.5, MiniMax-M2.5-highspeed]
+      context: [api.minimax.io]
+    checked: 2026-12-30

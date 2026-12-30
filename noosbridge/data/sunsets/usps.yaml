@@ -1,0 +1,26 @@
+name: USPS
+category: logistics
+homepage: https://developers.usps.com
+pages:
+  - https://www.usps.com/business/web-tools-apis/
+sunsets:
+  - id: web-tools
+    title: Web Tools APIs
+    kind: api
+    effect: unsupported
+    date: 2026-01-25
+    quote: "The USPS Web Tools API platform was retired on January 25, 2026"
+    source: https://www.usps.com/business/web-tools-apis/
+    instead: USPS APIs on developers.usps.com
+    note: USPS says service disruptions are underway and that calls may be interrupted at any time.
+    find:
+      urls: ["*.shippingapis.com"]
+    checked: 2026-12-30
+  - id: usps-apis-v1-v2
+    title: USPS APIs version 1 and version 2
+    kind: version
+    date: 2025-01-22
+    quote: "Effective January 22, 2025, the USPS API Versions 1 and 2 will officially retire"
+    source: https://developers.usps.com/node/130
+    instead: USPS APIs version 3
+    checked: 2026-12-30

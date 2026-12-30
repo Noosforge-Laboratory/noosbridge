@@ -1,0 +1,9 @@
+# Real projects that company/bench.py scans before and after a change of the scan. They are read, never run.
+- {repo: Aider-AI/aider, commit: 5dc9490bb35f9729ef2c95d00a19ccd30c26339c}
+- {repo: chatwoot/chatwoot, commit: efb09ab1ba693857a2554e0f107ae08e8dcfff38}
+- {repo: danny-avila/LibreChat, commit: 1587bdc6226d5f812e98844c5f25fcec46e3d11a}
+- {repo: django/django, commit: f0c5318930dc1e3ec43fbba909c98e943210189c}
+- {repo: langchain-ai/langchain, commit: 637122efe78a78436d97839227bbd2100c26db33}
+- {repo: open-webui/open-webui, commit: 8f8ff29b4c6e869049ccc915b2d73ab5ff3f03d4}
+- {repo: saleor/saleor, commit: 30e96205b5ec2045a8f298aea62f831a296eecfe}
+- {repo: woocommerce/woocommerce, commit: 459d87f14e2ca26670cdff36a92e07e69446efa8}

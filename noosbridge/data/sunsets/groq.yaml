@@ -1,0 +1,35 @@
+name: Groq
+category: ai
+homepage: https://groq.com
+pages:
+  - https://console.groq.com/docs/deprecations
+sunsets:
+  - id: groq-compound
+    title: Compound and Compound Mini
+    kind: model
+    date: 2026-09-21
+    quote: "September 21, 2026: groq/compound and groq/compound-mini"
+    source: https://console.groq.com/docs/deprecations
+    find:
+      tokens: [groq/compound, groq/compound-mini]
+    checked: 2026-12-30
+  - id: llama-3.3-70b-versatile
+    title: Llama 3.3 70B Versatile
+    kind: model
+    date: 2026-08-16
+    quote: "August 16, 2026: llama-3.1-8b-instant and llama-3.3-70b-versatile"
+    source: https://console.groq.com/docs/deprecations
+    instead: openai/gpt-oss-120b
+    find:
+      tokens: [llama-3.3-70b-versatile]
+    checked: 2026-12-30
+  - id: llama-3.1-8b-instant
+    title: Llama 3.1 8B Instant
+    kind: model
+    date: 2026-08-16
+    quote: "August 16, 2026: llama-3.1-8b-instant and llama-3.3-70b-versatile"
+    source: https://console.groq.com/docs/deprecations
+    instead: openai/gpt-oss-20b
+    find:
+      tokens: [llama-3.1-8b-instant]
+    checked: 2026-12-30

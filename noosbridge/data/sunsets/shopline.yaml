@@ -1,0 +1,39 @@
+name: SHOPLINE
+category: commerce
+homepage: https://developer.shopline.com
+pages:
+  - https://help.shopline.com/hc/en-001/articles/58785742059417-SHOPLINE-OpenAPI-Legacy-Versions-Will-Be-Retired-on-September-30-2026
+  - https://open-api.docs.shoplineapp.com/docs/coming-soon
+ignore:
+  - Please complete your adjustments by
+  - "Target Release Date : Jan. 1, 2027"
+sunsets:
+  - id: page-parameter
+    title: The page parameter in Open API lists (shoplineapp.com)
+    kind: feature
+    date: 2027-04-01
+    quote: "The page parameter will be officially deprecated on April 1, 2027"
+    source: https://open-api.docs.shoplineapp.com/docs/coming-soon
+    instead: Cursor-based pagination (previous_id, or Get User Coupons With Cursor)
+    note: Concerns orders, return orders, customers, product subscriptions, affiliate campaigns and user coupons. The parameter will then have no effect.
+    checked: 2026-12-30
+  - id: admin-openapi-before-v20250301
+    title: Admin OpenAPI versions earlier than v20250301
+    kind: version
+    date: 2026-09-30
+    quote: "Starting September 30, 2026: All API versions earlier than v20250301 will be officially retired"
+    source: https://help.shopline.com/hc/en-001/articles/58785742059417-SHOPLINE-OpenAPI-Legacy-Versions-Will-Be-Retired-on-September-30-2026
+    instead: v20260301
+    find:
+      urls:
+        - /admin/openapi/v20241201
+        - /admin/openapi/v20240601
+        - /admin/openapi/v20240301
+        - /admin/openapi/v20231201
+        - /admin/openapi/v20230901
+        - /admin/openapi/v20230301
+        - /admin/openapi/v20220901
+        - /admin/openapi/v20220601
+        - /admin/openapi/v20210901
+      context: [shopline]
+    checked: 2026-12-30

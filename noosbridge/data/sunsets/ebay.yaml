@@ -1,0 +1,125 @@
+name: eBay
+category: commerce
+homepage: https://developer.ebay.com
+pages:
+  - https://developer.ebay.com/develop/api-deprecation-status
+ignore:
+  - decommissioned on January 30th, 2027 # GetSellerDiscountProfiles: the table on the same page says June 30, 2027
+sunsets:
+  - id: trading-shoppingcartitemendingsoon
+    title: Trading API ShoppingCartItemEndingSoon notification event
+    kind: feature
+    date: 2027-01-11
+    quote: "ShoppingCartItemEndingSoon Notification event | 2026/09/02 | 2027/01/11"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    find:
+      tokens: [ShoppingCartItemEndingSoon]
+    checked: 2026-12-30
+  - id: buy-feed-beta
+    title: Buy Feed Beta API (getItemFeed, getItemGroupFeed, getItemPriorityFeed)
+    kind: api
+    date: 2027-05-17
+    quote: "The listed methods have been deprecated and will be decommissioned on May 17, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Buy Feed v1 API
+    find:
+      urls: [/buy/feed/v1_beta/item, /buy/feed/v1_beta/item_group, /buy/feed/v1_beta/item_priority]
+      context: [ebay]
+    checked: 2026-12-30
+  - id: post-order-inquiry
+    title: Post-Order API inquiry methods
+    kind: endpoint
+    date: 2027-06-30
+    quote: "inquiry methods have been deprecated and will be decommissioned on June 30, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Order Inquiry API
+    find:
+      urls: [/post-order/v2/inquiry]
+      context: [ebay]
+    checked: 2026-12-30
+  - id: post-order-case
+    title: Post-Order API case management methods
+    kind: endpoint
+    date: 2027-06-30
+    quote: "case management methods have been deprecated and will be decommissioned on June 30, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Order Inquiry API for items not received, Return API for return cases
+    find:
+      urls: [/post-order/v2/casemanagement]
+      context: [ebay]
+    checked: 2026-12-30
+  - id: post-order-cancellation
+    title: Post-Order API cancellation methods
+    kind: endpoint
+    date: 2027-06-30
+    quote: "cancellation methods have been deprecated and will be decommissioned on June 30, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Cancellation API
+    find:
+      urls: [/post-order/v2/cancellation]
+      context: [ebay]
+    checked: 2026-12-30
+  - id: trading-listing-calls
+    title: Trading API calls that add, revise, relist and end items (AddItem, ReviseItem, EndItem)
+    kind: endpoint
+    date: 2027-06-30
+    quote: "The listed calls have been deprecated and will be decommissioned on June 30th, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Listing API
+    checked: 2026-12-30
+  - id: trading-seller-lists
+    title: Trading API GetSellerList, GetSellerEvents, GetUserPreferences, SetUserPreferences
+    kind: endpoint
+    date: 2027-06-30
+    quote: "The listed calls have been deprecated and will be decommissioned on June 30, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Listing API for listings, Sell Account API v2 for preferences
+    checked: 2026-12-30
+  - id: trading-getorders
+    title: Trading API GetOrders
+    kind: endpoint
+    date: 2027-06-30
+    quote: "GetOrders has been deprecated and will be decommissioned on June 30, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Fulfillment API for paid orders
+    checked: 2026-12-30
+  - id: trading-completesale
+    title: Trading API CompleteSale
+    kind: endpoint
+    date: 2027-06-30
+    quote: "CompleteSale has been deprecated and will be decommissioned on June 30, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Sell Order API for paid status, Fulfillment API for tracking, Feedback API for feedback
+    checked: 2026-12-30
+  - id: trading-addorder-sendinvoice
+    title: Trading API AddOrder, GetItemTransactions and SendInvoice
+    kind: endpoint
+    date: 2027-06-30
+    quote: "and SendInvoice have been deprecated and will be decommissioned on June 30, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Purchase Quote API for AddOrder and SendInvoice, Order API for GetItemTransactions
+    checked: 2026-12-30
+  - id: trading-getebaydetails
+    title: Trading API GeteBayDetails
+    kind: endpoint
+    date: 2027-06-30
+    quote: "GeteBayDetails has been deprecated and will be decommissioned on June 30, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: Metadata API
+    checked: 2026-12-30
+  - id: checkout-notifications
+    title: Platform Notifications CheckoutBuyerRequestsTotal and AuctionCheckoutComplete
+    kind: feature
+    date: 2027-06-30
+    quote: "CheckoutBuyerRequestsTotal and AuctionCheckoutComplete have been deprecated and will be decommissioned on June 30, 2027"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: BUYER_REQUESTED_PURCHASE_QUOTE and ORDER_CONFIRMATION in the Notification API
+    checked: 2026-12-30
+  - id: vero-api-v1
+    title: VeRO API (first version)
+    kind: api
+    date: 2026-09-30
+    quote: "All methods in the VeRO API have been decommissioned as of September 30, 2026"
+    source: https://developer.ebay.com/develop/api-deprecation-status
+    instead: VeRO API v2
+    checked: 2026-12-30

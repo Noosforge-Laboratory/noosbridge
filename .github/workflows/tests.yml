@@ -2,6 +2,7 @@ name: tests
 on:
   push: {branches: [main]}
   pull_request:
+  workflow_dispatch:  # company/engine.py starts it on its own branches
 permissions: {contents: read}
 concurrency: {group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true}
 jobs:
@@ -23,3 +24,12 @@ jobs:
       - run: python -m pytest -q
       - run: python -m pip install ".[mcp]"
       - run: python -m pytest -q tests/test_mcp.py
+      # A change written by the company also has to pass the tests as they are on main, without the tests it brings itself.
+      - name: The tests as they are on main
+        if: startsWith(github.ref, 'refs/heads/company/') && !startsWith(github.ref, 'refs/heads/company/revert-')
+        shell: bash
+        run: |
+          git fetch -q --depth 1 origin main
+          rm -rf tests
+          git checkout -q FETCH_HEAD -- tests
+          python -m pytest -q

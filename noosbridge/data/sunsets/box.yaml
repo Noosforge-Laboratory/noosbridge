@@ -1,0 +1,53 @@
+name: Box
+category: business
+homepage: https://www.box.com
+pages:
+  - https://developer.box.com/changelog/2026
+ignore:
+  - API pricing
+sunsets:
+  - id: box-ai-gemini-3.6-flash
+    title: Gemini 3.6 Flash in Box AI
+    kind: model
+    date: 2027-01-27
+    quote: "Google Gemini 3.6 Flash (google__gemini_3_6_flash), January 27, 2027"
+    source: https://developer.box.com/changelog/2026
+    find:
+      tokens: [google__gemini_3_6_flash]
+    checked: 2026-12-30
+  - id: box-ai-gemini-3.7-flash
+    title: Gemini 3.7 Flash in Box AI
+    kind: model
+    date: 2027-01-27
+    quote: "Google Gemini 3.7 Flash (google__gemini_3_7_flash), January 27, 2027"
+    source: https://developer.box.com/changelog/2026
+    find:
+      tokens: [google__gemini_3_7_flash]
+    checked: 2026-12-30
+  - id: box-ai-gpt-5.1
+    title: GPT-5.1 in Box AI
+    kind: model
+    date: 2027-03-31
+    quote: "OpenAI GPT-5.1 (openai__gpt_5_1), March 31, 2027"
+    source: https://developer.box.com/changelog/2026
+    find:
+      tokens: [openai__gpt_5_1]
+    checked: 2026-12-30
+  - id: box-ai-claude-sonnet-4.5
+    title: Claude Sonnet 4.5 in Box AI
+    kind: model
+    date: 2027-04-07
+    quote: "AWS Claude Sonnet 4.5 (aws__claude_4_5_sonnet), April 7, 2027"
+    source: https://developer.box.com/changelog/2026
+    find:
+      tokens: [aws__claude_4_5_sonnet]
+    checked: 2026-12-30
+  - id: box-ai-claude-opus-4.5
+    title: Claude Opus 4.5 in Box AI
+    kind: model
+    date: 2027-05-22
+    quote: "AWS Claude Opus 4.5 (aws__claude_4_5_opus), May 22, 2027"
+    source: https://developer.box.com/changelog/2026
+    find:
+      tokens: [aws__claude_4_5_opus]
+    checked: 2026-12-30

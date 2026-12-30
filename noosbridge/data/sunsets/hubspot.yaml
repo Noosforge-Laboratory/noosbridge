@@ -1,0 +1,121 @@
+name: HubSpot
+category: business
+homepage: https://www.hubspot.com
+pages:
+  - https://developers.hubspot.com/changelog
+  - https://developers.hubspot.com/docs/api-reference/deprecated-apis
+sunsets:
+  - id: design-manager-functions
+    title: Serverless functions from the design manager (/_hcms/api)
+    kind: feature
+    date: 2027-02-01
+    quote: "Starting February 1, 2027, design manager serverless functions stop running"
+    source: https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions
+    instead: Functions in a developer project (/hs/serverless)
+    find:
+      urls: [/_hcms/api]
+      context: [hubspot, hubapi, _hcms]
+    checked: 2026-12-30
+  - id: platform-2025.2
+    title: Developer platform version 2025.2
+    kind: version
+    date: 2027-03
+    effect: unsupported
+    quote: "need to migrate to the current version (2026.09) by March 2027"
+    source: https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when
+    instead: Platform version 2026.09
+    note: HubSpot calls this unsupported. It does not say that apps stop on that day.
+    find:
+      tokens: ["2025.2"]
+      context: [platformVersion]
+    checked: 2026-12-30
+  - id: api-v4
+    title: APIs with v4 in the path
+    kind: version
+    date: 2027-03-30
+    effect: unsupported
+    quote: "migrate to the latest date-based versioned API before March 30, 2027"
+    source: https://developers.hubspot.com/changelog/deprecating-support-for-hubspot-v4-apis
+    instead: API version 2026-09
+    note: HubSpot calls this unsupported. It does not say that calls fail from that day.
+    find:
+      urls: ["api.hubapi.com/{}/v4"]
+    checked: 2026-12-30
+  - id: crm-properties
+    title: 44 old CRM properties, such as hs_lead_title and hs_feedback_last_nps_rating
+    kind: feature
+    date: 2027-03-30
+    quote: "This change begins rolling out on March 30, 2027"
+    source: https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api
+    note: Requests that name a deleted property may return an error.
+    find:
+      tokens:
+        - hs_enriched_email_bounce_detected
+        - hs_feedback_last_nps_rating
+        - hs_lead_title
+        - hs_legacy_sql_id
+        - hs_cx_negative_signals
+        - hs_cx_positive_signals
+        - hs_first_assignee_type
+        - hs_time_to_first_assign
+        - hs_first_visitor_message_sentiment
+        - hs_last_visitor_message_sentiment
+        - hs_overall_visitor_messages_sentiment
+        - hs_overall_communication_score
+        - hs_platform_engagement_updated_at
+        - hs_platform_engagement_index
+        - hs_platform_engagement_level
+        - hs_proposal_template_path
+        - hs_legacy_stripe_migrated
+        - hs_show_bill_to_details
+        - hs_unique_list_reference_types
+        - hs_total_tier_points
+        - hs_sold_tier_points
+        - hs_sourced_sold_points
+        - hs_managed_tier_points
+        - hs_credited_tier
+        - hs_tier_performance
+    checked: 2026-12-30
+  - id: api-v1-to-v3
+    title: APIs with v1, v2 or v3 in the path
+    kind: version
+    date: 2027-09
+    effect: unsupported
+    quote: "After September 2027, these endpoints will be unsupported"
+    source: https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when
+    instead: API version 2026-09
+    note: HubSpot calls this unsupported. It does not say that calls fail from that day.
+    find:
+      urls: ["api.hubapi.com/{}/v1", "api.hubapi.com/{}/v2", "api.hubapi.com/{}/v3"]
+    checked: 2026-12-30
+  - id: platform-2025.1
+    title: Developer platform version 2025.1
+    kind: version
+    date: 2026-08-01
+    quote: "This version was sunset on August 1, 2026"
+    source: https://developers.hubspot.com/docs/developer-tooling/platform/versioning
+    instead: The latest platform version
+    find:
+      tokens: ["2025.1"]
+      context: [platformVersion]
+    checked: 2026-12-30
+  - id: contact-lists-v1
+    title: Contact lists API v1
+    kind: api
+    date: 2026-04-30
+    quote: "Contact lists v1 | April 30, 2026"
+    source: https://developers.hubspot.com/docs/api-reference/deprecated-apis
+    instead: The latest lists API
+    checked: 2026-12-30
+  - id: platform-2023.2
+    title: Developer platform version 2023.2
+    kind: version
+    date: 2025-10-01
+    quote: "This version was sunset on October 1, 2025, and attempts to upload projects"
+    source: https://developers.hubspot.com/docs/developer-tooling/platform/versioning
+    instead: A newer platform version
+    note: Uploading projects of this version fails.
+    find:
+      tokens: ["2023.2"]
+      context: [platformVersion]
+    checked: 2026-12-30

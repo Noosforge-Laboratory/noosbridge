@@ -1,0 +1,38 @@
+name: New Relic
+category: developer
+homepage: https://newrelic.com
+pages:
+  - https://docs.newrelic.com/eol/
+ignore:
+  - December 23, 2026 | June 22, 2027
+  - December 15, 2026 | July 15, 2027  # the title of the notice is in the next line, and both are recorded
+  - July 28, 2026 | July 31, 2027
+sunsets:
+  - id: rest-api-v2
+    title: New Relic REST API v2 and Deployments v0 API
+    kind: api
+    date: 2027-07-31
+    quote: "The following API endpoints will be permanently retired on July 31, 2027"
+    source: https://docs.newrelic.com/eol/2026/07/eol-07-31-26-rest-api-v2/
+    instead: NerdGraph
+    note: The endpoints for alert conditions and alert policies under /v2 stay.
+    find:
+      urls:
+        - api.newrelic.com/v2/applications
+        - api.eu.newrelic.com/v2/applications
+        - api.newrelic.com/deployments.xml
+        - api.eu.newrelic.com/deployments.xml
+        - rpm.newrelic.com/deployments.xml
+        - rpm.eu.newrelic.com/deployments.xml
+    checked: 2026-12-30
+  - id: ktranslate
+    title: kTranslate agent for network monitoring
+    kind: sdk
+    date: 2027-07-15
+    effect: unsupported
+    quote: "migrate all kTranslate containers now, and no later than July 15, 2027"
+    source: https://docs.newrelic.com/eol/2026/12/eol-12-15-26-ktranslate-network-agent/
+    instead: New Relic Network Agent
+    find:
+      tokens: [kentik/ktranslate]
+    checked: 2026-12-30

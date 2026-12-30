@@ -1,0 +1,82 @@
+name: company-code
+on:
+  schedule: [{cron: "43 22 * * 0-3"}]  # 05:43 in Vietnam, Monday to Thursday. Three quiet nights follow, so that a release can go out on Sunday
+  workflow_dispatch:
+permissions: {}
+concurrency: {group: company-code}
+jobs:
+  pick:
+    if: github.repository == 'Noosforge-Laboratory/noosbridge' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {contents: read, issues: read, pull-requests: read}
+    outputs: {issue: "${{ steps.pick.outputs.issue }}", trusted: "${{ steps.pick.outputs.trusted }}"}
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install -q --require-hashes -r company/requirements.txt
+      - id: go
+        run: python company/engine.py go --code
+        env: {COMPANY: "${{ vars.COMPANY }}", COMPANY_UNTIL: "${{ vars.COMPANY_UNTIL }}"}
+      - id: pick
+        if: steps.go.outputs.go == 'true'
+        run: python company/engine.py pick
+      - if: steps.pick.outputs.issue != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with: {name: task, path: work, retention-days: 14}
+  first:
+    needs: pick
+    if: needs.pick.outputs.issue != ''
+    permissions: {contents: read}
+    uses: $/.github/workflows/company-round.yml
+    with: {round: "1"}
+    secrets: {CLAUDE_CODE_OAUTH_TOKEN: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}"}
+  second:
+    needs: first
+    if: needs.first.outputs.ran == 'true' && needs.first.outputs.good != 'true'
+    permissions: {contents: read}
+    uses: $/.github/workflows/company-round.yml
+    with: {round: "2", from: "1", from-patch: "${{ needs.first.outputs.patch }}"}
+    secrets: {CLAUDE_CODE_OAUTH_TOKEN: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}"}
+  publish:
+    needs: [pick, first, second]
+    if: ${{ !cancelled() && needs.first.outputs.ran == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions: {contents: write, pull-requests: write, issues: write, actions: write}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ needs.pick.outputs.issue }}
+      TRUSTED: ${{ needs.pick.outputs.trusted }}
+      ROUND: ${{ needs.second.outputs.ran == 'true' && '2' || '1' }}
+      SHA: ${{ needs.second.outputs.ran == 'true' && needs.second.outputs.patch || needs.first.outputs.patch }}
+      PASSED: ${{ needs.second.outputs.ran == 'true' && needs.second.outputs.passed || needs.first.outputs.passed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install -q --require-hashes -r company/requirements.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {path: "${{ runner.temp }}/in"}
+      - run: >-
+          python company/engine.py publish-code --issue "$ISSUE" --trusted "$TRUSTED"
+          --passed "$PASSED" --sha "$SHA"
+          --patch "$RUNNER_TEMP/in/write-$ROUND/change.patch" --answer "$RUNNER_TEMP/in/write-$ROUND/answer.md" --review "$RUNNER_TEMP/in/review-$ROUND/answer.json"
+  # A turn that broke off. Without a mark the same issue would be tried again every day.
+  unfinished:
+    needs: [pick, first, second, publish]
+    if: ${{ !cancelled() && needs.pick.outputs.issue != '' && needs.publish.result != 'success' && needs.first.outputs.rested != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {contents: read, issues: write}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - run: |
+          python3 -m pip install -q --break-system-packages --require-hashes -r company/requirements.txt
+          python3 company/engine.py stuck --issue "$ISSUE"
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", ISSUE: "${{ needs.pick.outputs.issue }}"}

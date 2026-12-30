@@ -1,0 +1,65 @@
+name: BytePlus ModelArk
+category: ai
+homepage: https://www.byteplus.com
+pages:
+  - https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-deprecation-notice
+sunsets:
+  - id: seed-1.6-1.8
+    title: Seed 1.6, Seed 1.8 and seed-2-0-lite-260228
+    kind: model
+    date: 2026-11-11
+    quote: "September 8, 2026 | September 15, 2026 | November 11, 2026"
+    source: https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-deprecation-notice
+    instead: seed-2-0-lite-260428
+    note: Most endpoints that were not changed in time are switched to a replacement automatically.
+    find:
+      tokens: [seed-1-6-250615, seed-1-6-250915, seed-1-8-251228, seed-2-0-lite-260228]
+    checked: 2026-12-30
+  - id: seed-1.6-flash
+    title: Seed 1.6 Flash, seed-2-0-mini-260215 and gpt-oss-120b on ModelArk
+    kind: model
+    date: 2026-11-11
+    quote: "September 8, 2026 | September 15, 2026 | November 11, 2026"
+    source: https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-deprecation-notice
+    instead: seed-2-0-mini-260428
+    note: Most endpoints that were not changed in time are switched to a replacement automatically.
+    find:
+      tokens: [seed-1-6-flash-250715, seed-1-6-flash-250615, seed-2-0-mini-260215, gpt-oss-120b-250805]
+      context: [byteplus]
+    checked: 2026-12-30
+  - id: glm-kimi-on-modelark
+    title: GLM 4.7, GLM 5.1, Kimi K2.5 and seed-1-6-code-preview on ModelArk
+    kind: model
+    date: 2026-11-11
+    quote: "September 8, 2026 | September 15, 2026 | November 11, 2026"
+    source: https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-deprecation-notice
+    instead: dola-seed-2-1-turbo-260628
+    note: Most endpoints that were not changed in time are switched to a replacement automatically.
+    find:
+      tokens: [glm-4-7-251222, glm-5-1-260408, kimi-k2-5-260127, seed-1-6-code-preview]
+      context: [byteplus]
+    checked: 2026-12-30
+  - id: deepseek-v3.2-on-modelark
+    title: DeepSeek V3.2 on ModelArk
+    kind: model
+    date: 2026-11-11
+    quote: "September 8, 2026 | September 15, 2026 | November 11, 2026"
+    source: https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-deprecation-notice
+    instead: deepseek-v4-flash-ga-260731
+    note: Most endpoints that were not changed in time are switched to seed-2-0-lite-260428 automatically.
+    find:
+      tokens: [deepseek-v3-2-251201]
+      context: [byteplus]
+    checked: 2026-12-30
+  - id: seedance-1.5-pro
+    title: Seedance 1.5 Pro (video)
+    kind: model
+    date: 2026-11-11
+    quote: "seedance-1-5-pro-251215 model will be shut down after 17:00 on November 11, 2026"
+    source: https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-deprecation-notice
+    instead: dreamina-seedance-2-0-mini-260615
+    note: There was no automatic switch, so calls to the old model fail.
+    find:
+      tokens: [seedance-1-5-pro-251215]
+      context: [byteplus]
+    checked: 2026-12-30

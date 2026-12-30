@@ -1,0 +1,20 @@
+name: VietQR.io
+category: payments
+homepage: https://www.vietqr.io
+country: VN
+pages:
+  - https://www.vietqr.io/thong-bao-cap-nhat
+ignore:
+  - "31/12/2026"
+sunsets:
+  - id: v2-generate
+    title: QR code endpoint /v2/generate
+    kind: endpoint
+    date: 2027-01-01
+    quote: "Chỉ riêng endpoint /v2/generate ngừng hỗ trợ từ 01/01/2027"
+    source: https://www.vietqr.io/thong-bao-cap-nhat
+    instead: npm package vietqr 1.2.0 or later, which makes the QR code without calling the API
+    note: Projects on an older version of the npm package vietqr must upgrade too. Other VietQR.io APIs continue.
+    find:
+      urls: [api.vietqr.io/v2/generate]
+    checked: 2026-12-30

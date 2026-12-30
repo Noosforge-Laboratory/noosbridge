@@ -1,0 +1,104 @@
+name: GitHub and npm
+category: developer
+homepage: https://github.com
+pages:
+  - https://docs.github.com/en/graphql/overview/breaking-changes
+  - https://docs.github.com/en/rest/about-the-rest-api/api-versions
+  - https://github.blog/changelog/label/deprecation/
+  - https://github.com/actions/runner-images
+sunsets:
+  - id: rest-api-2022-11-28
+    title: REST API version 2022-11-28
+    kind: version
+    date: 2028-03-10
+    quote: "2022-11-28 | March 10, 2028"
+    source: https://docs.github.com/en/rest/about-the-rest-api/api-versions
+    note: Requests without the X-GitHub-Api-Version header also use this version.
+    find:
+      tokens: ["2022-11-28"]
+      context: [X-GitHub-Api-Version]
+    checked: 2026-12-30
+  - id: ubuntu-22.04-runner
+    title: Ubuntu 22.04 runner images for GitHub Actions
+    kind: feature
+    date: 2027-04-17
+    quote: "Retirement: April 17th, 2027"
+    source: https://github.com/actions/runner-images/issues/14254
+    instead: ubuntu-24.04 or ubuntu-26.04
+    note: Also applies to Azure DevOps. Jobs with these labels end with an error.
+    find:
+      tokens: [ubuntu-22.04]
+      context: [runs-on, vmImage]
+    checked: 2026-12-30
+  - id: graphql-triage-plus
+    title: GraphQL enum value RepositoryPermission.TRIAGE_PLUS
+    kind: feature
+    date: 2027-04-01
+    quote: "Changes scheduled for 2027-04-01"
+    source: https://docs.github.com/en/graphql/overview/breaking-changes
+    instead: MODERATE
+    find:
+      tokens: [TRIAGE_PLUS]
+      context: [github]
+    checked: 2026-12-30
+  - id: codeql-bundle-all-platforms
+    title: CodeQL bundle for all platforms in one file
+    kind: feature
+    date: 2027-03
+    quote: "In mid-March 2027, we will remove the all-platform CodeQL bundle"
+    source: https://github.blog/changelog/2026-09-22-deprecation-notice-all-platform-codeql-bundle/
+    instead: The bundle for your operating system and architecture
+    find:
+      tokens: [codeql-bundle.tar.gz, codeql-bundle.tar.zst]
+    checked: 2026-12-30
+  - id: npm-bypass-2fa-direct-publish
+    title: Publishing to npm with a granular access token that bypasses two-factor authentication
+    kind: feature
+    date: 2027-02-28
+    quote: "npm is targeting February 28, 2027, to end direct publishing"
+    source: https://github.blog/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/
+    instead: Trusted publishing, or staged publishing with a new token
+    note: npm calls this a target date. Existing tokens of this kind then expire.
+    checked: 2026-12-30
+  - id: oauth-redirect-uri-fragments
+    title: OAuth redirect addresses that contain a # fragment
+    kind: feature
+    date: 2027-02-01
+    quote: "Starting February 1, 2027, GitHub will reject OAuth authorization requests"
+    source: https://github.blog/changelog/2026-11-30-deprecating-redirect-uri-fragments-for-oauth-and-github-apps/
+    note: Only apps whose callback URL has a fragment. GitHub Enterprise Server is not affected.
+    checked: 2026-12-30
+  - id: graphql-database-id
+    title: GraphQL field databaseId on CheckAnnotation and Artifact
+    kind: feature
+    date: 2027-01-01
+    quote: "Changes scheduled for 2027-01-01"
+    source: https://docs.github.com/en/graphql/overview/breaking-changes
+    instead: fullDatabaseId
+    checked: 2026-12-30
+  - id: rest-sbom-synchronous
+    title: REST endpoint that returns an SBOM at once (/dependency-graph/sbom)
+    kind: endpoint
+    date: 2026-11-13
+    quote: "closing down and will not be accessible after November 13, 2026"
+    source: https://docs.github.com/en/rest/dependency-graph/sboms
+    instead: /dependency-graph/sbom/generate-report, then fetch the report
+    checked: 2026-12-30
+  - id: macos-14-runner
+    title: macOS 14 runner images for GitHub Actions
+    kind: feature
+    date: 2026-11-02
+    quote: "The macOS 14 runner image will be retired on November 2, 2026"
+    source: https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/
+    instead: macos-15 or macos-latest
+    find:
+      tokens: [macos-14, macos-14-large, macos-14-xlarge]
+      context: [runs-on]
+    checked: 2026-12-30
+  - id: github-models
+    title: GitHub Models, including the inference API
+    kind: api
+    date: 2026-07-30
+    quote: "As of July 30, 2026, GitHub Models has been fully retired"
+    source: https://docs.github.com/en/github-models
+    checked: 2026-12-30

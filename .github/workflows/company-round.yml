@@ -1,0 +1,104 @@
+name: company-round
+# One round of work on the code: write, test, review. company-code.yml calls it, twice when the first round leaves problems.
+on:
+  workflow_call:
+    inputs:
+      round: {type: string, required: true}
+      from: {type: string, default: ""}  # the round this one repairs
+      from-patch: {type: string, default: ""}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: {required: false}  # the environment `company` holds it; the jobs below name that environment
+    outputs:
+      ran: {value: "${{ jobs.write.outputs.ran }}"}
+      rested: {value: "${{ jobs.write.outputs.rested }}"}
+      patch: {value: "${{ jobs.write.outputs.patch }}"}
+      passed: {value: "${{ jobs.review.outputs.passed }}"}
+      good: {value: "${{ jobs.test.outputs.ok == 'true' && jobs.review.outputs.passed == 'true' }}"}
+permissions: {}
+jobs:
+  write:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions: {contents: read}
+    environment: {name: company, deployment: false}
+    outputs: {ran: "${{ steps.turn.outputs.ran }}", rested: "${{ steps.turn.outputs.rested }}", patch: "${{ steps.turn.outputs.patch }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: task, path: work}
+      - if: inputs.from != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {pattern: "*-${{ inputs.from }}", path: "${{ runner.temp }}/last"}
+      - if: inputs.from != ''
+        env: {FROM: "${{ inputs.from }}", SHA: "${{ inputs.from-patch }}"}
+        run: |
+          python3 -m pip install -q --break-system-packages --require-hashes -r company/requirements.txt
+          cd "$RUNNER_TEMP/last"
+          { echo "# Tests"; cat "test-$FROM/tests.txt"; echo "# Review"; cat "review-$FROM/answer.json" || true; } > "$GITHUB_WORKSPACE/work/problems.md"
+          cd "$GITHUB_WORKSPACE"
+          python3 company/engine.py take "$RUNNER_TEMP/last/write-$FROM/change.patch" --sha "$SHA"
+      - id: turn
+        uses: $/.github/actions/ai-turn
+        with:
+          role: engineer
+          prompt: ${{ inputs.from == '' && 'Do the task in work/task.md.' || 'Your change is applied. Solve what work/problems.md lists.' }}
+          token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          artifact: write-${{ inputs.round }}
+  test:
+    needs: write
+    if: needs.write.outputs.ran == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions: {contents: read}  # the code under test was written a minute ago: nothing here is worth stealing
+    outputs: {ok: "${{ steps.test.outcome == 'success' }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: "write-${{ inputs.round }}", path: "${{ runner.temp }}/write"}
+      - run: mkdir -p "$RUNNER_TEMP/out" && python -m pip install -q ".[mcp]" pytest && python company/bench.py run --out "$RUNNER_TEMP/before.json"
+      - id: test
+        continue-on-error: true
+        shell: bash
+        env: {SHA: "${{ needs.write.outputs.patch }}"}
+        run: |
+          set -o pipefail
+          python company/engine.py take "$RUNNER_TEMP/write/change.patch" --sha "$SHA"
+          python -m pip install -q ".[mcp]"
+          python -m pytest -q 2>&1 | tail -n 150 | tee "$RUNNER_TEMP/out/tests.txt"
+      - if: always()
+        continue-on-error: true
+        run: |
+          python company/bench.py run --out "$RUNNER_TEMP/after.json"
+          python company/bench.py compare "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json" | tee "$RUNNER_TEMP/out/bench.txt"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with: {name: "test-${{ inputs.round }}", path: "${{ runner.temp }}/out", retention-days: 14}
+  review:
+    needs: [write, test]
+    if: ${{ !cancelled() && needs.write.outputs.ran == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions: {contents: read}
+    environment: {name: company, deployment: false}
+    outputs: {passed: "${{ steps.turn.outputs.passed }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: task, path: work}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: "test-${{ inputs.round }}", path: work}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: {name: "write-${{ inputs.round }}", path: "${{ runner.temp }}/write"}
+      - env: {SHA: "${{ needs.write.outputs.patch }}"}
+        run: |
+          cp "$RUNNER_TEMP/write/change.patch" work/change.patch
+          python3 -m pip install -q --break-system-packages --require-hashes -r company/requirements.txt
+          python3 company/engine.py take work/change.patch --sha "$SHA"
+      - id: turn
+        uses: $/.github/actions/ai-turn
+        with: {role: reviewer, prompt: "Review work/change.patch.", token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", artifact: "review-${{ inputs.round }}"}

@@ -6,185 +6,139 @@
 
 <h1>NoosBridge</h1>
 
-<p><b>Tìm khách hàng nào bị ảnh hưởng khi đối tác đổi hoặc ngừng API</b></p>
+<p><b>Nền tảng cho công ty do AI vận hành</b></p>
 
-<p>Công cụ đối chiếu thông báo với danh sách khách và nêu lý do cho từng kết luận.<br>Chạy trên máy của bạn. Danh sách khách không rời khỏi máy, trừ khi bạn chọn cho ứng dụng AI xem.</p>
+<p>Công ty đầu tiên trên nền tảng này tìm API, phiên bản và model AI sắp ngừng trong mã của bạn:<br>ngừng ngày nào, nằm ở dòng nào, kèm nguyên văn thông báo của hãng.</p>
 
 <p>
-<img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11 trở lên">
-<img src="https://img.shields.io/badge/JavaScript-no_build-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript, không cần build">
 <a href="https://github.com/Noosforge-Laboratory/noosbridge/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Noosforge-Laboratory/noosbridge/tests.yml?branch=main&style=flat-square&label=tests" alt="Kiểm thử"></a>
+<a href="https://noosforge-laboratory.github.io/noosbridge/"><img src="https://img.shields.io/badge/API_departures-live-FFD91C?style=flat-square" alt="Trang web: API departures"></a>
+<img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11 trở lên">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2EAD33?style=flat-square" alt="Giấy phép: Apache-2.0"></a>
 </p>
 
 <p>
-<a href="#cài-đặt"><b>Cài đặt</b></a> · <a href="#cách-dùng"><b>Cách dùng</b></a> · <a href="#kiến-trúc"><b>Kiến trúc</b></a> · <a href="#tài-liệu"><b>Tài liệu</b></a> · <a href="README.md"><b>English</b></a>
+<a href="https://noosforge-laboratory.github.io/noosbridge/vi/"><b>Trang web</b></a> · <a href="#cài-đặt"><b>Cài đặt</b></a> · <a href="#cách-dùng"><b>Cách dùng</b></a> · <a href="company/README.md"><b>Công ty AI</b></a> · <a href="README.md"><b>English</b></a>
 </p>
 
 </div>
 
 ---
 
-> **Trạng thái:** v0.2.0, còn ở giai đoạn đầu. Đã thử với danh sách khách giả, chưa dùng với danh sách thật. Chương trình hiện chỉ có tiếng Việt.
+    uvx --from git+https://github.com/Noosforge-Laboratory/noosbridge noosbridge
 
-> **Tác giả:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut))
+![Một lần chạy thật: tìm ra bốn mốc ngày trong một cửa hàng nhỏ, kèm dòng mã, thứ thay thế và câu trích](docs/images/demo.gif)
+
+> **Trạng thái:** v0.3.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Các vai AI của công ty đã làm xong và đã thử trên máy, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
+
+> **Tác giả:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). Phần lớn dự án do AI viết, theo [bộ quy tắc](company/README.md) nằm ngay trong kho mã này.
 
 > **Vì sao làm**
 >
-> Một đội nối cửa hàng với sàn bán hàng, hãng vận chuyển và cổng thanh toán có thể giữ hàng trăm khách. Khi một đối tác đổi API, phải có người dò xem ai đang dùng, dùng phiên bản nào và phải chuyển trước ngày nào. Đã có công cụ báo rằng API thay đổi. NoosBridge trả lời câu tiếp theo: khách nào?
-
-![Giao diện web: thông báo bên trái, khách bị ảnh hưởng kèm lý do bên phải](docs/images/web-1280.png)
-
-Thông báo trong ảnh là thật: [tài liệu của Casso](https://flow.casso.vn/docs/) ghi Open API V2 dùng đến 30/06/2027. Danh sách khách là giả.
+> Hãng báo ngừng một API trên một trang chẳng mấy ai đọc, rồi vài tháng sau hệ thống hỏng giữa đêm. Ngày ngừng nào cũng công khai, nhưng nằm rải rác ở hàng trăm trang nhật ký thay đổi. Không ai muốn đọc chúng mỗi ngày. Một công ty gồm các AI thì đọc được, miễn là ngày nào cũng phải có bằng chứng.
 
 ## Tính năng
 
-| Lệnh | Làm được gì |
+| | |
 |---|---|
-| **`check`** | Chia khách thành ba nhóm: bị ảnh hưởng, không ảnh hưởng và **thiếu dữ liệu**, kèm lý do và số dòng trong tệp. Xuất báo cáo HTML và CSV |
-| **`serve`** | Như trên nhưng trong trình duyệt, không cần viết YAML. Chỉ máy này mở được |
-| **`watch`** | Xem tài liệu và nhật ký thay đổi công khai của đối tác, cho biết có gì mới so với lần trước |
-| **`openapi`** | So hai tệp OpenAPI hoặc Swagger, liệt kê thay đổi làm hỏng phần mềm đang dùng |
-| **`scan`** | Tìm dự án nào đang gọi API của đối tác, và chỗ gọi nào sẽ hỏng |
-| **`mcp`** | Cho ứng dụng AI trên máy bạn, như Claude Code, đọc thông báo, soạn nháp và chạy lệnh rà |
+| **Một lệnh** | `noosbridge` đọc dự án của bạn, cho biết thứ gì đã ngừng, thứ gì sắp ngừng, bạn dùng nó ở đâu và nên thay bằng gì. Không có gì rời khỏi máy bạn |
+| **Trong CI** | GitHub Action đánh dấu đúng dòng trong pull request, và báo lỗi nếu bạn muốn |
+| **Bộ dữ liệu mở** | 349 mốc ngày của 74 hãng, 230 mốc còn ở phía trước tính đến 30/12/2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE, và cả hãng ở Việt Nam như Casso, FPT AI, CareSoft |
+| **Trang web** | [API departures](https://noosforge-laboratory.github.io/noosbridge/vi/), giống bảng giờ ở sân bay, có lịch, RSS và JSON |
+| **Công ty gồm các AI** | Các vai AI đọc trang của hãng, ghi ngày, sửa lỗi, soát lỗi của nhau và tự tìm việc tiếp theo. Quy tắc cố định quyết định thứ gì được đăng: ngày mới thì tự đăng, còn mã nguồn hiện vẫn chờ người duyệt |
+| **Cho đội có nhiều khách** | [Rà thông báo của đối tác với danh sách khách](docs/NOTICES.vi.md), khách nào cũng có lý do |
 
-Đi kèm là [danh bạ nhà cung cấp](noosbridge/data/vendors) thường dùng ở Việt Nam: sàn và phần mềm bán hàng, hãng vận chuyển, cổng thanh toán, hóa đơn điện tử. Mỗi tệp có tên gọi khác, link tài liệu, tên miền API và ngày chúng tôi mở link để kiểm tra.
+**Ngày nào cũng có bằng chứng.** Mỗi mục có một câu trích ngắn từ chính trang của hãng. Một chương trình phải tìm lại được câu đó trước khi mục được đăng, và kiểm tra lại mỗi ngày nếu hãng cho đọc. Một AI không tham gia thu thập đã kiểm tra lại từ đầu 30 mục ngẫu nhiên: cả 30 ngày đều đúng, 7 mục có mẫu tìm hoặc ghi chú chưa tốt và đã được sửa.
 
-**Công cụ không đoán.** Tên gõ sai, tên lạ hoặc ô trống đều vào nhóm "thiếu dữ liệu", không bao giờ vào nhóm "không ảnh hưởng". Ứng dụng AI có thể soạn nháp thông báo giúp bạn, nhưng không quyết định khách nào bị ảnh hưởng. Việc đó do quy tắc cố định làm.
+**Báo động giả được coi là lỗi.** Chúng tôi chạy lệnh quét trên [22 dự án mở nổi tiếng](docs/CHECKS.md) với 170.000 tệp. Lệnh đánh dấu khoảng 250 chỗ là đang dùng trong mã. Chúng tôi đã xem lại: chỉ khoảng mười chỗ không phải, đó là tên nằm trong bảng hoặc dữ liệu cũ.
 
 ## Kiến trúc
 
 ```mermaid
 flowchart LR
-  pages["Trang công khai của đối tác"] --> watch
-  watch -- "thông báo nháp" --> person["Bạn điền nốt và xác nhận"]
-  pages --> ai["Ứng dụng AI của bạn, qua mcp"]
-  mail["Email đã lưu"] --> ai
-  ai -- "bản nháp có câu trích" --> person
-  person --> notice["Thông báo (YAML)"]
-  notice --> check["check / serve"]
-  csv["Danh sách khách (CSV)"] --> check
-  vendors[("Danh bạ nhà cung cấp")] --> check
-  check --> report["Báo cáo: ai, vì sao, hạn nào"]
-  specs["Hai tệp OpenAPI"] --> openapi
-  openapi -- "danh sách thay đổi" --> scan
-  code["Các dự án của bạn"] --> scan
-  vendors --> scan
+  pages["Trang của các hãng"] --> data["vai dữ liệu"]
+  data -- "ngày + câu trích" --> check1["vai soát lỗi"]
+  issues["Issue"] --> engineer["vai kỹ sư"]
+  planner["vai lập kế hoạch"] --> issues
+  engineer -- "mã + bài kiểm thử" --> check2["vai soát lỗi"]
+  check1 --> rules{"Quy tắc cố định, không AI:<br>còn thấy câu trích? kiểm thử đạt?<br>không đụng vùng cấm?"}
+  check2 --> rules
+  rules -- "đạt" --> main[("Dữ liệu và mã")]
+  rules -- "còn nghi ngờ" --> person["Con người"]
+  main --> cli["noosbridge, trên máy bạn"]
+  main --> action["GitHub Action"]
+  main --> site["Trang web, lịch, JSON"]
+  main -- "sau đó kiểm thử hỏng" --> back["Tự lùi lại"]
 ```
 
 | Lớp | Cách làm |
 |---|---|
-| Các lệnh | Thư viện chuẩn của Python, thêm PyYAML. Riêng `mcp` cần thư viện MCP chính thức |
-| Giao diện web | HTML, CSS và JavaScript thuần, chạy ở 127.0.0.1 |
-| Danh bạ | Mỗi nhà cung cấp một tệp YAML |
-| Lưu trữ | Không lưu dữ liệu khách. `watch` và `mcp` giữ lại nội dung lần cuối của các trang công khai |
+| Dữ liệu | Mỗi hãng một tệp YAML trong [noosbridge/data/sunsets](noosbridge/data/sunsets) |
+| Lệnh quét | Thư viện chuẩn của Python và PyYAML. Chỉ đọc tệp, không bao giờ chạy mã của bạn |
+| Công ty | GitHub Actions và [một tệp Python](company/engine.py). Các vai AI không có cửa sổ lệnh, không vào web, không giữ khóa GitHub |
+| Trang web | HTML, CSS và JavaScript thuần trên GitHub Pages, dựng lại mỗi ngày |
 
 ## Cài đặt
 
-Cần Python 3.11 trở lên, và [uv](https://docs.astral.sh/uv/) hoặc pipx.
+Bạn cần Python 3.11 trở lên, và [uv](https://docs.astral.sh/uv/) hoặc pipx. Muốn thử một lần thì dùng lệnh ở đầu trang. Muốn cài hẳn:
 
     uv tool install git+https://github.com/Noosforge-Laboratory/noosbridge
-    noosbridge serve
-
-Trang sẽ mở trong trình duyệt. Bấm **Mở dữ liệu mẫu** để xem thử.
 
 ## Cách dùng
 
-**1. Ghi lại thông báo.** Chép tệp [examples/thong-bao.yaml](examples/thong-bao.yaml). Phần quyết định là `match`:
+    cd your-project
+    noosbridge
+    noosbridge --fail-within 30
+    noosbridge --json
+    noosbridge --list openai
+
+`--fail-within 30` trả mã thoát 1 khi mã của bạn dùng thứ đã ngừng hoặc sẽ ngừng trong 30 ngày. Chỗ nằm trong bài kiểm thử, chú thích hoặc chỉ nhắc tên vẫn được liệt kê nhưng không làm hỏng lượt chạy. Máy đặt tiếng Việt thì kết quả cũng là tiếng Việt, hoặc thêm `--lang vi`.
+
+Dùng như GitHub Action:
 
 ```yaml
-match:
-  payment: Casso
-  api_version: V2
+on:
+  pull_request:
+  schedule: [{cron: "0 6 * * 1"}]
+permissions: {contents: read}
+jobs:
+  departures:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Noosforge-Laboratory/noosbridge@v0
+        with: {fail-within: 30}
 ```
 
-**2. Xuất danh sách khách** ra CSV, mỗi kết nối một dòng. Dùng mã khách, bỏ tên, số điện thoại và khóa API. Tệp có khóa hoặc mật khẩu dễ nhận ra sẽ bị từ chối, nhưng đừng trông vào đó.
+### Công ty AI của riêng bạn
 
-```csv
-Mã khách,Cổng thanh toán,Phiên bản API,Trạng thái
-KH001,Casso,V2,Đang dùng
-KH002,Casso,V3,Đang dùng
-```
-
-**3. Rà.**
-
-    noosbridge check --notice thong-bao.yaml --customers khach.csv
-
-Báo cáo nằm trong `ket-qua/`. Nếu cột của bạn có tiêu đề khác, thêm `--column payment="Tiêu đề của bạn"`.
-
-### Theo dõi trang của đối tác
-
-    noosbridge watch --vendor nhanh-vn --vendor supership --drafts nhap/
-
-Lần đầu, công cụ lưu nội dung hiện tại. Các lần sau, nó cho xem những dòng đã đổi, mỗi thay đổi một lần, và viết sẵn thông báo nháp để bạn điền nốt. Mã thoát: 0 không đổi, 3 có thay đổi, 4 có trang không đọc được, 2 nhập sai.
-
-### Tìm dự án bị ảnh hưởng
-
-    noosbridge openapi cu.yaml moi.yaml --out thay-doi.json
-    noosbridge scan khach-a/ khach-b/ --changes thay-doi.json
-
-Lệnh chỉ in tên miền, đường dẫn, tệp và số dòng, không in mã nguồn của bạn. Có mẫu ở [examples/openapi](examples/openapi).
-
-### Dùng từ ứng dụng AI
-
-MCP là chuẩn để các ứng dụng như Claude gọi chương trình khác. Cài NoosBridge kèm phần MCP, rồi tạo một thư mục cho các tệp của bạn:
-
-    uv tool install --force "noosbridge[mcp] @ git+https://github.com/Noosforge-Laboratory/noosbridge"
-    mkdir ~/noosbridge-data
-
-Với Claude Code:
-
-    claude mcp add --scope user noosbridge -- noosbridge mcp --root ~/noosbridge-data
-
-Ứng dụng khác thường nhận một đoạn như sau. Hãy ghi đường dẫn đầy đủ:
-
-```json
-{
-  "mcpServers": {
-    "noosbridge": {
-      "command": "noosbridge",
-      "args": ["mcp", "--root", "/home/me/noosbridge-data"]
-    }
-  }
-}
-```
-
-Bỏ danh sách khách vào thư mục đó, rồi nhờ: *"Casso sắp ngừng một bản API cũ. Đọc trang của họ, soạn thông báo rồi rà khach.csv giúp tôi."*
-
-1. Ứng dụng đọc trang của đối tác, hoặc email bạn đã lưu thành `.txt`, `.html` hay `.eml`, rồi lưu bản nháp vào `nhap/`.
-2. Mỗi mục trong bản nháp phải kèm câu trích nguyên văn. NoosBridge dò câu đó trong nguồn, và bỏ mục nào có câu trích không tồn tại hoặc không chứa đúng tên hay ngày đã ghi.
-3. **Bạn so bản nháp với thông báo gốc.** Mở nó trong `noosbridge serve` rồi đánh dấu vào ô, hoặc xoá dòng `draft`. Chưa làm bước này thì lệnh rà sẽ từ chối.
-4. Lệnh rà chạy. Ứng dụng nhận được số lượng và nơi lưu báo cáo. Nó không nhận mã khách, trừ khi bạn thêm `--show-customers`. Nếu nó đòi đọc hoặc quét bảng tính, danh sách khách hay báo cáo thì sẽ bị từ chối.
-
-Trang web hay email có thể cài lời dụ AI. Vì vậy các công cụ này chỉ mở trang có trong danh bạ, chỉ đọc và ghi trong thư mục bạn chọn, không chạy lệnh và không gửi gì ra ngoài.
+Thư mục [company/](company/README.md) cho thấy công ty đầu tiên hoạt động ra sao: sứ mệnh, các vai, hạn mức và quy tắc chỉ là vài tệp nhỏ. Lệnh dựng công ty cho dự án của bạn dự kiến có ở bản 0.4.
 
 ## Giới hạn
 
-- Kết luận chỉ đúng khi danh sách khách đúng. Danh sách cũ thì báo cáo cũng cũ.
-- Mỗi dòng phải ghi dịch vụ được dùng thật. Khách dùng hãng vận chuyển qua một cổng gom nhiều hãng thì hãy ghi tên hãng.
-- Nhiều tệp trong danh bạ chưa có tên miền API hoặc trang để theo dõi, vì chúng tôi chưa tìm được trang công khai để xác nhận. Chưa nhà cung cấp hóa đơn điện tử nào trong danh bạ có tài liệu API công khai mà chúng tôi mở được.
-- `watch` không đọc được trang cần đăng nhập hoặc cần JavaScript, và sẽ báo rõ. Lệnh này tuân theo `robots.txt`.
-- `openapi` xét các thay đổi thường gặp và liệt kê phần chưa so được. [oasdiff](https://github.com/oasdiff/oasdiff) đầy đủ hơn.
-- `scan` che các đoạn đường dẫn giống khóa, nhưng khóa ngắn vẫn có thể lọt. Hãy đọc kết quả trước khi gửi cho người khác.
-- `scan` không tìm thấy gì không có nghĩa là API không được dùng. Tên miền có thể nằm trong cơ sở dữ liệu, biến môi trường hoặc thư viện của hãng.
-- Khi dùng `mcp`, những gì ứng dụng đọc sẽ tới công ty đứng sau nó: nội dung thông báo, và với `scan` là tên dự án, tên tệp, số dòng, đường dẫn API.
-- NoosBridge chỉ kiểm soát công cụ của chính nó. Ứng dụng AI nào tự đọc và sửa được tệp thì cũng có thể mở danh sách khách hoặc tự xoá dòng `draft`. NoosBridge có dặn nó đừng làm, nhưng không chặn được.
-- Danh sách khách lưu thành tệp chữ được nhận ra nhờ tiêu đề cột. Không có dòng tiêu đề thì nó giống mọi tệp chữ khác, nên đừng để tệp như vậy trong thư mục đó.
-- Câu trích chứng minh chữ đó có trong nguồn, không chứng minh bản nháp hiểu đúng. Hãy xem kỹ nhất phần điều kiện: thừa một điều kiện là có thể giấu mất một khách bị ảnh hưởng.
-- `mcp` mới thử với Claude Code.
-- Giao diện web mới thử trên Chromium.
+- Không tìm thấy gì không có nghĩa là không dùng gì. Tên có thể nằm trong cơ sở dữ liệu, biến môi trường hoặc thư viện.
+- Bộ dữ liệu còn mới. Hãng chưa có ở đây vẫn có thể ngừng thứ gì đó.
+- 97 trong 349 mục không nhận ra được trong mã, ví dụ thiết lập của tài khoản. `--list` có liệt kê chúng.
+- Câu trích chứng minh chữ đó có trên trang, không chứng minh là đã hiểu đúng. Hãy mở nguồn trước khi lên kế hoạch theo một ngày.
+- Trang cần đăng nhập hoặc cần JavaScript thì không đọc được, nên thiếu một số hãng.
+- Một số trang của Tencent Cloud, Zendesk, QuickBooks và Shopline không mở được từ máy của GitHub. Câu trích của 11 mục này được tìm lại từ một máy ở nhà ngày 30/12/2026, và không được kiểm tra lại mỗi ngày.
+- Bộ quy tắc cho phép mã tự được đăng mới qua nửa vòng soát bảo mật thứ hai, nên phần đó đang tắt.
+- Công ty không tự trả lời issue, và việc do người ngoài đội báo thì phải chờ người duyệt.
 
 ## Tài liệu
 
 | Tài liệu | Nội dung |
 |---|---|
-| [Danh bạ nhà cung cấp](docs/VENDORS.md) | Thêm hoặc sửa một nhà cung cấp |
-| [Thông báo mẫu](examples/thong-bao.yaml) | Từng phần của một thông báo, có chú thích |
+| [Bộ dữ liệu](docs/SUNSETS.md) | Cấu trúc một mục và cách thêm (tiếng Anh) |
+| [Công ty AI](company/README.md) | Các vai, quy tắc, cách bật và tắt (tiếng Anh) |
+| [Đo thử](docs/CHECKS.md) | Kết quả quét trên 22 dự án mở, theo từng dự án (tiếng Anh) |
+| [Rà khách theo thông báo](docs/NOTICES.vi.md) | `check`, `serve`, `watch`, `openapi`, `scan` và máy chủ MCP cho ứng dụng AI |
+| [Danh bạ nhà cung cấp](docs/VENDORS.md) | Thêm hoặc sửa một nhà cung cấp ở Việt Nam |
 | [Nhật ký thay đổi](CHANGELOG.md) | Mỗi phiên bản có gì mới (tiếng Anh) |
 
 ## Đóng góp
 
-Dễ nhất là thêm hoặc sửa một nhà cung cấp. Đọc [CONTRIBUTING.md](CONTRIBUTING.md), rồi [hướng dẫn chung của Noosforge](https://github.com/Noosforge-Laboratory/.github/blob/main/CONTRIBUTING.vi.md).
+Dễ nhất là góp một ngày: hãng bạn đang dùng vừa báo ngừng thứ gì đó. Chỉ cần vài dòng YAML, không cần biết Python. Đọc [CONTRIBUTING.md](CONTRIBUTING.md), hoặc [báo cho chúng tôi](https://github.com/Noosforge-Laboratory/noosbridge/issues/new/choose) rồi để công ty làm tiếp.
 
 ## Bảo mật
 
@@ -192,7 +146,7 @@ Vui lòng không mở issue công khai cho lỗi bảo mật. Đọc [chính sá
 
 ## Giấy phép
 
-[Apache-2.0](LICENSE). Tên các nhà cung cấp thuộc về chủ sở hữu của họ. NoosBridge không có liên kết với họ.
+[Apache-2.0](LICENSE). Tên các hãng thuộc về chủ sở hữu của họ. NoosBridge không có liên kết với họ.
 
 ---
 

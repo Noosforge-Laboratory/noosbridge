@@ -1,0 +1,127 @@
+name: Atlassian
+category: business
+homepage: https://www.atlassian.com
+pages:
+  - https://developer.atlassian.com/cloud/jira/platform/changelog/
+  - https://developer.atlassian.com/cloud/confluence/changelog/
+  - https://developer.atlassian.com/cloud/bitbucket/changelog/
+ignore:
+  - Post-quantum
+  - post-quantum
+  - IP address
+  - Ecoscanner
+  - Security Bug Fix Policy
+  - JQL searches
+  - entity properties
+  - Story Points
+  - Workspace Events API
+  - No removal date is set
+  - accepted OAuth scope
+  - new scopes
+  - intermittent brownouts
+  - 2027 – Jan
+  - 2027 - Jan
+sunsets:
+  - id: connect
+    title: Connect app framework for Jira and Confluence
+    kind: api
+    date: 2027-01-31
+    effect: unsupported
+    quote: "we are retiring our legacy app development framework, Connect, on 31 January 2027"
+    source: https://developer.atlassian.com/platform/adopting-forge-from-connect/connect-end-of-support-private-apps/
+    instead: Forge
+    note: After this day only critical security fixes. Apps may stop working when Atlassian changes something.
+    checked: 2026-12-30
+  - id: bitbucket-environment-changes
+    title: Changing Bitbucket deployment environments without an admin scope
+    kind: feature
+    date: 2027-01-29
+    quote: "Final sunset date: Jan 29, 2027 (UTC)"
+    source: https://developer.atlassian.com/cloud/bitbucket/changelog/
+    note: Only requests without the administrative scopes fail.
+    checked: 2026-12-30
+  - id: jira-anonymous-expressions
+    title: Jira expression evaluation without signing in
+    kind: feature
+    date: 2027-06-07
+    quote: "Starting June 7, 2027, these endpoints will reject anonymous requests"
+    source: https://developer.atlassian.com/cloud/jira/platform/changelog/
+    note: Requests that are signed in keep working.
+    checked: 2026-12-30
+  - id: confluence-v1-content-restrictions
+    title: Confluence REST API v1 content restriction endpoints
+    kind: endpoint
+    date: 2027-06-15
+    quote: "On Jun 15, 2027 public access to these endpoints will be removed"
+    source: https://developer.atlassian.com/cloud/confluence/changelog/
+    instead: Confluence REST API v2
+    find:
+      urls: ["*.atlassian.net/wiki/rest/api/content/{}/restriction", "/wiki/rest/api/content/{}/restriction"]
+      context: [atlassian, confluence]
+    checked: 2026-12-30
+  - id: jira-default-workflow-editor
+    title: Jira endpoint for the user's default workflow editor
+    kind: endpoint
+    date: 2027-06-15
+    quote: "Removal date: Jun 15, 2027"
+    source: https://developer.atlassian.com/cloud/jira/platform/changelog/
+    find:
+      urls: ["*.atlassian.net/rest/api/3/workflows/defaultEditor", /rest/api/3/workflows/defaultEditor]
+      context: [atlassian, jira]
+    checked: 2026-12-30
+  - id: admin-v2-get-users-groups
+    title: Organizations API v2, Get users and Get groups in an organization
+    kind: endpoint
+    date: 2027-06-30
+    quote: "The following APIs will stop working after June 30, 2027"
+    source: https://developer.atlassian.com/cloud/admin/changelog/
+    instead: Search users and Search groups (v2)
+    checked: 2026-12-30
+  - id: opsgenie
+    title: Opsgenie and its API
+    kind: api
+    date: 2027-12-15
+    quote: "continue to use Opsgenie without interruption until December 15, 2027"
+    source: https://www.atlassian.com/software/opsgenie/migration
+    instead: Jira Service Management
+    find:
+      urls: [api.opsgenie.com, api.eu.opsgenie.com]
+    checked: 2026-12-30
+  - id: bitbucket-ssh-hostname
+    title: Git over SSH at bitbucket.org
+    kind: endpoint
+    date: 2026-12-10
+    quote: "After December 10, 2026, all SSH connections to bitbucket.org will be refused"
+    source: https://support.atlassian.com/bamboo/kb/prepare-bamboo-data-center-repositories-for-bitbucket-cloud-ssh-hostname-change/
+    instead: ssh.bitbucket.org
+    find:
+      tokens: [git@bitbucket.org]
+    checked: 2026-12-30
+  - id: bitbucket-code-search
+    title: Bitbucket code search endpoints (/2.0/workspaces/{workspace}/search/code)
+    kind: endpoint
+    date: 2026-11-15
+    quote: "before the API becomes permanently unavailable on 15 November 2026"
+    source: https://developer.atlassian.com/cloud/bitbucket/changelog/
+    instead: The workspace code search API
+    find:
+      urls: ["api.bitbucket.org/2.0/users/{}/search/code", "api.bitbucket.org/2.0/teams/{}/search/code", "api.bitbucket.org/2.0/workspaces/{}/search/code"]
+    checked: 2026-12-30
+  - id: bitbucket-app-passwords
+    title: Bitbucket app passwords
+    kind: feature
+    date: 2026-07-28
+    quote: "After July 28, 2026, App Passwords will no longer work"
+    source: https://support.atlassian.com/bamboo/kb/bitbucket-cloud-repository-configuration-fails-in-bamboo-with-api-tokens/
+    instead: API tokens
+    checked: 2026-12-30
+  - id: admin-v1-directory
+    title: Organizations API v1 for suspending, restoring and removing users and for groups
+    kind: endpoint
+    date: 2026-06-30
+    quote: "The following v1 APIs have been removed as of June 30, 2026"
+    source: https://developer.atlassian.com/cloud/admin/changelog/
+    instead: Organizations API v2
+    find:
+      urls: ["api.atlassian.com/admin/v1/orgs/{}/directory/users/{}/suspend-access", "api.atlassian.com/admin/v1/orgs/{}/directory/users/{}/restore-access", "api.atlassian.com/admin/v1/orgs/{}/directory/groups"]
+    checked: 2026-12-30

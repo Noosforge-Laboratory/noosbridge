@@ -1,0 +1,25 @@
+name: Vonage
+category: messaging
+homepage: https://developer.vonage.com
+pages:
+  - https://developer.vonage.com/en/number-insight/overview
+  - https://developer.vonage.com/en/changelogs
+sunsets:
+  - id: number-insight
+    title: Number Insight API
+    kind: api
+    date: 2027-02-04
+    quote: "Effective February 4, 2027, Vonage will sunset Vonage Number Insights"
+    source: https://developer.vonage.com/en/number-insight/overview
+    instead: Identity Insights API
+    find:
+      urls: [api.nexmo.com/ni]
+    checked: 2026-12-30
+  - id: number-verification
+    title: Number Verification API
+    kind: api
+    date: 2025-09-30
+    quote: "The Number Verification API will sunset on September 30, 2025"
+    source: https://developer.vonage.com/en/blog/number-verification-api-to-be-replaced-by-verify-with-silent-authentication
+    instead: Verify API with the Silent Authentication workflow
+    checked: 2026-12-30

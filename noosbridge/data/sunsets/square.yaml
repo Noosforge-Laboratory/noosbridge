@@ -1,0 +1,59 @@
+name: Square
+category: payments
+homepage: https://squareup.com
+pages:
+  - https://developer.squareup.com/docs/changelog/connect
+  - https://developer.squareup.com/forums/c/announcements/9
+  - https://raw.githubusercontent.com/square/react-native-square-reader-sdk/master/README.md
+sunsets:
+  - id: customer-cards
+    title: The cards field of a Customer
+    kind: feature
+    date: 2026-11-30
+    quote: "Starting November 30, 2026, Square will stop populating Customer.cards in Customers API responses"
+    source: https://developer.squareup.com/forums/t/action-required-customer-cards-will-stop-returning-cards-on-november-30-2026/28523
+    instead: ListCards with the customer_id query parameter
+    note: Calls do not fail. The field is no longer filled, also in older API versions.
+    checked: 2026-12-30
+  - id: transactions-api-writes
+    title: Transactions API writes (Charge, CreateRefund, CaptureTransaction, VoidTransaction)
+    kind: endpoint
+    date: 2026-09-16
+    quote: "As of September 16, 2026, its write operations (Charge, CreateRefund, CaptureTransaction, and VoidTransaction) are"
+    source: https://developer.squareup.com/docs/payments-api/migrate-from-transactions-api
+    instead: Payments API and Refunds API
+    note: Reading old transactions still works.
+    find:
+      urls: ["connect.squareup.com/v2/locations/{}/transactions/{}/refund"]
+    checked: 2026-12-30
+  - id: inventory-transfers
+    title: RetrieveInventoryTransfer endpoint and the TRANSFER change type
+    kind: endpoint
+    date: 2026-07-15
+    quote: "RetrieveInventoryTransfer endpoint, and InventoryAdjustment.location_id are retired as of 2026-07-15"
+    source: https://developer.squareup.com/docs/changelog/connect-logs/2026-07-15
+    instead: An ADJUSTMENT with from_location_id and to_location_id
+    find:
+      urls: [connect.squareup.com/v2/inventory/transfers]
+    checked: 2026-12-30
+  - id: labor-shifts
+    title: Shift endpoints of the Labor API (/v2/labor/shifts)
+    kind: endpoint
+    date: 2026-05-21
+    quote: "Deprecated in version: 2025-05-21 Retired in version: 2026-05-21"
+    source: https://developer.squareup.com/docs/labor-api/what-it-does
+    instead: Timecard endpoints (/v2/labor/timecards)
+    find:
+      urls: [connect.squareup.com/v2/labor/shifts, /v2/labor/shifts]
+      context: [squareup, square-version]
+    checked: 2026-12-30
+  - id: reader-sdk
+    title: Reader SDK
+    kind: sdk
+    date: 2025-12-31
+    quote: "and retired on **December 31, 2025**"
+    source: https://raw.githubusercontent.com/square/react-native-square-reader-sdk/master/README.md
+    instead: Mobile Payments SDK
+    find:
+      packages: ["npm:react-native-square-reader-sdk"]
+    checked: 2026-12-30

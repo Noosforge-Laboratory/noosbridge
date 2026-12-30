@@ -1,0 +1,60 @@
+name: Zendesk
+category: business
+homepage: https://www.zendesk.com
+pages:
+  - https://developer.zendesk.com/api-reference/changelog/changelog/
+ignore:
+  - token expiration (TTL)
+  - importing v1, v2, and v3 themes  # step before templating-api-v1-to-v3
+sunsets:
+  - id: api-tokens
+    title: API tokens
+    kind: feature
+    date: 2027-04-30
+    quote: "On April 30, 2027, all remaining API tokens will be permanently deactivated"
+    source: https://developer.zendesk.com/api-reference/changelog/changelog/
+    instead: OAuth access tokens
+    checked: 2026-12-30
+  - id: templating-api-v1-to-v3
+    title: Help center Templating API v1, v2 and v3
+    kind: version
+    date: 2027-08-03
+    quote: "On August 3, 2027, all remaining legacy themes will be automatically upgraded to v4"
+    source: https://developer.zendesk.com/api-reference/changelog/changelog/
+    instead: Templating API v4
+    note: Themes are upgraded, not switched off, and can break. A help center article says July 31, 2027.
+    checked: 2026-12-30
+  - id: sell
+    title: Zendesk Sell and its API (api.getbase.com)
+    kind: api
+    date: 2027-08-31
+    quote: "Starting August 31, 2027, Zendesk Sell will be retired"
+    source: https://developer.zendesk.com/api-reference/changelog/changelog/
+    find:
+      urls: [api.getbase.com]
+    checked: 2026-12-30
+  - id: legacy-custom-objects
+    title: Legacy custom objects (Sunshine) and their APIs
+    kind: api
+    date: 2026-07-27
+    quote: "Starting July 27, 2026, Zendesk will fully remove legacy custom objects"
+    source: https://support.zendesk.com/hc/en-us/articles/9458670168346-Announcing-the-removal-of-legacy-custom-objects
+    instead: Custom objects
+    checked: 2026-12-30
+  - id: api-password-access
+    title: Signing in to the API with a user's password
+    kind: feature
+    date: 2026-01-12
+    quote: "this authentication method will be turned off on January 12, 2026"
+    source: https://support.zendesk.com/hc/en-us/articles/9941874259354-Deprecation-of-password-access-for-APIs
+    checked: 2026-12-30
+  - id: zopim-chat-api
+    title: Live Chat API at www.zopim.com/api/v2
+    kind: endpoint
+    date: 2025-05-12
+    quote: "Beginning May 12, 2025, Live Chat API endpoints that use the www.zopim.com/api/v2 path"
+    source: https://developer.zendesk.com/api-reference/changelog/changelog/
+    instead: "{subdomain}.zendesk.com/api/v2/chat"
+    find:
+      urls: [www.zopim.com/api/v2]
+    checked: 2026-12-30

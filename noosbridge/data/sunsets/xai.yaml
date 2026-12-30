@@ -1,0 +1,28 @@
+name: xAI
+category: ai
+homepage: https://x.ai
+pages:
+  - https://docs.x.ai/developers/release-notes
+sunsets:
+  - id: grok-build-0.1
+    title: Grok Build 0.1
+    kind: model
+    date: 2026-11-19
+    quote: "grok-build-0.1 reached end of life on November 19, 2026"
+    source: https://docs.x.ai/developers/release-notes
+    find:
+      tokens: [grok-build-0.1]
+    checked: 2026-12-30
+  - id: grok-3-grok-4-fast
+    title: Grok 3, Grok 4 (July 2025), Grok 4 Fast and Grok 4.1 Fast
+    kind: model
+    date: 2026-05-15
+    effect: replaced
+    quote: "Effective May 15, 2026 at 12:00 PM PT, the following models will be retired"
+    source: https://docs.x.ai/developers/migration/may-15-retirement
+    instead: grok-4.3
+    note: Requests are answered and billed as grok-4.3 instead of failing.
+    find:
+      tokens: [grok-3, grok-4-0709, grok-4-fast-reasoning, grok-4-fast-non-reasoning, grok-4-1-fast-reasoning, grok-4-1-fast-non-reasoning]
+      context: [api.x.ai, XAI_API_KEY, xai_sdk, xai-sdk, "@ai-sdk/xai"]
+    checked: 2026-12-30

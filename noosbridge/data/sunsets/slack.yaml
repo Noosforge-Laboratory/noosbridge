@@ -1,0 +1,48 @@
+name: Slack
+category: messaging
+homepage: https://docs.slack.dev
+pages:
+  - https://docs.slack.dev/changelog
+ignore:
+  - a static_select element that doesn't set show_search_input
+sunsets:
+  - id: get-head-requests-with-body
+    title: Web API GET and HEAD requests with a body
+    kind: feature
+    date: 2027-02-17
+    quote: "On February 17th, 2027, the Web API will start rejecting HTTP GET and HEAD"
+    source: https://docs.slack.dev/changelog/2026-11-get-head-requests-with-body
+    note: Many HTTP libraries add an empty body to GET. Requests without a body and POST requests are not affected.
+    checked: 2026-12-30
+  - id: assistant-view
+    title: Assistant messaging experience (assistant_view)
+    kind: feature
+    effect: unsupported
+    date: 2027-02
+    quote: "The Assistant messaging experience (assistant_view) will be deprecated in February 2027"
+    source: https://docs.slack.dev/changelog/2026/08/20/agent-updates
+    instead: Agent messaging experience (agent_view) and the Agent Sessions API
+    find:
+      tokens: [assistant_view]
+      context: [slack, display_information]
+    checked: 2026-12-30
+  - id: files-upload
+    title: Web API method files.upload
+    kind: endpoint
+    date: 2025-11-12
+    quote: "It was scheduled to be sunset on November 12, 2025"
+    source: https://docs.slack.dev/reference/methods/files.upload
+    instead: files.getUploadURLExternal and files.completeUploadExternal
+    find:
+      tokens: [files.upload]
+      urls: [slack.com/api/files.upload]
+      context: [slack]
+    checked: 2026-12-30
+  - id: legacy-custom-bots
+    title: Legacy custom bots
+    kind: feature
+    date: 2025-03-31
+    quote: "Beginning March 31, 2025, legacy custom bots will no longer function"
+    source: https://docs.slack.dev/changelog/2024-09-legacy-custom-bots-classic-apps-deprecation
+    instead: A new Slack app
+    checked: 2026-12-30

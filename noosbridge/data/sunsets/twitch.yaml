@@ -1,0 +1,16 @@
+name: Twitch
+category: social
+homepage: https://dev.twitch.tv
+pages:
+  - https://dev.twitch.tv/docs/product-lifecycle/
+  - https://dev.twitch.tv/docs/change-log/
+sunsets:
+  - id: get-hype-train-events
+    title: Get Hype Train Events endpoint (/helix/hypetrain/events)
+    kind: endpoint
+    date: 2026-01
+    quote: "Get Hype Train Events | /helix/hypetrain/events | GET | January 2026"
+    source: https://dev.twitch.tv/docs/product-lifecycle/
+    find:
+      urls: [api.twitch.tv/helix/hypetrain/events]
+    checked: 2026-12-30

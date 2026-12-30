@@ -1,0 +1,29 @@
+name: Twilio
+category: messaging
+homepage: https://www.twilio.com/docs
+pages:
+  - https://www.twilio.com/en-us/changelog/twilio-notify-end-of-life-timing-update
+  - https://www.twilio.com/docs/global-infrastructure/api-domain-migration-guide
+ignore:
+  - has moved from January 31, 2027 to October 31, 2027
+sunsets:
+  - id: notify
+    title: Notify API
+    kind: api
+    date: 2027-10-31
+    quote: "After October 31, 2027, requests to the Notify API will stop working"
+    source: https://www.twilio.com/en-us/changelog/twilio-notify-end-of-life-timing-update
+    instead: Bulk Messaging API for SMS, Push Notifications API (private beta) for push
+    note: Moved from January 31, 2027.
+    find:
+      urls: [notify.twilio.com]
+    checked: 2026-12-30
+  - id: regional-api-domains
+    title: API domains of the form api.REGION.twilio.com
+    kind: endpoint
+    date: 2026-04-28
+    quote: "US1 regardless of the region code and will stop working on April 28, 2026"
+    source: https://www.twilio.com/docs/global-infrastructure/api-domain-migration-guide
+    find:
+      urls: [api.ie1.twilio.com, api.au1.twilio.com, api.br1.twilio.com, api.de1.twilio.com, api.jp1.twilio.com, api.sg1.twilio.com, api.us2.twilio.com]
+    checked: 2026-12-30

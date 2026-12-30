@@ -1,0 +1,141 @@
+name: Amazon Web Services
+category: cloud
+homepage: https://aws.amazon.com
+pages:
+  - https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+  - https://github.com/aws/aws-sdk-js
+  - https://pypi.org/project/awscli/
+ignore:
+  - Amazon WorkSpaces
+  - Amazon Q Developer
+  - Calling Name (CNAM)
+sunsets:
+  - id: data-exchange
+    title: AWS Data Exchange
+    kind: api
+    date: 2028-02-28
+    quote: "On February 28, 2028, AWS will end support for AWS Data Exchange"
+    source: https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html
+    instead: Data as a Service (DaaS) on AWS Marketplace
+    checked: 2026-12-30
+  - id: firehose-snowflake
+    title: Snowflake as a destination in Amazon Data Firehose
+    kind: feature
+    date: 2027-12-15
+    quote: "Snowflake as a destination in Amazon Data Firehose (Firehose), effective December 15, 2027"
+    source: https://docs.aws.amazon.com/firehose/latest/dev/firehose-snowflake-end-of-support.html
+    instead: Snowpipe Streaming SDK or its REST API
+    checked: 2026-12-30
+  - id: managed-blockchain
+    title: Amazon Managed Blockchain
+    kind: api
+    date: 2027-09-29
+    quote: "using Amazon Managed Blockchain (AMB) until September 29, 2027"
+    source: https://docs.aws.amazon.com/managed-blockchain/latest/hyperledger-fabric-dev/managed-blockchain-end-of-support.html
+    checked: 2026-12-30
+  - id: sagemaker-profiler
+    title: Amazon SageMaker Profiler
+    kind: feature
+    date: 2027-06-30
+    quote: "On June 30, 2027, AWS will end support for Amazon SageMaker Profiler"
+    source: https://docs.aws.amazon.com/sagemaker/latest/dg/profiler-availability-change.html
+    instead: The PyTorch or TensorFlow profiler with TensorBoard, and Amazon CloudWatch
+    checked: 2026-12-30
+  - id: cli-v1
+    title: AWS CLI version 1
+    kind: sdk
+    date: 2027-07-15
+    effect: unsupported
+    quote: "will reach end-of-support on July 15, 2027"
+    source: https://pypi.org/project/awscli/
+    instead: AWS CLI version 2
+    find:
+      packages: ["pypi:awscli"]
+    checked: 2026-12-30
+  - id: workmail
+    title: Amazon WorkMail
+    kind: api
+    date: 2027-03-31
+    quote: "On March 31, 2027, AWS will end support for Amazon WorkMail"
+    source: https://docs.aws.amazon.com/workmail/latest/adminguide/workmail-end-of-support.html
+    checked: 2026-12-30
+  - id: pinpoint
+    title: Amazon Pinpoint endpoints, segments, campaigns, journeys and analytics
+    kind: api
+    date: 2026-10-30
+    quote: "On October 30, 2026, AWS ended support for Amazon Pinpoint"
+    source: https://docs.aws.amazon.com/pinpoint/latest/userguide/migrate.html
+    note: The APIs for SMS, voice, mobile push, one-time codes and phone number checks go on.
+    checked: 2026-12-30
+  - id: sdk-javascript-v2
+    title: AWS SDK for JavaScript v2
+    kind: sdk
+    date: 2025-09-08
+    effect: unsupported
+    quote: "End-of-support as of September 8, 2025"
+    source: https://github.com/aws/aws-sdk-js
+    instead: AWS SDK for JavaScript v3
+    find:
+      packages: ["npm:aws-sdk"]
+    checked: 2026-12-30
+  - id: sdk-go-v1
+    title: AWS SDK for Go v1
+    kind: sdk
+    date: 2025-07-31
+    effect: unsupported
+    quote: "as of 7/31/2025, the SDK has entered end-of-support"
+    source: https://github.com/aws/aws-sdk-go
+    instead: AWS SDK for Go v2
+    find:
+      packages: ["go:github.com/aws/aws-sdk-go"]
+    checked: 2026-12-30
+  - id: devops-guru
+    title: "Amazon DevOps Guru"
+    kind: api
+    date: 2027-09-29
+    quote: "Amazon DevOps Guru | September 29, 2026 | September 29, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: backint-sap-ase
+    title: "AWS Backint Agent for SAP ASE"
+    kind: sdk
+    date: 2027-09-29
+    quote: "AWS Backint Agent for SAP ASE | September 29, 2026 | September 29, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: ams-advanced
+    title: "AWS Managed Services (AMS) Advanced"
+    kind: feature
+    date: 2027-06-30
+    quote: "AWS Managed Services (AMS) Advanced | June 30, 2026 | June 30, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    instead: AMS Accelerate, AWS Support Plan (Unified Operations) or a partner
+    checked: 2026-12-30
+  - id: repost-private
+    title: "AWS re:Post Private"
+    kind: api
+    date: 2027-06-30
+    quote: "AWS re:Post Private | June 30, 2026 | June 30, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: rds-custom-oracle
+    title: "Amazon RDS Custom for Oracle"
+    kind: feature
+    date: 2027-03-31
+    quote: "Amazon RDS Custom for Oracle | March 31, 2026 | March 31, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: service-management-connector
+    title: "AWS Service Management Connector"
+    kind: feature
+    date: 2027-03-31
+    quote: "AWS Service Management Connector | March 31, 2026 | March 31, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30
+  - id: mgn-agentless
+    title: "Agentless replication in AWS Transform MGN"
+    kind: feature
+    date: 2027-12-15
+    quote: "Agentless replication feature on AWS Transform MGN | December 15, 2026 | December 15, 2027"
+    source: https://docs.aws.amazon.com/general/latest/gr/sunset_services.html
+    checked: 2026-12-30

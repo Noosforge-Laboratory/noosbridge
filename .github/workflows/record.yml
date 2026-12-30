@@ -1,0 +1,23 @@
+name: record
+on:
+  pull_request: {paths: ["noosbridge/data/sunsets/**"]}
+permissions: {contents: read}
+concurrency: {group: "${{ github.workflow }}-${{ github.ref }}"}
+jobs:
+  # A pull request that touches the record: open every page it names and look for the quotes.
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install .
+      - env: {BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: |
+          git diff --name-only --diff-filter=AMR -z "$BASE...HEAD" -- noosbridge/data/sunsets/ | tr '\0' '\n' |
+            sed -n 's|^noosbridge/data/sunsets/\(.*\)\.yaml$|\1|p' > names.txt
+          # A file name such as --offline.yaml must not become an option
+          if grep -vxE '[a-z0-9]+([-.][a-z0-9]+)*' names.txt; then echo "These are no names for a file of the record."; exit 1; fi
+          xargs -rd '\n' python tools/sunsets.py check -- < names.txt
