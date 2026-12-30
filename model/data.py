@@ -1,4 +1,5 @@
 """The data for the model "is something going to stop?". Every label was given by the people who wrote the text, none by an AI.
+A text about an end is learned a second time with another word for the end, from the short list below. The label stays the one of its author.
 
 train.jsonl      lines of change logs. Their authors put each line under a heading such as Removed, Deprecated, Added or Fixed.
                  And release notes of Google Cloud until 2025, with the kind that Google gave them
@@ -33,6 +34,13 @@ security-command-center service-mesh spanner speech-to-text sql storage tasks te
 LAST_YEAR = "2026-01-01"  # notes of Google before this day are learned, later ones are only for the test: a model has to know tomorrow's notices from yesterday's
 KINDS = {"deprecated": 1, "feature": 0, "fixed": 0, "security": 0, "issue": 0, "libraries": 0}  # changed, breaking and announcement can be both, so they are left out
 ENDS = re.compile(r"deprecat|sunset|end[ -]of[ -](?:life|support)|retir|discontinu|\bremov|shut ?down|shut down|turned down|no longer|\bstop", re.I)
+# Change logs say "removed" and "deprecated" all the time, and almost never "sunset" or "retired". Providers do.
+SAME = {
+    "deprecated": ("sunset", "retired", "discontinued", "decommissioned", "phased out"), "removed": ("sunset", "retired", "shut down", "discontinued", "turned off"), "retired": ("sunset", "decommissioned", "shut down"),
+    "deprecation": ("sunset", "retirement", "end of support", "discontinuation"), "removal": ("sunset", "retirement", "shutdown"), "retirement": ("sunset", "end of life", "discontinuation"),
+    "deprecate": ("sunset", "retire", "discontinue"), "remove": ("sunset", "retire", "discontinue", "shut down"),
+}
+WORD = re.compile(rf"\b({'|'.join(SAME)})\b", re.I)
 
 
 def fetch(url: str, most: int = 4_000_000) -> str:
@@ -56,6 +64,16 @@ def words(text: str) -> str:
 
 def bare(page: str) -> str:
     return words(re.sub(r"<[^>]+>", " ", html.unescape(page)))
+
+
+def other(text: str) -> str:
+    """The same text with other words for an end. For the same text always the same words, so that everybody gets the same data."""
+    pick = random.Random(hashlib.sha256(text.encode()).hexdigest())
+
+    def say(m: re.Match) -> str:
+        new = pick.choice(SAME[m[1].lower()])
+        return new.capitalize() if m[1][0].isupper() else new
+    return WORD.sub(say, text)
 
 
 def changes(name: str, text: str) -> list[dict]:
@@ -114,13 +132,15 @@ def main() -> None:
         rows = {p[0]: changes(p[0], t) for p, t in zip(projects, texts)}
     held = {name for name in rows if int(hashlib.sha256(name.lower().encode()).hexdigest(), 16) % 5 == 0}  # one project in five is only for the test
     learn, later = google()
-    files = {"train": [r for n, some in rows.items() if n not in held for r in some] + learn, "projects": [r for n in sorted(held) for r in rows[n]], "microsoft": microsoft(), "google": later}
+    train = [r for n, some in rows.items() if n not in held for r in some] + learn
+    train += [{**r, "text": t} for r in train if r["label"] and (t := other(r["text"])) != r["text"]]
+    files = {"train": train, "projects": [r for n in sorted(held) for r in rows[n]], "microsoft": microsoft(), "google": later}
     out = Path(os.environ["MODEL_DATA"])
     for name, some in files.items():
         (out / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in some), "utf-8")
         print(f"{name}: {len(some)} texts, {sum(r['label'] for r in some)} with yes", file=sys.stderr)
     used = [f"{name} {commit} {license}" for name, commit, license in projects if rows[name] and name not in held]
-    (out / "sources.txt").write_text("Release notes of Google Cloud until 2025, https://docs.cloud.google.com/release-notes, by Google, CC BY 4.0. Marks and links were removed, and long notes were cut.\n\nChange logs that the model was trained on: project, commit, license\n\n" + "\n".join(used) + "\n", "utf-8")
+    (out / "sources.txt").write_text("Release notes of Google Cloud until 2025, https://docs.cloud.google.com/release-notes, by Google, CC BY 4.0. Marks and links were removed, and long notes were cut. In copies of the texts about an end, words such as removed were replaced by others such as sunset.\n\nChange logs that the model was trained on: project, commit, license\n\n" + "\n".join(used) + "\n", "utf-8")
 
 
 if __name__ == "__main__":

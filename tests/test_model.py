@@ -1,4 +1,5 @@
 """The workshop for small models: what it learns from, how it is measured, and when it is published. No model is trained here; tests.yml does that once."""
+import importlib.util
 import json
 from dataclasses import replace
 
@@ -253,3 +254,14 @@ def test_a_model_from_nothing(zero, capsys):  # noqa: F811
     (zero / "model/recipe.yaml").write_text("base: mine\n", "utf-8")
     text = (zero / config.FILE).read_text("utf-8")
     assert "model:" in text and config.load(zero).work["model"].may_change == ("model/recipe.yaml",)
+
+
+def test_the_texts_of_the_first_model_say_an_end_in_more_than_one_way():
+    spec = importlib.util.spec_from_file_location("model_data", Path(__file__).parent.parent / "model/data.py")
+    data = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(data)
+    text = "Removed the flag `--old`, which was deprecated in 2.0"
+    new = data.other(text)
+    assert new == data.other(text) != text and new[0].isupper() and " the flag `--old`, which was " in new and new.endswith(" in 2.0")
+    assert data.other("Added a removable cover and undeprecated foo") == "Added a removable cover and undeprecated foo"
+    assert all(word not in data.SAME for some in data.SAME.values() for word in some if word not in ("retired", "retire", "retirement"))
