@@ -60,7 +60,7 @@ def find(line: Line, root: Path, material: Path) -> list[str]:
         words[:1] = [sys.executable, "-P", "-m", "noosbridge"]
         env["PYTHONPATH"] = str(Path(__file__).resolve().parent.parent.parent)
     try:
-        done = subprocess.run(words, cwd=root, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1500, stdin=subprocess.DEVNULL)
+        done = subprocess.run(words, cwd=root, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=6000 if line.model else 1500, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise Broken(f"the check of {line.name} did not run: {e}") from None
     found = list(dict.fromkeys(x.strip()[:600] for x in done.stdout.splitlines() if x.strip()))

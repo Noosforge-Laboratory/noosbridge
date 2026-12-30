@@ -47,6 +47,7 @@ class Line:
     tests: str = ""                         # a workflow that also has to pass on the change, such as tests.yml
     after_merge: tuple[str, ...] = ()       # workflows to start after a merge: GitHub starts none by itself after a merge by a workflow
     tools: tuple[Service, ...] = ()
+    model: str = ""                         # a folder with model.yaml. The line then trains a model, and a merge publishes it when it is better
 
     @property
     def branch(self) -> str:
@@ -106,11 +107,23 @@ def _service(name, data, where: str) -> Service:
     return Service(name, **{**data, "token": data.get("token") or "", **{k: tuple(v) for k, v in lists.items()}})
 
 
+def _meet(place: str, folder: str) -> bool:
+    """Is a place inside of a folder, or the folder inside of the place?"""
+    return place.startswith(folder) or folder.startswith(place if place.endswith("/") else place + "/")
+
+
 def _line(name, data) -> Line:
     where = f"work: {name}"
-    if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", name) or name == "calls":
-        _fail(f"{where}: a name has small letters, digits and dashes, and is not `calls`")
+    if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", name) or name in ("calls", "models"):
+        _fail(f"{where}: a name has small letters, digits and dashes, and is not `calls` or `models`")
     data = _known(data, Line, where, ("name",))
+    if data.get("model"):
+        if not isinstance(data["model"], str) or not PATH.fullmatch(data["model"]) or not data["model"].endswith("/") or data["model"].startswith("company"):
+            _fail(f"{where}: model is a folder of the project, such as model/")
+        recipe = f"{data['model']}recipe.yaml"
+        data = {"check": f"noosbridge company model check {data['model']}", "may_change": [recipe], "schedule": "23 20 * * 6", **data}
+        if any(isinstance(x, str) and x != recipe and _meet(x, data["model"]) for x in data["may_change"] or []):
+            _fail(f"{where}: in {data['model']} a role may only change recipe.yaml, how the model learns. What it learns from and what it is measured by belongs to people")
     for key in ("may_change", "writer", "reviewer"):
         if not data.get(key):
             _fail(f"{where} needs {key}")
@@ -166,7 +179,12 @@ def parse(text: str) -> Company:
     work = data.get("work")
     if not isinstance(work, dict) or not work:
         _fail("it needs at least one line of work")
-    return Company(**{**data, "limits": {**LIMITS, **limits}, "work": {k: _line(k, v) for k, v in work.items()}})
+    lines = {k: _line(k, v) for k, v in work.items()}
+    for x in lines.values():
+        for m in (y.model for y in lines.values() if y.model and y is not x):
+            if x.alone and any(_meet(place, m) for place in x.may_change):
+                _fail(f"work: {x.name}: a line that changes files in {m} without a person could change what the model is measured by")
+    return Company(**{**data, "limits": {**LIMITS, **limits}, "work": lines})
 
 
 def load(root: Path = Path(".")) -> Company:

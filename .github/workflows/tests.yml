@@ -113,3 +113,48 @@ jobs:
       - env: {GITHUB_TOKEN: "${{ github.token }}"}
         run: python -c 'from noosbridge.company import config, tools; print([t["name"] for t in tools.offer(config.load().work["answers"])])'
       - {uses: ./engine/step, with: {do: call, line: calls, switch: "on", before: "${{ steps.merged.outputs.before }}", tools: '{"GITHUB_TOKEN": ${{ toJSON(github.token) }}}'}}
+  # A model from nothing: a tiny one that learns a word. Shows that the pinned parts fit together, that the numbers are true, and that nothing is published without a name.
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false, path: engine}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.13"}
+      - run: |
+          python -m pip install -q ./engine
+          git init -q -b main . && echo engine >> .git/info/exclude
+          noosbridge company new model --engine o/r/step@v1
+          python - <<'END'
+          import csv, random
+          from pathlib import Path
+          random.seed(1)
+          words = "alpha beta gamma delta epsilon zeta eta theta iota kappa".split()
+          with open("model/examples.csv", "a", encoding="utf-8", newline="") as f:
+              for i in range(600):
+                  text = random.choices(words, k=6) + ["omega"] * (i % 3 == 0)
+                  random.shuffle(text)
+                  csv.writer(f).writerow([f"n{i} " + " ".join(text), int("omega" in text)])
+          Path("model/recipe.yaml").write_text("base: tiny/base\nepochs: 6\nrate: 0.005\n", "utf-8")
+          Path("words.txt").write_text("\n".join(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]", *words, "omega", "n", *(f"##{d}" for d in range(10))]) + "\n", "utf-8")
+          END
+      # Installs what the job for training installs, and leaves it where the next lines find it.
+      - {id: broken, continue-on-error: true, uses: ./engine/step, with: {do: train, line: model, needs: model}}
+      - run: |
+          PYTHONPATH="$RUNNER_TEMP/noosbridge-engine" python - <<'END'
+          from transformers import BertConfig, BertForSequenceClassification, BertTokenizerFast
+          words = open("words.txt", encoding="utf-8").read().split()
+          BertTokenizerFast(vocab={w: i for i, w in enumerate(words)}).save_pretrained("tiny/base")
+          BertForSequenceClassification(BertConfig(vocab_size=len(words), hidden_size=32, num_hidden_layers=1, num_attention_heads=2, intermediate_size=64)).save_pretrained("tiny/base")
+          END
+          rm -rf "$RUNNER_TEMP"/out "$RUNNER_TEMP"/data "$RUNNER_TEMP"/noosbridge-engine
+      - {id: train, uses: ./engine/step, with: {do: train, line: model, needs: model}}
+      - run: |
+          cat "$RUNNER_TEMP/out/scores.json" && ls -la "$RUNNER_TEMP/out"
+          python -c 'import json, sys; t = json.load(open(sys.argv[1]))["tests"]["held-out"]; assert t["rule"]["precision"] < 0.5 and t["model"]["precision"] > 0.95' "$RUNNER_TEMP/out/scores.json"
+          rm -rf "$RUNNER_TEMP"/out "$RUNNER_TEMP"/noosbridge-engine
+      - {uses: ./engine/step, with: {do: put, line: model, needs: publish, made: "${{ steps.train.outputs.made }}"}}
+      - {id: swapped, continue-on-error: true, uses: ./engine/step, with: {do: put, line: model, needs: publish, made: "0"}}
+      - env: {OUTCOME: "${{ steps.broken.outcome }} ${{ steps.swapped.outcome }}"}
+        run: test "$OUTCOME" = "failure failure"

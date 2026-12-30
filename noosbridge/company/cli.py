@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from . import config, cycle, docs, hub, local, panel, record, tools
+from . import config, cycle, docs, hub, local, model, panel, record, tools
 
 
 def register(commands) -> None:
@@ -52,10 +52,11 @@ def register(commands) -> None:
     c = add("record", "a check for a record of facts: every quote is on its page, and no line of the pages is forgotten", record.run)
     c.add_argument("folder", help="a folder with .yaml files")
     c.add_argument("--offline", action="store_true", help="only look at the form of the files")
+    model.register(add)
     c = add("step", "used by the workflows", step)
-    c.add_argument("do", choices=("look", "take", "ask", "tools", "prove", "publish", "call"))
+    c.add_argument("do", choices=("look", "take", "ask", "tools", "prove", "publish", "call", "train", "put"))
     c.add_argument("line")
-    for name in ("role", "root", "folder", "out", "patch", "in", "patch-sha", "state-sha", "good", "solved", "passed", "before"):
+    for name in ("role", "root", "folder", "out", "patch", "in", "patch-sha", "state-sha", "good", "solved", "passed", "before", "made"):
         c.add_argument(f"--{name}", default="", dest=name.replace("-", "_") if name != "in" else "inside")
 
 
@@ -72,6 +73,15 @@ def step(args) -> int:
         cycle.take(Path(args.patch), args.patch_sha)
     elif args.do == "ask":
         hub.output(**cycle.ask(line, {"write": "writer", "review": "reviewer"}[args.role], root, Path(args.folder), Path(args.out), company.limits))
+    elif args.do == "train":
+        out = Path(args.out)
+        plan, scores = model.make(root / line.model, root, out, Path(args.folder))
+        print(model.table(scores))
+        hub.output(made=cycle.digest(out))
+    elif args.do == "put":
+        if cycle.digest(Path(args.inside)) != args.made:
+            raise SystemExit("refused: this is not the model that was trained and measured")
+        model.publish(model.load(root / line.model), Path(args.inside), token=tools.given("HF_TOKEN"))
     elif args.do == "tools":
         tools.serve(line, Path(args.out))
     elif args.do == "prove":

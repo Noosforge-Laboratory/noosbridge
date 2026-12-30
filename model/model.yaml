@@ -1,0 +1,19 @@
+# What the model learns and how it is measured. AI roles cannot change this file.
+name: "Is it going to stop?"
+about: "Reads an update or a line of a change log and says whether it announces that something stops: a retirement, a removal, an end of support. It sorts what a simple search for words finds, so that somebody reads less of what does not matter."
+data: python model/data.py
+rule: 'deprecat|sunset|end[ -]of[ -](?:life|support)|\beol\b|retir|discontinu|\bremov|shut ?down|no longer|will stop|\bdrop(?:s|ped)? support'
+keep: 0.95
+goals:
+  microsoft: [0.6, 0.7, 0.8]
+  google: []
+  projects: []
+hub: ""
+license: apache-2.0
+language: en
+sources:
+  - "Lines of the change logs of public projects under the licenses MIT, Apache-2.0 and BSD-3-Clause, listed in sources.txt. Their authors put each line under a heading such as Removed or Fixed, and that heading is the label. No label comes from an AI."
+  - "Only for the tests, and not learned: the public list of Azure updates by Microsoft, with its own mark for retirements, and the release notes of Google Cloud, which are under CC BY 4.0."
+limits:
+  - "English only."
+  - "It judges a text, not the truth of it. Read the page of the provider before you act."

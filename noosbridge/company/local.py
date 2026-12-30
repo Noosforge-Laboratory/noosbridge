@@ -11,11 +11,12 @@ from importlib import resources
 from pathlib import Path
 
 from .. import InputError
-from . import config, cycle, hub, judge, tools, turn, workflow
+from . import config, cycle, hub, judge, model, tools, turn, workflow
 
 DRAFTS = "company-work/tasks"  # where an AI app leaves tasks for a person to read
 TEMPLATES = {"docs": "keeps links, files, options and translations in the documents right", "record": "keeps facts from public pages, each with the words that prove it",
-             "tasks": "does the tasks that you write in issues; you approve every change", "answers": "drafts answers to issues; each is sent only after your yes"}
+             "tasks": "does the tasks that you write in issues; you approve every change", "answers": "drafts answers to issues; each is sent only after your yes",
+             "model": "trains a small model on your texts and publishes it only when it is better"}
 
 
 def _git(root: Path, *args: str, check: bool = False) -> str:
@@ -99,6 +100,8 @@ def new(args) -> int:
     files = {config.FILE: text, **{f"company/roles/{name}-{r}.md": _template(f"{name}-{r}.md") for r in ("writer", "reviewer")}}
     if name == "record" and not list((root / "record").glob("*.yaml")):
         files["record/example.yaml"] = _template("record-example.yaml")
+    if name == "model" and not (root / "model/model.yaml").exists():
+        files |= {f"model/{x}": _template(f"model-{x}") for x in ("model.yaml", "recipe.yaml", "data.py")} | {"model/examples.csv": "text,label\n"}
     ignore = root / ".gitignore"
     ignored = ignore.read_text("utf-8") if ignore.is_file() else ""
     if "company-work/" not in ignored.split():
@@ -110,7 +113,8 @@ def new(args) -> int:
         (root / path).write_text(words, "utf-8", newline="\n")
         print(f"wrote {path}")
     _sync(root, company, args.engine)
-    print(f"\nNext:\n  1. Read {config.FILE} and company/roles/. They are yours to change.\n  2. noosbridge company try {name}     one day of work in a copy on this machine; nothing is published\n"
+    first = "Put your own texts into model/examples.csv, with labels by people and not by an AI. Read model/model.yaml." if name == "model" else f"Read {config.FILE} and company/roles/. They are yours to change."
+    print(f"\nNext:\n  1. {first}\n  2. noosbridge company try {name}     one day of work in a copy on this machine; nothing is published\n"
           "  3. noosbridge company check        what is still missing on GitHub, with the commands")
     return 0
 
@@ -319,6 +323,18 @@ def check(args) -> int:
         for s in later:
             need(s.token in kept, f"calls to {s.name} can be made after your yes", (f"gh api -X PUT repos/{repo}/environments/company-tools --silent\n      " if after else "")
                  + f"gh secret set {s.token}{after} --repo {repo}      (for {s.name}: one that may do what the line proposes, and nothing else)")
+    for line in (x for x in company.work.values() if x.model):
+        try:
+            plan = model.load(root / line.model)
+        except InputError as e:
+            need(False, f"the model of the line {line.name} is described", str(e))
+            continue
+        if plan.hub:
+            after = "" if info.get("private") else " --env company-tools"
+            need("HF_TOKEN" in (stored("company-tools") if after else secrets), f"the model of the line {line.name} can go to Hugging Face", (f"gh api -X PUT repos/{repo}/environments/company-tools --silent\n      " if after else "")
+                 + f"gh secret set HF_TOKEN{after} --repo {repo}      (from https://huggingface.co/settings/tokens: one that may write to {plan.hub}, and nothing else)")
+        else:
+            print(f"         the model of the line {line.name} is trained and measured, but not published: hub in {line.model}{model.FILE} is empty")
     variables = {v["name"]: v["value"] for v in (_gh("api", f"repos/{repo}/actions/variables") or {}).get("variables", [])}
     need(variables.get("COMPANY") == "on", "the company is switched on", f"gh variable set COMPANY --body on --repo {repo}      (do this last; `--body off` stops everything)")
     last = (_gh("run", "list", "--repo", repo, "--limit", "1", "--json", "databaseId,conclusion") or [{}])[0]
