@@ -48,7 +48,7 @@
 | **Công ty gồm các AI** | Các vai AI đọc trang của hãng, ghi ngày, sửa lỗi, soát lỗi của nhau và tự tìm việc tiếp theo. Quy tắc cố định quyết định thứ gì được đăng: ngày mới thì tự đăng, còn mã nguồn hiện vẫn chờ người duyệt |
 | **Cho đội có nhiều khách** | [Rà thông báo của đối tác với danh sách khách](docs/NOTICES.vi.md), khách nào cũng có lý do |
 
-**Ngày nào cũng có bằng chứng.** Mỗi mục có một câu trích ngắn từ chính trang của hãng. Một chương trình phải tìm lại được câu đó trước khi mục được đăng, và kiểm tra lại mỗi ngày. Một AI không tham gia thu thập đã kiểm tra lại từ đầu 30 mục ngẫu nhiên: cả 30 ngày đều đúng, 7 mục có mẫu tìm hoặc ghi chú chưa tốt và đã được sửa.
+**Ngày nào cũng có bằng chứng.** Mỗi mục có một câu trích ngắn từ chính trang của hãng. Một chương trình phải tìm lại được câu đó trước khi mục được đăng, và kiểm tra lại mỗi ngày nếu hãng cho đọc. Một AI không tham gia thu thập đã kiểm tra lại từ đầu 30 mục ngẫu nhiên: cả 30 ngày đều đúng, 7 mục có mẫu tìm hoặc ghi chú chưa tốt và đã được sửa.
 
 **Báo động giả được coi là lỗi.** Chúng tôi chạy lệnh quét trên [22 dự án mở nổi tiếng](docs/CHECKS.md) với 170.000 tệp. Lệnh đánh dấu khoảng 250 chỗ là đang dùng trong mã. Chúng tôi đã xem lại: chỉ khoảng mười chỗ không phải, đó là tên nằm trong bảng hoặc dữ liệu cũ.
 
@@ -121,6 +121,7 @@ Thư mục [company/](company/README.md) cho thấy công ty đầu tiên hoạt
 - 97 trong 349 mục không nhận ra được trong mã, ví dụ thiết lập của tài khoản. `--list` có liệt kê chúng.
 - Câu trích chứng minh chữ đó có trên trang, không chứng minh là đã hiểu đúng. Hãy mở nguồn trước khi lên kế hoạch theo một ngày.
 - Trang cần đăng nhập hoặc cần JavaScript thì không đọc được, nên thiếu một số hãng.
+- Một số trang của Tencent Cloud, Zendesk, QuickBooks và Shopline không mở được từ máy của GitHub. Câu trích của 11 mục này được tìm lại từ một máy ở nhà ngày 30/12/2026, và không được kiểm tra lại mỗi ngày.
 - Bộ quy tắc cho phép mã tự được đăng mới qua nửa vòng soát bảo mật thứ hai, nên phần đó đang tắt.
 - Công ty không tự trả lời issue, và việc do người ngoài đội báo thì phải chờ người duyệt.
 

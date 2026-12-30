@@ -48,7 +48,7 @@
 | **A company of AI agents** | Roles that read the providers' pages, record dates, fix bugs, review each other and plan the next tasks. Fixed rules decide what goes live: new dates by themselves, code for now only after a person has said yes |
 | **For teams with many customers** | [Match a partner's notice against your customer list](docs/NOTICES.md), with a reason for each customer |
 
-**Every date has a proof.** An entry holds a short quote from the provider's own page. A program finds that quote again before the entry goes live, and every day after that. An AI agent that had not collected them checked 30 random entries again from scratch: all 30 dates were right, and 7 entries had a weak pattern or note, which are fixed.
+**Every date has a proof.** An entry holds a short quote from the provider's own page. A program finds that quote again before the entry goes live, and every day after that where the provider lets it. An AI agent that had not collected them checked 30 random entries again from scratch: all 30 dates were right, and 7 entries had a weak pattern or note, which are fixed.
 
 **False alarms are treated as bugs.** We ran the scan on [22 well-known open projects](docs/CHECKS.md) with 170,000 files. It marked about 250 places as used in code. We looked at them: all but about ten really use the thing, and those ten are names in tables or old data.
 
@@ -121,6 +121,7 @@ You can read how the first company works in [company/](company/README.md): its m
 - 97 of the 349 entries cannot be recognised in code, for example account settings. `--list` shows them.
 - A quote proves that the words are on the page, not that they were understood. Open the source before you plan work around a date.
 - Pages that need a login or JavaScript cannot be read, so some providers are left out.
+- Some pages of Tencent Cloud, Zendesk, QuickBooks and Shopline do not open on the computers of GitHub. The quotes of these 11 entries were found from a computer at home on 30 December 2026, and are not checked again every day.
 - The rules that would let code go live without a person have had only half of their second security review, so that is switched off.
 - The company cannot answer issues by itself, and work on an issue from outside the team waits for a person.
 

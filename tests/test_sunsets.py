@@ -357,7 +357,7 @@ def test_versions_in_manifests(tmp_path, name, text):
     ("a.ts", "https://api.shop.dev/v2/{" * 40_000), ("a.py", "/gpt-4o-mini" * 80_000), ("a.py", "http://" * 100_000 + "/gpt-4o-mini"), ("a.html", "<!--" * 300_000 + "gpt-4o-mini"),
     ("a.py", '"' + "\\" * 900_001 + "gpt-4o-mini"), ("a.json", '{"a":' * 200_000 + '"gpt-4o-mini"'), ("a.ts", "shop " + ".myshop.com/admin/api/2025-10" * 30_000), ("a.py", '"' + "a, " * 300_000 + 'gpt-4o-mini"'),
     ("requirements.txt", "a" * 900_000 + "!\npay" + " " * 900_000 + "!"), ("pom.xml", "<groupId>" * 100_000), ("a.csproj", "<PackageReference " * 60_000), ("Gemfile", "gem 'pay'" + ", 'x'" * 200_000),
-    ("build.gradle", "'a:" * 300_000), ("package.json", '{"dependencies": {"pay": "' + "1 || " * 100_000 + '"}}'), ("pyproject.toml", "a.b." * 100_000), ("a.py", "gpt-4o-mini:" + "a" * 900_000),
+    ("build.gradle", "'a:" * 300_000), ("package.json", '{"dependencies": {"pay": "' + "1 || " * 100_000 + '"}}'), ("pyproject.toml", "a.b." * 100_000), ("pyproject.toml", "[" + '"a" . ' * 100_000), ("pyproject.toml", 'x."' + '\\"' * 400_000), ("a.py", "gpt-4o-mini:" + "a" * 900_000),
     ("setup.py", "install_requires=" + "[" * 900_000), ("setup.py", "r = [" + '"pay",' * 20_000 + "]\n" + "setup(install_requires=r)\n" * 10_000),
     ("setup.cfg", "[options]\ninstall_requires =\n  pay" + " " * 900_000 + "!"),
     ("a.json", '{"shop": [' + '"2025-10", ' * 150_000 + '""]}'), ("a.py", "".join(f'm = "table-model-{n % 6}"\n' for n in range(75_000))), ("a.py", 'x = ["' + '", "'.join(["gpt-4o-mini"] * 100_000) + '"]'),

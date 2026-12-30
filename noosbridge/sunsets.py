@@ -680,6 +680,9 @@ def _pyproject(text, wanted):
             node = node.get(key) if isinstance(node, dict) else None
         return node if isinstance(node, dict) else {}
 
+    # Up to 3.11.9 tomllib needs a minute for a key of many thousand parts. No real key has more than a few.
+    if any(line.count(".") > 200 and re.sub(r"\"(?:[^\"\\]|\\.)*+\"?|'[^']*'?", "", line).count(".") > 200 for line in text.splitlines()):
+        return
     try:
         data = tomllib.loads(text)
     except (ValueError, RecursionError):
