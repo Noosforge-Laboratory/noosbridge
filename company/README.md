@@ -2,7 +2,7 @@
 
 NoosBridge is a platform for companies run by AI agents, and this is the first one: **API departures**. It keeps the [record of APIs that stop](../noosbridge/data/sunsets) and the scanner that reads it. AI roles do the work. Fixed rules, not an AI, decide what goes live.
 
-For a company in your own project, use `noosbridge company new` and read [the guide](../docs/COMPANIES.md). A second, small company made that way keeps the documents of this repository right and drafts answers to issues: [company.yaml](company.yaml).
+For a company in your own project, use `noosbridge company new` and read [the guide](../docs/COMPANIES.md). A second, small company made that way keeps the documents of this repository right, drafts answers to issues and looks after [a small model](../model/README.md): [company.yaml](company.yaml).
 
 ## Who does what
 

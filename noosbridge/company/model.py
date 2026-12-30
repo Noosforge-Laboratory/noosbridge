@@ -319,14 +319,16 @@ def publish(plan: Plan, made: Path, api=None, token: str = "") -> str:
             from huggingface_hub import HfApi
             api = HfApi(token=token)
         there = api.repo_exists(plan.hub) and api.file_exists(plan.hub, "scores.json")
-        if there and api.model_info(plan.hub).sha != (scores["before"] or {}).get("revision"):
+        before = (scores["before"] or {}).get("revision")
+        if there and api.model_info(plan.hub).sha != before:
             against = ["the published version is another one than the one this model was compared with, or not everybody can read it"]
     if against:
         print("Not published:", *against, sep="\n- ")
         return ""
     api.create_repo(plan.hub, exist_ok=True)
     first = next(iter(plan.goals))
-    done = str(api.upload_folder(repo_id=plan.hub, folder_path=str(made), allow_patterns=list(KEPT), commit_message=f"Precision {scores['tests'][first]['model']['precision']:.3f} on the test {first}"))
+    # With the parent, Hugging Face itself refuses when somebody published in the last second.
+    done = str(api.upload_folder(repo_id=plan.hub, folder_path=str(made), allow_patterns=list(KEPT), parent_commit=before if there else None, commit_message=f"Precision {scores['tests'][first]['model']['precision']:.3f} on the test {first}"))
     print(f"published: {done}")
     return done
 

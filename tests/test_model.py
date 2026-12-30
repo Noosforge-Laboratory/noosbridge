@@ -151,7 +151,7 @@ def test_only_a_better_model_is_published(folder, tmp_path, capsys, numbers, rea
     if reason:
         assert done == "" and hub.sent is None and reason in said
     else:
-        assert done and hub.sent["repo_id"] == "zero/stops" and "*" not in "".join(hub.sent["allow_patterns"])
+        assert done and hub.sent["parent_commit"] == (hub.there or None) and hub.sent["repo_id"] == "zero/stops" and "*" not in "".join(hub.sent["allow_patterns"])
         hub.sent, hub.there, hub.sha = None, "x", "bbb"  # meanwhile somebody else published
         assert model.publish(plan, tmp_path, hub) == "" and hub.sent is None and "another one than" in capsys.readouterr().out
 
