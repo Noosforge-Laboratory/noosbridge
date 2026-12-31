@@ -66,7 +66,7 @@ DATES = [re.compile(p, re.I) for p in (
     r"(?<![\d/.-])(?P<y>\d{4})-(?P<m>\d{1,2})-(?P<d>\d{1,2})(?!\d)",
     r"(?<![\d/.-])(?P<d>\d{1,2})[/.-](?P<m>\d{1,2})[/.-](?P<y>\d{4})(?!\d)",
     r"(?:ngày (?P<d>\d{1,2}) )?tháng (?P<m>\d{1,2})(?: năm |[/-])(?P<y>\d{4})(?!\d)",
-    rf"\b{_MONTH} (?P<d>\d{{1,2}})(?:st|nd|rd|th)?,? (?P<y>\d{{4}})\b",
+    rf"\b{_MONTH} (?P<d>\d{{1,2}})(?:st|nd|rd|th)?,{{0,2}} (?P<y>\d{{4}})\b",
     rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)? {_MONTH},? (?P<y>\d{{4}})\b",
 )]
 # Chỉ bỏ qua dòng mà cả dòng là dấu thời gian hoặc bộ đếm. "Phải báo 30 ngày trước" là thời hạn thật, nên không cắt lẻ trong câu.

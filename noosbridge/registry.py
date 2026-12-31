@@ -96,7 +96,13 @@ def _build(cls, data: dict, **extra):
         raise ValueError(str(e).partition("__init__() ")[2] or str(e)) from None
 
 
+# YAML ends a text without quotation marks at " #", so half of a title could go missing and nobody would be told
+_CUT = re.compile(r"^\s*(?:-\s+)?(title|quote|instead|note):\s+[^\s\"'|>#][^\n]*?\s#", re.M)
+
+
 def parse(slug: str, text: str) -> Provider:
+    if cut := _CUT.search(text):
+        raise ValueError(f"{slug}: line {text.count(chr(10), 0, cut.end()) + 1}: put the {cut[1]} in quotation marks, because # begins a comment")
     data = yaml.safe_load(text)
     sunsets = []
     for entry in data.get("sunsets") or []:

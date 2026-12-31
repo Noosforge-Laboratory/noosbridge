@@ -93,7 +93,8 @@ class Check:
         shown = f"<ul>{''.join(places[:PLACES])}</ul>"
         if rest := places[PLACES:]:
             shown += f"<details><summary>{self.page.t('more_places', n=len(rest))}</summary><ul>{''.join(rest[:500])}</ul></details>"
-        return build.stop(self.page, f.sunset, f.provider, shown)
+        name = f"{build.entry_link(self.page, f.provider, f.sunset)} <small>{escape(f.provider.name)}</small>"
+        return build.stop(self.page, f.sunset, name, places=shown)
 
     def html(self, repo: str = "") -> str:
         """The answer. repo: owner/name on GitHub, whose lines can be linked."""

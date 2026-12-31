@@ -29,7 +29,7 @@
 
 ![Một lần chạy thật: tìm ra bốn mốc ngày trong một cửa hàng nhỏ, kèm dòng mã, thứ thay thế và câu trích](docs/images/demo.gif)
 
-> **Trạng thái:** v0.7.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Điểm mới: quét được [ngay trong trình duyệt](https://noosforge-laboratory.github.io/noosbridge/vi/check/), không phải cài gì. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
+> **Trạng thái:** v0.8.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Quét được [ngay trong trình duyệt](https://noosforge-laboratory.github.io/noosbridge/vi/check/), không phải cài gì. Điểm mới: [mỗi mốc ngày có một trang riêng](https://noosforge-laboratory.github.io/noosbridge/vi/openai/gpt-4o-gpt-4.1/), nói cả ngày ngừng của cùng mô hình đó ở nơi khác. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
 
 > **Tác giả:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). Phần lớn dự án do AI viết, theo [bộ quy tắc](company/README.md) nằm ngay trong kho mã này.
 

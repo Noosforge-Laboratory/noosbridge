@@ -25,11 +25,11 @@ sunsets:
     quote: "Retirement: April 17th, 2027"
     source: https://github.com/actions/runner-images/issues/14254
     instead: ubuntu-24.04 or ubuntu-26.04
-    note: Also applies to Azure DevOps. Jobs with these labels end with an error.
+    note: Also applies to Azure DevOps and to the arm64 image. As a warning, jobs already fail for some hours on 23 and 30 March and on 6 and 13 April 2027.
     find:
-      tokens: [ubuntu-22.04]
+      tokens: [ubuntu-22.04, ubuntu-22.04-arm]
       context: [runs-on, vmImage]
-    checked: 2026-12-30
+    checked: 2026-12-31
   - id: graphql-triage-plus
     title: GraphQL enum value RepositoryPermission.TRIAGE_PLUS
     kind: feature
@@ -61,7 +61,7 @@ sunsets:
     note: npm calls this a target date. Existing tokens of this kind then expire.
     checked: 2026-12-30
   - id: oauth-redirect-uri-fragments
-    title: OAuth redirect addresses that contain a # fragment
+    title: "OAuth redirect addresses that contain a # fragment"
     kind: feature
     date: 2027-02-01
     quote: "Starting February 1, 2027, GitHub will reject OAuth authorization requests"

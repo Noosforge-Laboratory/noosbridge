@@ -4,6 +4,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
+### Added
+
+- The website has a page for each date, such as [Gemini 2.5 Flash](https://noosforge-laboratory.github.io/noosbridge/google-gemini/gemini-2.5-flash/): when it ends, the quote, what to use instead, a file for your calendar and a check of your code. It also says when the same model ends elsewhere, because the maker and a cloud often set different dates. `url` in the JSON, the calendar and the feed lead there. The old links still work.
+
+### Fixed
+
+- The scan did not know `ubuntu-22.04-arm`, which stops together with `ubuntu-22.04` on 17 April 2027. The entry now also names the four days on which such jobs already fail as a warning. Dates with a doubled comma, as on that page, are read now.
+- The title "OAuth redirect addresses that contain a # fragment" of GitHub was cut off at the #. A file of the record in which YAML would cut a text like that is refused now.
+
 ## [0.7.0] - 2026-12-31
 
 ### Added
