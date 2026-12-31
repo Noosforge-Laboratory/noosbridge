@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The first model is on [Hugging Face](https://huggingface.co/noosforge/deprecation-notice-minilm), with its scores, its sources and its limits.
+
 ### Changed
 
 - The first model knows more than one word for an end, such as "sunset" and "retired". On the updates of Azure somebody now reads 664 texts, before it was 690. On the pages of the providers it keeps 128 of 134 announcements with 46% less to read, before it was 28%, and all 134 with 30% less, before it was 10%. The daily work does not use it: a fixed rule there looks only at lines with a new date that is still ahead, and on 31 December it found one.
