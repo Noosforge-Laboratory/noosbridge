@@ -13,5 +13,5 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with: {persist-credentials: false, fetch-depth: 0}
-      - uses: Noosforge-Laboratory/noosbridge/step@6b228eccc6fb9bb9a4876999155b95f3354b626e  # v0.6.1
+      - uses: Noosforge-Laboratory/noosbridge/step@2e2ceb78ffafa23e2da988c7b9853bc58217fb5c  # v0.7.0
         with: {do: call, line: calls, switch: "${{ vars.COMPANY }}", before: "${{ github.event.before }}", tools: '{"GITHUB_TOKEN": ${{ toJSON(github.token) }}}'}
