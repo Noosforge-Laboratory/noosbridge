@@ -324,7 +324,9 @@ def test_what_waits_for_a_person_is_not_merged(day, write, settings, passed, rea
 
 
 def test_a_change_that_nobody_decides_on_makes_room(day):
-    day(fix("bad1"), alone=False, problems=1)
+    def one(here):  # which of the two is for today depends on the date
+        fix("bad1" if "bad1" in cycle.state()["chosen"][0] else "bad2")(here)
+    day(one, alone=False, problems=1)
     first = day.github.prs[0]
     first["createdAt"] = "2026-01-01T00:00:00+00:00"
     day(fix("bad1", "bad2"), alone=False, problems=1)
