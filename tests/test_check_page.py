@@ -215,6 +215,46 @@ def test_a_folder_gives_the_same_as_the_command(page):
     assert len(report.findings) == page.locator(".answer .stop").count() >= 3
 
 
+# A window to choose a folder cannot be operated from here, and neither can a real drop, so the page gets the objects that these would bring
+MAKE = """async files => {
+    const root = await navigator.storage.getDirectory();
+    for (const [path, text] of Object.entries(files)) {
+        const folders = path.split('/'), name = folders.pop();
+        let at = root;
+        for (const folder of folders) at = await at.getDirectoryHandle(folder, { create: true });
+        const out = await (await at.getFileHandle(name, { create: true })).createWritable();
+        await out.write(text);
+        await out.close();
+    }
+    window.showDirectoryPicker = async () => root;
+}"""
+DROP = """files => {
+    const file = (name, text) => ({ isFile: true, isDirectory: false, name, file: done => done(new File([text], name)) });
+    const folder = (name, inside) => ({ isFile: false, isDirectory: true, name, createReader: () => {
+        const parts = [inside.slice(0, 1), inside.slice(1), []];  // a browser gives them in portions, an empty one is the end
+        return { readEntries: done => done(parts.shift()) };
+    } });
+    const tree = under => {
+        const names = [...new Set(Object.keys(files).filter(path => path.startsWith(under)).map(path => path.slice(under.length).split('/')[0]))];
+        return names.map(name => files[under + name] === undefined ? folder(name, tree(`${under}${name}/`)) : file(name, files[under + name]));
+    };
+    const drop = new Event('drop', { cancelable: true });
+    drop.dataTransfer = { items: [{ webkitGetAsEntry: () => folder('shop', tree('')) }] };
+    dispatchEvent(drop);
+}"""
+
+
+@pytest.mark.parametrize("way", ["choose", "drop"])
+def test_a_folder_without_what_nobody_wrote(page, way):
+    used = "from openai import OpenAI\nask(model='gpt-3.5-turbo')"
+    files = {"a.py": used, "src/deep/b.py": used, "node_modules/x/c.py": used, "src/node_modules/x/d.py": used, "tests/e.py": used, "big.py": "x" * 2_000_001}
+    page.evaluate(MAKE if way == "choose" else DROP, files)
+    if way == "choose":
+        page.click(".folder button")
+    assert "1 stop date found" in answer(page) and places(page) == {"a.py:2", "src/deep/b.py:2", "tests/e.py:2"}
+    assert "Read 3 files" in page.locator(".answer .read").inner_text() and "Read 3 of" not in page.locator(".answer").inner_text()
+
+
 def test_a_text_twice(page):
     for text in ("gpt-3.5-turbo", "from openai import OpenAI\nask(model='gpt-3.5-turbo')"):
         page.fill("#text", text)

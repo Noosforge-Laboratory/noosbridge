@@ -55,7 +55,7 @@ const onDisk = files => files.map(({ path, file }) => ({
   bytes: async () => {
     try {
       const found = file.getFile ? await file.getFile() : file;
-      return found.size <= LARGEST ? await found.arrayBuffer() : null;
+      return found.size <= LARGEST ? await found.arrayBuffer() : undefined;  // the command leaves those out as well
     } catch {
       return null;  // gone or locked since it was listed
     }
@@ -80,6 +80,7 @@ const run = async (message, now) => {
           const { path, bytes: read } = files[chosen[next++]], raw = await read();
           if (now !== job) return;
           if (raw) found = check.read(path, bytes(new Uint8Array(raw)));
+          else if (raw === undefined) check.missed += 1;
           done++;
           if (performance.now() - said > 100) {
             said = performance.now();
