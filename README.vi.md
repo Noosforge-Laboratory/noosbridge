@@ -49,7 +49,7 @@
 | **Công ty của riêng bạn** | `noosbridge company new` dựng một công ty trong kho mã của bạn: lệnh kiểm nói điều gì sai, một vai AI sửa, vai khác soi lại, và bạn duyệt. [Cách hoạt động](docs/COMPANIES.vi.md) |
 | **Bảng điều khiển** | `noosbridge serve` cho xem mọi công ty trên máy bạn: việc chờ duyệt kèm thay đổi và bằng chứng, các lượt chạy gần nhất, phần gói Claude đã dùng. Duyệt, từ chối, tắt ngay ở đó |
 | **Công cụ qua MCP** | Vai AI hỏi được GitHub, Hugging Face và dịch vụ khác. Thứ chúng muốn ghi hoặc gửi thì chờ bạn đồng ý, rồi một bước không có AI mới thực hiện |
-| **Xưởng mô hình nhỏ** | Đưa vào văn bản do người gắn nhãn, nhận ra một mô hình nhỏ kèm bảng điểm. Nó chỉ được đăng lên Hugging Face khi thắng cách lọc đơn giản của bạn và thắng cả bản trước. [Cách hoạt động](docs/COMPANIES.vi.md#mô-hình-nhỏ-của-riêng-bạn) |
+| **Xưởng mô hình nhỏ** | Đưa vào văn bản do người gắn nhãn, nhận ra một mô hình nhỏ kèm bảng điểm. Nó chỉ được đăng lên Hugging Face khi thắng cách lọc đơn giản của bạn và thắng cả bản trước. [Mô hình đầu tiên của chúng tôi](https://huggingface.co/noosforge/deprecation-notice-minilm) tìm thông báo ngừng hỗ trợ. [Cách hoạt động](docs/COMPANIES.vi.md#mô-hình-nhỏ-của-riêng-bạn) |
 | **Cho đội có nhiều khách** | [Rà thông báo của đối tác với danh sách khách](docs/NOTICES.vi.md), khách nào cũng có lý do |
 
 **Ngày nào cũng có bằng chứng.** Mỗi mục có một câu trích ngắn từ chính trang của hãng. Một chương trình phải tìm lại được câu đó trước khi mục được đăng, và kiểm tra lại mỗi ngày nếu hãng cho đọc. Một AI không tham gia thu thập đã kiểm tra lại từ đầu 30 mục ngẫu nhiên: cả 30 ngày đều đúng, 7 mục có mẫu tìm hoặc ghi chú chưa tốt và đã được sửa.
