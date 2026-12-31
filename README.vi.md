@@ -18,7 +18,7 @@
 </p>
 
 <p>
-<a href="https://noosforge-laboratory.github.io/noosbridge/vi/"><b>Trang web</b></a> · <a href="#cài-đặt"><b>Cài đặt</b></a> · <a href="#cách-dùng"><b>Cách dùng</b></a> · <a href="company/README.md"><b>Công ty AI</b></a> · <a href="README.md"><b>English</b></a>
+<a href="https://noosforge-laboratory.github.io/noosbridge/vi/check/"><b>Thử ngay trong trình duyệt</b></a> · <a href="https://noosforge-laboratory.github.io/noosbridge/vi/"><b>Trang web</b></a> · <a href="#cài-đặt"><b>Cài đặt</b></a> · <a href="#cách-dùng"><b>Cách dùng</b></a> · <a href="company/README.md"><b>Công ty AI</b></a> · <a href="README.md"><b>English</b></a>
 </p>
 
 </div>
@@ -29,7 +29,7 @@
 
 ![Một lần chạy thật: tìm ra bốn mốc ngày trong một cửa hàng nhỏ, kèm dòng mã, thứ thay thế và câu trích](docs/images/demo.gif)
 
-> **Trạng thái:** v0.6.1, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Bản này thêm xưởng làm mô hình nhỏ. [Mô hình đầu tiên](model/README.md) lọc các thông báo ngừng dịch vụ; việc hằng ngày ở đây không cần đến nó. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
+> **Trạng thái:** v0.7.0, còn ở giai đoạn đầu. Lệnh quét, bộ dữ liệu và trang web đã dùng được. Điểm mới: quét được [ngay trong trình duyệt](https://noosforge-laboratory.github.io/noosbridge/vi/check/), không phải cài gì. Các vai AI đã làm xong và đã thử bằng vai đóng thế, bước tiếp theo là chạy thử trên GitHub. Trong lúc chờ, một lượt kiểm tra không dùng AI vẫn canh các ngày này mỗi ngày.
 
 > **Tác giả:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). Phần lớn dự án do AI viết, theo [bộ quy tắc](company/README.md) nằm ngay trong kho mã này.
 
@@ -42,6 +42,7 @@
 | | |
 |---|---|
 | **Một lệnh** | `noosbridge` đọc dự án của bạn, cho biết thứ gì đã ngừng, thứ gì sắp ngừng, bạn dùng nó ở đâu và nên thay bằng gì. Không có gì rời khỏi máy bạn |
+| **Trong trình duyệt** | [Kiểm tra mã nguồn](https://noosforge-laboratory.github.io/noosbridge/vi/check/): nêu tên một kho mã công khai, chọn một thư mục hoặc dán một danh sách. Trang chạy đúng phép quét của lệnh, bằng Python ngay trong trình duyệt, và tệp của bạn ở lại máy bạn |
 | **Trong CI** | GitHub Action đánh dấu đúng dòng trong pull request, và báo lỗi nếu bạn muốn |
 | **Bộ dữ liệu mở** | 349 mốc ngày của 74 hãng, 230 mốc còn ở phía trước tính đến 30/12/2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE, và cả hãng ở Việt Nam như Casso, FPT AI, CareSoft |
 | **Trang web** | [API departures](https://noosforge-laboratory.github.io/noosbridge/vi/), giống bảng giờ ở sân bay, có lịch, RSS và JSON |

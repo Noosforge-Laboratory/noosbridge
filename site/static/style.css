@@ -59,11 +59,45 @@ h1{color:var(--title);font-size:clamp(3rem,8.4vw,6rem);line-height:.92;letter-sp
 button{font:inherit;font-weight:700;color:var(--page);background:var(--ink);border:0;border-radius:0;padding:.55rem 1rem;min-height:2.75rem;cursor:pointer}
 button:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:2px}
 .copy button{flex:none;min-width:5.5rem}
+.ask{display:flex;min-width:0}
+.ask input{flex:1}
+.ask button{flex:none;min-width:5.5rem}
+.check .ask{margin-bottom:.5rem}
+
+/* Check your code: three ways in, one answer */
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 3rem;padding:1.25rem 0 0}
+.ways h2{font-size:1.1875rem;margin-bottom:.45rem}
+.ways p{margin-top:.4rem;color:var(--mute)}
+.text{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0}
+.text h2{grid-column:1/-1}
+.text button{height:100%;min-width:5.5rem}
+.text textarea{display:block;height:auto;min-height:8rem;padding:.75rem .9rem;font:.8125rem/1.5 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;resize:vertical;white-space:pre;overflow:auto}
+.folder button{width:100%}
+.busy{margin-top:1.5rem;padding:.9rem 1rem 1rem;border:2px solid var(--ink)}
+.busy p{font-weight:700;font-variant-numeric:tabular-nums}
+.busy[data-problem]{padding-bottom:.9rem}
+progress{appearance:none;display:block;width:100%;height:.6rem;margin-top:.6rem;border:1px solid var(--edge);background:var(--flap);color:var(--ink)}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:var(--ink)}
+progress::-moz-progress-bar{background:var(--ink)}
+progress:indeterminate{background:linear-gradient(90deg,var(--ink) 25%,transparent 0) 0/200% 100%}
+.answer{margin-top:2.25rem}
+.answer>h2{max-width:44rem;margin-bottom:1.1rem;font-size:1.75rem}
+.answer>h2:focus{outline:0}
+.answer .stop h2 small{margin-left:.35rem;color:var(--mute);font-size:.7em;font-weight:400;letter-spacing:0;white-space:nowrap}
+.answer .stop dd ul{display:block}
+.answer .stop dd li+li,.answer .stop dd details{margin-top:.15rem}
+.answer .read{max-width:68ch;margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--mute)}
+summary{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.minor{margin-top:1.1rem}
+.minor>summary{font-weight:700}
+.minor .stops{margin-top:1rem}
+.links a{margin-right:1.1rem}
 
 /* Filters. The states double as the key to the board */
 .filters{display:grid;grid-template-columns:minmax(14rem,2fr) 1fr 1fr;gap:.75rem 1rem;padding:1rem 0 0;border-top:1px solid var(--heavy)}
 .field{display:grid;gap:.2rem;font-weight:700;font-size:.9375rem;min-width:0}
-input[type=search],select{width:100%;min-width:0;height:2.75rem;padding:0 .7rem;font:inherit;font-weight:400;font-size:1.0625rem;color:var(--on-paper);background-color:var(--paper);border:1px solid var(--edge);border-radius:0}
+input[type=search],input[type=text],textarea,select{width:100%;min-width:0;height:2.75rem;padding:0 .7rem;font:inherit;font-weight:400;font-size:1.0625rem;color:var(--on-paper);background-color:var(--paper);border:1px solid var(--edge);border-radius:0}
 select{appearance:none;padding-right:2.2rem;background-image:linear-gradient(45deg,transparent 50%,currentColor 0),linear-gradient(-45deg,transparent 50%,currentColor 0);background-size:.4rem .4rem;background-position:right 1.1rem top 55%,right .76rem top 55%;background-repeat:no-repeat;text-overflow:ellipsis}
 ::placeholder{color:var(--paper-mute);opacity:1}
 fieldset{grid-column:1/-1;border:0;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem 1rem}
@@ -115,6 +149,8 @@ time{display:inline-block;padding:.28rem .75rem .22rem;min-width:7.6rem;backgrou
 
 /* A slot turns only when what it shows changes: first the upper half of the new text, then the flap falls */
 @media(prefers-reduced-motion:no-preference){
+progress:indeterminate{animation:wait 1.4s linear infinite}
+@keyframes wait{from{background-position:200% 0}to{background-position:0 0}}
 .turn>*{animation:turn .26s cubic-bezier(.3,0,.2,1) both;animation-delay:calc(var(--slot)*10ms)}
 @keyframes turn{0%{clip-path:inset(0 0 100%);transform:perspective(40rem) rotateX(-50deg)}35%{clip-path:inset(0 0 50%);transform:none}50%{clip-path:inset(0 0 50%)}100%{clip-path:inset(0);transform:none}}
 button,fieldset label{transition:box-shadow .12s ease-out}
@@ -175,9 +211,12 @@ fieldset,fieldset:not([data-states="4"]){grid-template-columns:1fr 1fr;gap:.5rem
 h1{font-size:clamp(2.75rem,15.4vw,6rem)}
 .field>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 nav{gap:0 1rem;font-size:1rem}
-nav a:first-child{display:none}
+nav a:first-child,nav a:nth-child(3){display:none}
 .mast{padding-bottom:.8rem;gap:.6rem;border-bottom-width:4px}
-.check .copy code{white-space:nowrap;overflow-x:auto}
+.copy code{white-space:pre;overflow-x:auto}
+.ways{grid-template-columns:minmax(0,1fr)}
+.text{grid-template-columns:minmax(0,1fr)}
+.text button{width:100%}
 .filters{gap:.5rem;padding-top:.8rem;border-top:0}
 select{font-size:1rem;padding:0 1.7rem 0 .5rem;background-position:right .9rem top 55%,right .56rem top 55%}
 .bar{padding:.7rem 0 .2rem}
