@@ -8,7 +8,7 @@ goals:
   microsoft: [0.6, 0.7, 0.8, 0.9]
   google: []
   projects: []
-hub: ""
+hub: noosforge/deprecation-notice-minilm
 license: apache-2.0
 language: en
 sources:
