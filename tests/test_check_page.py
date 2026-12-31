@@ -117,7 +117,7 @@ def test_the_answer_leads_to_the_proof():
             c.read(f"app/{i}.py", b"one-sdk\n\nold-model-1")
         c.read("tests/a.py", b"one-sdk old-model-1")
         html = c.html()
-        assert all(w in html for w in words) and '<a href="../one/#old-1"' in html and "<mark>2027-01-14</mark>" in html
+        assert all(w in html for w in words) and f'<a href="{"../../vi" if lang == "vi" else ".."}/one/old-1/"' in html and "<mark>2027-01-14</mark>" in html
         assert html.count("<code>app/") == 8 and html.index("<details>") > html.index("app/5.py:3") and "github.com" not in html
 
 
@@ -140,7 +140,7 @@ def test_the_package_needs_nothing_else(tmp_path):
     zipfile.ZipFile(io.BytesIO(packed)).extractall(tmp_path)
     code = f"import sys; sys.path.insert(0, {str(tmp_path)!r}); import browser; c = browser.Check('en', '2026-12-30', browser.load()); c.paste('gpt-3.5-turbo'); sys.stdout.write(ascii(c.html()))"
     done = subprocess.run([sys.executable, "-ISc", code], capture_output=True, text=True, timeout=60)
-    assert "Line 1" in done.stdout and "../openai/#" in done.stdout, done.stderr
+    assert "Line 1" in done.stdout and "../openai/gpt-3.5-turbo/" in done.stdout, done.stderr
 
 
 def test_python_for_the_browser_is_the_file_it_should_be(tmp_path, monkeypatch):

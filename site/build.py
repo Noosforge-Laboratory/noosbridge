@@ -268,8 +268,21 @@ def copy_box(page: Page, command: str) -> str:
             f'{page.t("copy")}</button></div>')
 
 
+def repo_form(page: Page) -> str:
+    return (f'<form class="ask js" action="{page.to("check/")}"><input type="text" name="repo" required aria-label="{page.t("way_repo")}" placeholder="{page.t("repo_long")}" '
+            f'autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button>{page.t("check_button")}</button></form>')
+
+
 def effect(s: registry.Sunset) -> str:
     return "" if s.effect == registry.STOPS else f' data-e="{escape(s.effect)}"'
+
+
+def own_page(p: registry.Provider, s: registry.Sunset) -> str:
+    return f"{p.slug}/{s.id}/"
+
+
+def entry_link(page: Page, p: registry.Provider, s: registry.Sunset) -> str:
+    return f'<a href="{escape(page.to(own_page(p, s)))}"{page.en}>{name_html(s.title)}</a>'
 
 
 def row(page: Page, p: registry.Provider, s: registry.Sunset) -> str:
@@ -280,7 +293,7 @@ def row(page: Page, p: registry.Provider, s: registry.Sunset) -> str:
     # The roles look redundant, but a table laid out as blocks on a phone stops being a table in some browsers without them
     return (f'<tr role="row" data-s="{now}"{effect(s)} data-p="{escape(p.slug)}" data-c="{escape(p.category)}"{more}>'
             f'<td role="cell"><time datetime="{escape(s.date)}">{show(s.date, page.lang)}</time></td>'
-            f'<th role="rowheader" scope="row"><a href="{escape(p.slug)}/#{escape(s.id)}"{page.en}>{name_html(s.title)}</a></th>'
+            f'<th role="rowheader" scope="row"><a href="{escape(own_page(p, s))}"{page.en}>{name_html(s.title)}</a></th>'
             f'<td role="cell">{escape(p.name)}</td><td role="cell" class="left">{left_html(page.lang, s, page.today)}</td>'
             f'<td role="cell" class="state"><span>{page.t(now)}</span></td></tr>')
 
@@ -319,7 +332,7 @@ def home(page: Page, providers, entries) -> bytes:
 </div>
 <section class="check" aria-labelledby="check">
 <div><h2 id="check">{page.t('check_title')}</h2><p>{page.t('check_text')} <a href="{page.to('check/')}">{page.t('check_own')}</a></p></div>
-<div><form class="ask js" action="{page.to('check/')}"><input type="text" name="repo" required aria-label="{page.t('way_repo')}" placeholder="{page.t('repo_long')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button>{page.t('check_button')}</button></form>
+<div>{repo_form(page)}
 {copy_box(page, COMMAND)}</div>
 </section>
 <form class="filters js" role="search" aria-label="{page.t('filters')}">
@@ -357,20 +370,17 @@ def home(page: Page, providers, entries) -> bytes:
     return page.html(page.t("home_title"), page.t("lead"), body, data=data)
 
 
-def stop(page: Page, s: registry.Sunset, by: registry.Provider | None = None, places: str = "") -> str:
-    """One stop date with its proof: on its provider's page, or in the answer to "Check your code", which says by whom it is and where it is used."""
+def stop(page: Page, s: registry.Sunset, heading: str, *, id: str = "", places: str = "") -> str:
+    """One stop date with its proof. places: where it is used, for the answer to "Check your code"; somebody who reads that knows its names."""
     now = state(s, page.today)
     codes = "".join(f"<li><code>{escape(x)}</code></li>" for x in (*s.find.tokens, *s.find.urls))
     codes += "".join(f"<li><code>{escape(name)}</code>{' ' + page.t('before', version=below) if below else ''}</li>" for name, below in map(package, s.find.packages))
-    title = f'<a href="#{escape(s.id)}"{page.en}>{name_html(s.title)}</a>'
-    if by:
-        title = f'<a href="../{escape(by.slug)}/#{escape(s.id)}"{page.en}>{name_html(s.title)}</a> <small>{escape(by.name)}</small>'
-    facts = [("used_in", places), ("kind", not by and page.t(s.kind)), ("instead", s.instead and f"<strong{page.en}>{escape(s.instead)}</strong>"), ("note", s.note and f"<span{page.en}>{escape(s.note)}</span>"),
-             ("in_code", codes and not by and f"<ul>{codes}</ul>"), ("checked_on", not s.gone and show(s.checked, page.lang))]
+    facts = [("used_in", places), ("kind", not places and page.t(s.kind)), ("instead", s.instead and f"<strong{page.en}>{escape(s.instead)}</strong>"), ("note", s.note and f"<span{page.en}>{escape(s.note)}</span>"),
+             ("in_code", codes and not places and f"<ul>{codes}</ul>"), ("checked_on", not s.gone and show(s.checked, page.lang))]
     lines = "".join(f"<div><dt>{page.t(k)}</dt><dd>{v}</dd></div>" for k, v in facts if v)
-    return f"""<article class="stop"{'' if by else f' id="{escape(s.id)}"'} data-s="{now}"{effect(s)}>
+    return f"""<article class="stop"{f' id="{escape(id)}"' if id else ''} data-s="{now}"{effect(s)}>
 <div class="when"><time datetime="{escape(s.date)}">{show(s.date, page.lang)}</time><p class="left">{left_html(page.lang, s, page.today)}</p><p class="state"><span>{page.t(now)}</span></p></div>
-<div class="what"><h2>{title}</h2>
+<div class="what"><h2>{heading}</h2>
 {proof(page, s)}
 <dl>{lines}</dl></div>
 </article>"""
@@ -389,7 +399,7 @@ def provider_page(page: Page, p: registry.Provider) -> bytes:
 </div>
 <div class="bar"><p><a href="{page.to('')}">{page.t('nav_board')}</a></p><p><a href="{page.top}{slug}.ics">{page.t('get_calendar')}</a> <a href="{page.top}api/v1/{slug}.json">{page.t('get_json')}</a></p></div>
 <div class="stops" data-board="{script_words(lang, entries)}">
-{chr(10).join(stop(page, s) for _, s in board_order(entries, page.today))}
+{chr(10).join(stop(page, s, entry_link(page, p, s), id=s.id) for _, s in board_order(entries, page.today))}
 </div>
 {'' if entries else f'<p class="none">{page.t("provider_none", name=p.name)}</p>'}
 <section class="about"><h2>{page.t('pages_read')}</h2><ul class="pages">{pages}</ul></section>"""
@@ -397,6 +407,52 @@ def provider_page(page: Page, p: registry.Provider) -> bytes:
 <link rel="alternate" type="application/json" title="{escape(p.name)}" href="{page.top}api/v1/{slug}.json">
 """
     return page.html(page.t("provider_title", name=p.name), page.t("provider_about", name=p.name), body, data=data)
+
+
+def when_words(lang: str, s: registry.Sunset, today: dt.date) -> str:
+    """Stops on 1 Dec 2026. Stopped by the end of Jan 2026."""
+    exact = len(s.date) == 10
+    return t(lang, f"{s.effect}_{'was' if s.days_left(today) < 0 else 'is'}", when=raw(lang, "on_day" if exact else "in_month", date=show(s.date, lang)))
+
+
+def model_names(s: registry.Sunset) -> set[str]:
+    """Without what a platform puts around them: anthropic.claude-opus-4-1-20250805-v1:0 and claude-opus-4-1@20250805 are the same model."""
+    return {re.sub(r"^[a-z][a-z0-9]*\.(?=[a-z])|-v\d+(?::\d+)?$", "", t).replace("@", "-") for t in s.find.tokens} if s.kind == "model" else set()
+
+
+def listed(page: Page, entries, names: bool) -> str:
+    return '<ul class="dates">' + "".join(
+        f'<li><time datetime="{escape(s.date)}">{show(s.date, page.lang)}</time> <span>{entry_link(page, p, s)}{f" <small>{escape(p.name)}</small>" if names else ""}</span></li>' for p, s in entries) + "</ul>"
+
+
+def entry_page(page: Page, p: registry.Provider, s: registry.Sunset, entries) -> bytes:
+    """One date, for somebody who asked a search engine when this one thing ends."""
+    lang, today = page.lang, page.today
+    when = when_words(lang, s, today)
+    about = when + (f" {page.t('use_instead', instead=s.instead.rstrip('.'))}" if s.instead else "")
+    lead = when + (f" {page.t('use_instead', instead=chr(0)).replace(chr(0), f'<span{page.en}>{name_html(s.instead.rstrip("."))}</span>')}" if s.instead else "")
+    twins = [e for e in entries if e[0] is not p and model_names(e[1]) & model_names(s)]
+    others = sorted((e for e in entries if e[0] is p and e[1] is not s), key=lambda e: (abs((e[1].day - s.day).days), e[1].id))[:8]
+    near = sorted((e for e in entries if e[0] is not p and e not in twins and e[1].days_left(today) >= 0), key=lambda e: (abs((e[1].day - max(s.day, today)).days), e[0].slug, e[1].id))[:6]
+    order = lambda some: sorted(some, key=lambda e: (e[1].day, e[1].title.lower()))  # noqa: E731
+    seen = any((s.find.tokens, s.find.urls, s.find.packages))
+    look = f"""<p>{page.t('entry_check')}</p>{repo_form(page)}<p><a href="{page.to('check/')}">{page.t('entry_check_more')}</a></p>""" if seen else f"<p>{page.t('entry_unseen')}</p>"
+    body = f"""<div class="mast small{' long' if len(s.title) > 28 else ''}">
+<h1{page.en}>{name_html(s.title)}</h1>
+<div><p class="lead">{lead}</p>
+<ul class="facts"><li><a href="{page.to(p.slug + '/')}">{escape(p.name)}</a></li><li>{page.t(p.category) if p.category in TEXTS else escape(p.category)}</li></ul></div>
+</div>
+<div class="bar"><p><a href="{page.to('')}">{page.t('nav_board')}</a></p><p><a href="{page.top}{escape(own_page(p, s))}date.ics">{page.t('entry_calendar')}</a></p></div>
+<div class="stops" data-board="{script_words(lang, [(p, s)])}">
+{stop(page, s, page.t('says', name=p.name))}
+</div>
+{f'<section class="about"><h2>{page.t("twins_title")}</h2><div><p>{page.t("twins_text")}</p>{listed(page, order(twins), True)}</div></section>' if twins else ''}
+<section class="about"><h2>{page.t('check_title_one')}</h2><div>{look}</div></section>
+{f'<section class="about"><h2>{page.t("more_of", name=p.name)}</h2><div>{listed(page, order(others), False)}<p><a href="{page.to(p.slug + "/")}">{page.t("all_of", n=len(p.sunsets), name=p.name)}</a></p></div></section>' if others else ''}
+{f'<section class="about"><h2>{page.t("near_title")}</h2><div>{listed(page, order(near), True)}</div></section>' if near else ''}"""
+    end = page.t(f"title_{s.effect}", date=show(s.date, lang))
+    return page.html(f"{escape(s.title)}: {end} | {escape(p.name)}", f"{about} {page.t('entry_about', name=p.name)}", body,
+                     data=f'<link rel="alternate" type="text/calendar" title="{escape(s.title)}" href="{page.top}{escape(own_page(p, s))}date.ics">\n')
 
 
 FIELDS = ("provider", "id", "title", "kind", "date", "last_day", "effect", "quote", "source", "checked", "gone", "instead", "note", "find", "url")
@@ -488,7 +544,7 @@ def lost_page(today: dt.date, static) -> bytes:
 
 def as_data(p: registry.Provider, s: registry.Sunset) -> dict:
     return {"provider": p.slug, "id": s.id, "title": s.title, "kind": s.kind, "date": s.date, "last_day": s.day.isoformat(), "effect": s.effect, "quote": s.quote,
-            "source": s.source, "checked": str(s.checked), "gone": s.gone and str(s.gone), "instead": s.instead, "note": s.note, "find": asdict(s.find), "url": f"{BASE}{p.slug}/#{s.id}"}
+            "source": s.source, "checked": str(s.checked), "gone": s.gone and str(s.gone), "instead": s.instead, "note": s.note, "find": asdict(s.find), "url": f"{BASE}{own_page(p, s)}"}
 
 
 def json_file(providers, today: dt.date) -> bytes:
@@ -528,7 +584,7 @@ def calendar_file(name: str, entries) -> bytes:
         about = [f"“{said(s.quote)}”", s.source] + [raw("en", "quote_gone", date=show(s.checked, "en"))] * bool(s.gone) + [f"Use instead: {s.instead}"] * bool(s.instead) + [s.note] * bool(s.note)
         lines += ["BEGIN:VEVENT", f"UID:{p.slug}/{s.id}@{urlsplit(BASE).netloc}", f"DTSTAMP:{s.checked:%Y%m%d}T000000Z", f"DTSTART;VALUE=DATE:{s.day:%Y%m%d}",
                   f"DTEND;VALUE=DATE:{s.day + dt.timedelta(1):%Y%m%d}", f"SUMMARY:{ics_text(f'{HAPPENS[s.effect]}{by}: {s.title} ({p.name})')}", f"DESCRIPTION:{ics_text(chr(10).join(about))}",
-                  f"URL:{BASE}{p.slug}/#{s.id}", f"CATEGORIES:{ics_text(p.category)}", "TRANSP:TRANSPARENT", "END:VEVENT"]
+                  f"URL:{BASE}{own_page(p, s)}", f"CATEGORIES:{ics_text(p.category)}", "TRANSP:TRANSPARENT", "END:VEVENT"]
     return ("\r\n".join(map(fold, [*lines, "END:VCALENDAR"])) + "\r\n").encode()
 
 
@@ -538,7 +594,7 @@ def feed_file(entries, today: dt.date) -> bytes:
     posts = [x for x in posts if x[0] <= today][:60]
 
     def post(when, mark, p, s):
-        url = f"{BASE}{p.slug}/#{s.id}"
+        url = f"{BASE}{own_page(p, s)}"
         more = f" Use instead: {s.instead}." if s.instead else ""
         return f"""<entry>
 <id>tag:noosforge-laboratory.github.io,2026:{escape(p.slug)}/{escape(s.id)}/{s.date}/{mark}</id>
@@ -564,7 +620,7 @@ def feed_file(entries, today: dt.date) -> bytes:
 
 
 def llms_file(providers, entries, today: dt.date) -> bytes:
-    near = [f"- {s.date} {HAPPENS[s.effect]}: [{s.title}]({BASE}{p.slug}/#{s.id}) ({p.name})" + (f". Use instead: {s.instead}" if s.instead else "")
+    near = [f"- {s.date} {HAPPENS[s.effect]}: [{s.title}]({BASE}{own_page(p, s)}) ({p.name})" + (f". Use instead: {s.instead}" if s.instead else "")
             for p, s in board_order(entries, today) if 0 <= s.days_left(today) <= registry.SOON_DAYS]
     return f"""# API departures, by NoosBridge
 
@@ -635,12 +691,15 @@ def build(providers, today: dt.date) -> dict[str, bytes]:
         files[f"{at}check/index.html"] = check_page(page("check/"))
         for p in providers:
             files[f"{at}{p.slug}/index.html"] = provider_page(page(f"{p.slug}/"), p)
+            for s in p.sunsets:
+                files[f"{at}{own_page(p, s)}index.html"] = entry_page(page(own_page(p, s)), p, s, entries)
     for p in providers:
         files[f"api/v1/{p.slug}.json"] = json_file([p], today)
         files[f"{p.slug}.ics"] = calendar_file(f"API departures: {p.name}", [(p, s) for s in p.sunsets])
+        files |= {f"{own_page(p, s)}date.ics": calendar_file(s.title, [(p, s)]) for s in p.sunsets}
     return files | {
         "api/v1/sunsets.json": json_file(providers, today), "sunsets.ics": calendar_file("API departures", entries), "feed.xml": feed_file(entries, today),
-        "llms.txt": llms_file(providers, entries, today), "sitemap.xml": sitemap(["", "check/", "data/", *(f"{p.slug}/" for p in providers)]),
+        "llms.txt": llms_file(providers, entries, today), "sitemap.xml": sitemap(["", "check/", "data/", *(f"{p.slug}/" for p in providers), *(own_page(p, s) for p, s in entries)]),
         "robots.txt": f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n".encode(), "404.html": lost_page(today, marks),
     }
 

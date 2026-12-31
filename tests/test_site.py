@@ -140,8 +140,9 @@ def test_links_in_the_data_lead_somewhere(files, pages):
     urls = [s["url"] for s in json.loads(files["api/v1/sunsets.json"])["sunsets"]]
     urls += re.findall(r"^URL:(.*)$", unfolded(files["sunsets.ics"]), re.M) + [e.get("href") for e in ElementTree.fromstring(files["feed.xml"]).iterfind(".//{*}entry/{*}link")]
     for url in urls:
-        page, anchor = urldefrag(url)
-        assert anchor in ids[page.removeprefix(site.BASE) + "index.html"]
+        assert url.startswith(site.BASE) and url.removeprefix(site.BASE) + "index.html" in files
+    for s in json.loads(files["api/v1/sunsets.json"])["sunsets"]:
+        assert s["id"] in ids[f"{s['provider']}/index.html"]  # where links pointed until 0.7.0
     for url in re.findall(re.escape(site.BASE) + r"[^)\s,`]+", files["llms.txt"].decode()) + [e.text for e in ElementTree.fromstring(files["sitemap.xml"]).iterfind(".//{*}loc")]:
         file = urldefrag(url)[0].removeprefix(site.BASE)
         assert "PROVIDER" in file or (file + "index.html" if not file or file.endswith("/") else file) in files, url
@@ -162,6 +163,26 @@ def test_both_languages_say_everything(pages):
             at = {"en": site.BASE + name.removesuffix("index.html"), "vi": f"{site.BASE}vi/{name.removesuffix('index.html')}"}
             assert links == at | {"x-default": at["en"]}
             assert next(a["href"] for tag, a in tags if tag == "link" and a.get("rel") == "canonical") == at[lang]
+
+
+# --- One page for each date ---
+
+def test_a_page_for_each_date():
+    here = sunset(id="old-1", title="Old model 1 & co", instead="model-next", find=Find(tokens=("old-model-1-20250101",)))
+    built = site.build([provider("one", here, sunset("2027-06", "old-2", title="Old thing", kind="feature")),
+                        provider("cloud", sunset("2027-03-01", "same", title="The same on a cloud", find=Find(tokens=("maker.old-model-1-20250101-v1:0", "old-model-1@20250101")))),
+                        provider("three", sunset("2027-02-01", "other", title="Another", find=Find(tokens=("old-model-1-20250101-mini",))), sunset("2026-02-01", "gone", effect="unsupported"))], TODAY)
+    page = built["one/old-1/index.html"].decode()
+    assert "<title>Old model 1 &amp; co: end date 14 Jan 2027 | One</title>" in page
+    assert '<p class="lead">Stops on 14 Jan 2027. Use instead: <span>model-next</span>.</p>' in page
+    same, _, rest = page.partition("The same model elsewhere")[2].partition("Does your code use it?")
+    assert "../../cloud/same/" in same and "../../three/other/" not in same and "../../three/other/" in rest and "../../cloud/same/" not in rest and "../../three/gone/" not in rest
+    assert "The same model elsewhere" in built["cloud/same/index.html"].decode() and "The same model elsewhere" not in built["three/other/index.html"].decode()
+    other = built["one/old-2/index.html"].decode()
+    assert "Stops by the end of Jun 2027." in other and "No scan can tell" in other and "owner/name" not in other
+    assert "Support ended on 1 Feb 2026." in built["three/gone/index.html"].decode() and "Đã hết hỗ trợ ngày 01/02/2026." in built["vi/three/gone/index.html"].decode()
+    assert built["one/old-1/date.ics"].count(b"BEGIN:VEVENT") == 1 and b"DTSTART;VALUE=DATE:20270114" in built["one/old-1/date.ics"]
+    assert f"<loc>{site.BASE}vi/one/old-1/</loc>" in built["sitemap.xml"].decode()
 
 
 # --- Days ---

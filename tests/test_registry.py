@@ -155,3 +155,16 @@ def test_a_second_thing_on_a_recorded_day_is_told_when_it_has_its_own_row(line, 
     pages = {p.pages[0]: page("old-model-1 | January 14, 2027", line, url=p.pages[0])}
     broken, new, unread = sunsets.look([p], pages, dt.date(2026, 12, 30))
     assert not broken and not unread and [n[2] for n in new] == ([line] if told else [])
+
+
+@pytest.mark.parametrize("line, fine", [
+    ("title: Addresses that contain a # fragment", False), ("- title: Issue #12 and # more", False), ("note: Only for some # of them", False),
+    ('title: "Addresses that contain a # fragment"', True), ("title: Issue #12", False), ("title: The C# SDK", True), ("ignore:  # rows that say nothing", True),
+])
+def test_no_text_is_cut_off_at_a_hash(line, fine):
+    text = f"name: Acme\nsunsets: []\n{line if not line.startswith('- ') else 'x:' + chr(10) + line}\n"
+    if fine:
+        assert registry._CUT.search(text) is None
+    else:
+        with pytest.raises(ValueError, match="acme: line [34]: put the (title|note) in quotation marks"):
+            registry.parse("acme", text)

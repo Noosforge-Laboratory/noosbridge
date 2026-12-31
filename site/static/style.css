@@ -50,6 +50,13 @@ h1{color:var(--title);font-size:clamp(3rem,8.4vw,6rem);line-height:.92;letter-sp
 .facts{display:flex;flex-wrap:wrap;gap:0 1.4rem;margin-top:.5rem;font-variant-numeric:tabular-nums;color:var(--mute)}
 .small{grid-template-columns:minmax(0,1fr) minmax(18rem,34rem)}
 .small h1{font-size:clamp(2.5rem,6vw,4.25rem)}
+.long h1{font-size:clamp(1.9rem,4.2vw,2.9rem);line-height:1;letter-spacing:-.025em}
+.ask+p{margin-top:.75rem}
+.dates li{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:0 1rem;align-items:baseline;padding:.4rem 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.dates a{font-weight:700;text-decoration-color:transparent}
+.dates li:hover a{text-decoration-color:currentColor}
+.dates small{margin-left:.35rem;color:var(--mute);font-size:.9375rem}
+.dates time{min-width:0;padding-inline:var(--pad,0)}
 
 /* The one command */
 .check{display:grid;grid-template-columns:minmax(16rem,1fr) minmax(0,auto);align-items:center;gap:.6rem 1.5rem;padding:1rem 0}
