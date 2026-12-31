@@ -29,7 +29,7 @@
 
 ![A real run: four dates found in a small shop, each with the line, the replacement and the quote](docs/images/demo.gif)
 
-> **Status:** v0.7.0, an early version. The scan, the record and the website work. New: the scan runs [in your browser](https://noosforge-laboratory.github.io/noosbridge/check/) too, with nothing to install. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
+> **Status:** v0.8.0, an early version. The scan, the record and the website work. The scan also runs [in your browser](https://noosforge-laboratory.github.io/noosbridge/check/), with nothing to install. New: [a page for each date](https://noosforge-laboratory.github.io/noosbridge/openai/gpt-4o-gpt-4.1/), which also says when the same model ends elsewhere. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
 
 > **Author:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). AI agents write most of this project. They work under the [rules](company/README.md) in this repository.
 

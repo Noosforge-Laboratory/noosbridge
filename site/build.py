@@ -430,7 +430,9 @@ def entry_page(page: Page, p: registry.Provider, s: registry.Sunset, entries) ->
     lang, today = page.lang, page.today
     when = when_words(lang, s, today)
     about = when + (f" {page.t('use_instead', instead=s.instead.rstrip('.'))}" if s.instead else "")
-    lead = when + (f" {page.t('use_instead', instead=chr(0)).replace(chr(0), f'<span{page.en}>{name_html(s.instead.rstrip("."))}</span>')}" if s.instead else "")
+    lead = when
+    if s.instead:
+        lead += " " + page.t("use_instead", instead="\0").replace("\0", f"<span{page.en}>{name_html(s.instead.rstrip('.'))}</span>")
     twins = [e for e in entries if e[0] is not p and model_names(e[1]) & model_names(s)]
     others = sorted((e for e in entries if e[0] is p and e[1] is not s), key=lambda e: (abs((e[1].day - s.day).days), e[1].id))[:8]
     near = sorted((e for e in entries if e[0] is not p and e not in twins and e[1].days_left(today) >= 0), key=lambda e: (abs((e[1].day - max(s.day, today)).days), e[0].slug, e[1].id))[:6]
