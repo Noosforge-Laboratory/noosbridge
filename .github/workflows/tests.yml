@@ -33,6 +33,17 @@ jobs:
           rm -rf tests
           git checkout -q FETCH_HEAD -- tests
           python -m pytest -q
+  # The page "Check your code" in a real Chrome: it has to give the answers of the command, and must not be able to send a file away.
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.14"}
+      - run: python -m pip install . pytest playwright
+      - run: python -m pytest -q tests/test_check_page.py
   # The GitHub Action as users run it, on the example project, which uses something that has stopped.
   action:
     runs-on: ${{ matrix.os }}

@@ -18,7 +18,7 @@
 </p>
 
 <p>
-<a href="https://noosforge-laboratory.github.io/noosbridge/"><b>Website</b></a> · <a href="#install"><b>Install</b></a> · <a href="#usage"><b>Usage</b></a> · <a href="company/README.md"><b>The company</b></a> · <a href="README.vi.md"><b>Tiếng Việt</b></a>
+<a href="https://noosforge-laboratory.github.io/noosbridge/check/"><b>Try it in the browser</b></a> · <a href="https://noosforge-laboratory.github.io/noosbridge/"><b>Website</b></a> · <a href="#install"><b>Install</b></a> · <a href="#usage"><b>Usage</b></a> · <a href="company/README.md"><b>The company</b></a> · <a href="README.vi.md"><b>Tiếng Việt</b></a>
 </p>
 
 </div>
@@ -29,7 +29,7 @@
 
 ![A real run: four dates found in a small shop, each with the line, the replacement and the quote](docs/images/demo.gif)
 
-> **Status:** v0.6.1, an early version. The scan, the record and the website work. New is a workshop for small models. [Its first model](model/README.md) sorts announcements about an end; the daily work here does not need it. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
+> **Status:** v0.7.0, an early version. The scan, the record and the website work. New: the scan runs [in your browser](https://noosforge-laboratory.github.io/noosbridge/check/) too, with nothing to install. The AI roles are built and tested with a stand-in, and their first trial on GitHub comes next. Until then a daily check without AI watches the dates.
 
 > **Author:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)). AI agents write most of this project. They work under the [rules](company/README.md) in this repository.
 
@@ -42,6 +42,7 @@
 | | |
 |---|---|
 | **One command** | `noosbridge` reads your project and shows what has stopped, what stops soon, where you use it and what to use instead. Nothing leaves your computer |
+| **In your browser** | [Check your code](https://noosforge-laboratory.github.io/noosbridge/check/): name a public repository, choose a folder or paste a list. The page runs the same scan as the command, on Python inside the browser, and your files stay on your computer |
 | **In CI** | A GitHub Action that marks the lines in a pull request, and fails the job if you want |
 | **An open record** | 349 dates of 74 providers, 230 of them still ahead on 30 December 2026: OpenAI, Anthropic, Google, AWS, Azure, Stripe, Shopify, Slack, Meta, GitHub, Kakao, LINE and more |
 | **A website** | [API departures](https://noosforge-laboratory.github.io/noosbridge/), like the board at an airport, with a calendar, RSS and JSON |
@@ -80,11 +81,11 @@ flowchart LR
 | Record | One YAML file per provider in [noosbridge/data/sunsets](noosbridge/data/sunsets) |
 | Scan | Python standard library, plus PyYAML. It reads files and never runs your code |
 | Companies | GitHub Actions, a [common engine](noosbridge/company) and [one Python file](company/engine.py) for the first company. The AI roles have no shell, no web and no GitHub token |
-| Website | Plain HTML, CSS and JavaScript on GitHub Pages, built again every day |
+| Website | Plain HTML, CSS and JavaScript on GitHub Pages, built again every day. The check in the browser is the scan itself, on [Pyodide](https://pyodide.org) |
 
 ## Install
 
-You need Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/) or pipx. To try it once, use the command at the top. To keep it:
+To look first, use the [page that checks your code](https://noosforge-laboratory.github.io/noosbridge/check/). For the command you need Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/) or pipx. To try it once, use the command at the top. To keep it:
 
     uv tool install git+https://github.com/Noosforge-Laboratory/noosbridge
 

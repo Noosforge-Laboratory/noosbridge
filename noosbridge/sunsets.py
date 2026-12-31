@@ -536,8 +536,9 @@ class Index:
         self.words.pop(b"", None)
         self.anchors = frozenset(self.words)
 
-    def matches(self, name: str, raw: bytes, test: bool = False):
-        """(pattern, line, where) for each match in one file. In a test file nothing else matters, so the slower questions are not asked."""
+    def matches(self, name: str, raw: bytes, test: bool = False, alone: bool = False):
+        """(pattern, line, where) for each match in one file. In a test file nothing else matters, so the slower questions are not asked.
+        alone: the text is a piece without its file. The name of a model then counts for everybody who has it, unless the text says whose it is."""
         if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
             raw = raw.decode("utf-16", "replace").encode("utf-8", "replace")
         hits = self.anchors.intersection(raw.translate(_FOLD).split())
@@ -553,7 +554,11 @@ class Index:
             return
         lower = text.encode().lower().decode()  # str.lower() can change the length of letters outside ASCII
         present = cache(lambda words: any(w in lower for w in words))  # many patterns share the same words
-        found = [(at, end, p) for word in hits for p in self.words[word] if (not p.context or present(p.context)) and not present(p.unless) for at, end in p.test(text, lower)]
+        fits = [p for word in hits for p in self.words[word] if (not p.context or present(p.context)) and not present(p.unless)]
+        if alone:
+            known = {p.name for p in fits}
+            fits += [p for word in hits for p in self.words[word] if p.model and p.name not in known and not present(p.unless)]
+        found = [(at, end, p) for p in fits for at, end in p.test(text, lower)]
         if reader:
             found += [(at, at, p) for key, at, spec in islice(reader(text, self.packages), MAX_HITS) for p in self.packages[key] if _concerned(key.partition(":")[0], spec, p.since, p.below)]
         if not found:
@@ -856,10 +861,36 @@ def _places(matches):
     return best.values()
 
 
+class Search:
+    """What has been found so far. search() brings the files of a folder one by one, the website (site/browser.py) those of a visitor."""
+
+    def __init__(self, providers):
+        self.index, self.files = Index(providers), 0
+        self.found: dict[tuple[str, str], Finding] = {}
+
+    def read(self, rel: str, raw: bytes, shown: str | None = None, alone: bool = False) -> bool:
+        """Look into one file that _wanted() lets through. False when it is no text."""
+        if b"\0" in raw[:8192] and not raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+            return False
+        self.files += 1
+        if matches := list(self.index.matches(rel.rpartition("/")[2], raw, _is_test(rel), alone)):
+            # GitHub's runner obeys lines that begin with :: or hold ##[, and anybody can name a file like that
+            file = clean(shown or rel).replace("##[", "## [")
+            file = f"./{file}" if file.startswith("::") else file
+            for p, line, where in _places(matches):
+                self.found.setdefault((p.provider.slug, p.sunset.id), Finding(p.provider, p.sunset)).places.append(Place(file, line, p.name, where))
+        return True
+
+    def report(self, skipped: dict[str, list[str]]) -> Report:
+        for f in self.found.values():
+            f.places.sort(key=lambda x: (PLACES.index(x.where), x.file, x.line))
+        order = sorted(self.found.values(), key=lambda f: (not f.real, registry.EFFECTS.index(f.sunset.effect), f.sunset.day, f.provider.slug, f.sunset.id))
+        return Report(order, self.files, skipped)
+
+
 def search(dirs, providers, progress=lambda files: None) -> Report:
-    index, files = Index(providers), 0
+    found = Search(providers)
     skipped: dict[str, list[str]] = defaultdict(list)
-    found: dict[tuple[str, str], Finding] = {}
     for root, start in {Path(d).resolve(): _shown(Path(d)) for d in dirs}.items():
         missed = defaultdict(list)
         for path in _files(root, missed):
@@ -871,22 +902,13 @@ def search(dirs, providers, progress=lambda files: None) -> Report:
             except OSError:
                 missed["unreadable"].append(clean(rel))
                 continue
-            if b"\0" in raw[:8192] and not raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+            if found.read(rel, raw, start + rel):
+                progress(found.files)
+            else:
                 missed["binary"].append(clean(rel))
-                continue
-            files += 1
-            progress(files)
-            if matches := list(index.matches(path.name, raw, _is_test(rel))):
-                # GitHub's runner obeys lines that begin with :: or hold ##[, and anybody can name a file like that
-                file = clean(start + rel).replace("##[", "## [")
-                file = f"./{file}" if file.startswith("::") else file
-                for p, line, where in _places(matches):
-                    found.setdefault((p.provider.slug, p.sunset.id), Finding(p.provider, p.sunset)).places.append(Place(file, line, p.name, where))
         for why, names in missed.items():
             skipped[why] += [start + name for name in names if why != "large" or _wanted(name)]
-    for f in found.values():
-        f.places.sort(key=lambda x: (PLACES.index(x.where), x.file, x.line))
-    return Report(sorted(found.values(), key=lambda f: (not f.real, registry.EFFECTS.index(f.sunset.effect), f.sunset.day, f.provider.slug, f.sunset.id)), files, dict(skipped))
+    return found.report(dict(skipped))
 
 
 # --- Output ---

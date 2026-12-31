@@ -1,15 +1,19 @@
 """Builds the public website from the open record: python site/build.py [--out site/dist] [--today YYYY-MM-DD]
 
 Only the standard library and PyYAML. Interface words are in texts.yaml, looks in static/style.css, behaviour in static/board.js.
+The page "Check your code" is the scan itself: browser.py on Python for the browser (runtime.py), started by static/check.js.
 Pages hold the numbers of the build day; board.js corrects them for the day the page is opened.
 """
 import argparse
 import datetime as dt
 import hashlib
+import io
 import json
+import pickle
 import re
 import shutil
 import sys
+import zipfile
 from dataclasses import asdict, replace
 from html import escape
 from pathlib import Path
@@ -18,8 +22,11 @@ from urllib.parse import quote, urlsplit
 import yaml
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
+import runtime  # noqa: E402
+
 from noosbridge import registry  # noqa: E402
+from noosbridge.scan import SKIP_FOLDERS  # noqa: E402
 
 BASE = "https://noosforge-laboratory.github.io/noosbridge/"
 REPO = "https://github.com/Noosforge-Laboratory/noosbridge"
@@ -29,12 +36,15 @@ LAST_CALL = 30  # days; boarding ends where the record says "soon" ends
 STATES = ("last-call", "boarding", "scheduled", "departed", registry.UNSUPPORTED, registry.REPLACED)  # the last three are for dates that have passed
 MARKS = (90, 30, 7, 0)  # days before a stop date on which the feed gets a post
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
-RESERVED = {"api", "data", "vi", "static", "feed", "sunsets"}  # provider pages live at the top, so these names are taken
+RESERVED = {"api", "check", "data", "vi", "static", "feed", "sunsets"}  # provider pages live at the top, so these names are taken
 TEXTS = yaml.safe_load((HERE / "texts.yaml").read_text("utf-8"))
 CELL = re.compile(r"\s*(?:</t[dh]>\s*<t[dh][^<>]*>|</?t[dhr][^<>]*>|<br\s*/?>)\s*", re.I)
 LINK = re.compile(r"\[([^\[\]]+)\]\(https?://[^()\s]*\)")
 MARKUP = re.compile(r"\*\*|`|</?(?:a|b|i|p|em|li|ul|code|span|strong|sup)(?:\s[^<>]*)?>", re.I)
-CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri {base}; form-action 'self'"
+CSP = "default-src 'none'; script-src 'self'{scripts}; style-src 'self'; img-src 'self'; font-src 'self'; base-uri {base}; form-action 'self'{more}"
+# "Check your code" runs Python in a worker. The worker is started from a blob, because only then does it live under this policy too:
+# the browser itself makes sure that the files of a visitor cannot go anywhere but to this site, which stores nothing, and GitHub, where they come from
+CHECKS = {"scripts": " 'wasm-unsafe-eval'", "more": "; worker-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com"}
 # Control characters break XML and calendars; direction marks can make a line read differently from what it says
 UNSAFE = re.compile("[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufffe\uffff\ud800-\udfff]+")
 
@@ -181,21 +191,22 @@ class Page:
     def asset(self, name: str) -> str:
         return f"{self.top}static/{name}?{self.static[name]}"
 
-    def html(self, title: str, about: str, body: str, *, data: str = "", lost: bool = False) -> bytes:
+    def html(self, title: str, about: str, body: str, *, data: str = "", lost: bool = False, checks: bool = False) -> bytes:
         other = "vi" if self.lang == "en" else "en"
         address = {lang: escape(BASE + ("vi/" if lang == "vi" else "") + self.path) for lang in LANGS}
-        words = {k: self.t(k) for k in ("skip", "nav", "nav_board", "nav_proof", "nav_data", "nav_code", "made_by", "get_calendar", "get_feed")}
+        words = {k: self.t(k) for k in ("skip", "nav", "nav_board", "nav_check", "nav_proof", "nav_data", "nav_code", "made_by", "get_calendar", "get_feed")}
         where = f"""<link rel="canonical" href="{address[self.lang]}">
 <link rel="alternate" hreflang="en" href="{address['en']}">
 <link rel="alternate" hreflang="vi" href="{address['vi']}">
 <link rel="alternate" hreflang="x-default" href="{address['en']}">""" if not lost else f"""<base href="{escape(urlsplit(BASE).path)}">
 <meta name="robots" content="noindex">"""
         current = ' aria-current="page"'
+        base = "'self'" if lost else "'none'"
         return f"""<!doctype html>
 <html lang="{self.lang}" data-built="{self.today}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="{escape(CSP.format(base="'self'" if lost else "'none'"), quote=False)}">
+<meta http-equiv="Content-Security-Policy" content="{escape(CSP.format(base=base, **(CHECKS if checks else dict(scripts='', more=''))), quote=False)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{about}">
@@ -225,6 +236,7 @@ class Page:
 <a class="brand" href="{self.to('')}"><img src="{self.asset('icon.svg')}" alt="" width="28" height="28">NoosBridge</a>
 <nav aria-label="{words['nav']}">
 <a href="{self.to('')}"{current if not self.path and not lost else ''}>{words['nav_board']}</a>
+<a href="{self.to('check/')}"{current if self.path == 'check/' else ''}>{words['nav_check']}</a>
 <a href="{self.to('')}#proof">{words['nav_proof']}</a>
 <a href="{self.to('data/')}"{current if self.path == 'data/' else ''}>{words['nav_data']}</a>
 <a href="{REPO}">{words['nav_code']}</a>
@@ -306,8 +318,9 @@ def home(page: Page, providers, entries) -> bytes:
 <ul class="facts"><li>{count(lang, 'n_providers', len(providers))}</li><li>{count(lang, 'n_entries', len(entries))}</li><li>{checked_text(lang, entries)}</li></ul></div>
 </div>
 <section class="check" aria-labelledby="check">
-<div><h2 id="check">{page.t('check_title')}</h2><p>{page.t('check_text')}</p></div>
-{copy_box(page, COMMAND)}
+<div><h2 id="check">{page.t('check_title')}</h2><p>{page.t('check_text')} <a href="{page.to('check/')}">{page.t('check_own')}</a></p></div>
+<div><form class="ask js" action="{page.to('check/')}"><input type="text" name="repo" required aria-label="{page.t('way_repo')}" placeholder="{page.t('repo_long')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button>{page.t('check_button')}</button></form>
+{copy_box(page, COMMAND)}</div>
 </section>
 <form class="filters js" role="search" aria-label="{page.t('filters')}">
 <label class="field find"><span>{page.t('search')}</span><input type="search" name="q" placeholder="{page.t('search_hint')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
@@ -344,17 +357,20 @@ def home(page: Page, providers, entries) -> bytes:
     return page.html(page.t("home_title"), page.t("lead"), body, data=data)
 
 
-def stop(page: Page, s: registry.Sunset) -> str:
-    """One stop date on a provider's page, with its proof."""
+def stop(page: Page, s: registry.Sunset, by: registry.Provider | None = None, places: str = "") -> str:
+    """One stop date with its proof: on its provider's page, or in the answer to "Check your code", which says by whom it is and where it is used."""
     now = state(s, page.today)
     codes = "".join(f"<li><code>{escape(x)}</code></li>" for x in (*s.find.tokens, *s.find.urls))
     codes += "".join(f"<li><code>{escape(name)}</code>{' ' + page.t('before', version=below) if below else ''}</li>" for name, below in map(package, s.find.packages))
-    facts = [("kind", page.t(s.kind)), ("instead", s.instead and f"<strong{page.en}>{escape(s.instead)}</strong>"), ("note", s.note and f"<span{page.en}>{escape(s.note)}</span>"),
-             ("in_code", codes and f"<ul>{codes}</ul>"), ("checked_on", not s.gone and show(s.checked, page.lang))]
+    title = f'<a href="#{escape(s.id)}"{page.en}>{name_html(s.title)}</a>'
+    if by:
+        title = f'<a href="../{escape(by.slug)}/#{escape(s.id)}"{page.en}>{name_html(s.title)}</a> <small>{escape(by.name)}</small>'
+    facts = [("used_in", places), ("kind", not by and page.t(s.kind)), ("instead", s.instead and f"<strong{page.en}>{escape(s.instead)}</strong>"), ("note", s.note and f"<span{page.en}>{escape(s.note)}</span>"),
+             ("in_code", codes and not by and f"<ul>{codes}</ul>"), ("checked_on", not s.gone and show(s.checked, page.lang))]
     lines = "".join(f"<div><dt>{page.t(k)}</dt><dd>{v}</dd></div>" for k, v in facts if v)
-    return f"""<article class="stop" id="{escape(s.id)}" data-s="{now}"{effect(s)}>
+    return f"""<article class="stop"{'' if by else f' id="{escape(s.id)}"'} data-s="{now}"{effect(s)}>
 <div class="when"><time datetime="{escape(s.date)}">{show(s.date, page.lang)}</time><p class="left">{left_html(page.lang, s, page.today)}</p><p class="state"><span>{page.t(now)}</span></p></div>
-<div class="what"><h2><a href="#{escape(s.id)}"{page.en}>{name_html(s.title)}</a></h2>
+<div class="what"><h2>{title}</h2>
 {proof(page, s)}
 <dl>{lines}</dl></div>
 </article>"""
@@ -403,6 +419,62 @@ def data_page(page: Page, providers) -> bytes:
 <p>{page.t('data_days')}</p><p>{page.t('data_stable')}</p></div></section>
 <section class="about"><h2>{page.t('data_example')}</h2>{copy_box(page, JQ)}</section>"""
     return page.html(f"{page.t('data_title')} | {page.t('site')}", page.t("data_about"), body)
+
+
+STEPS = """on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  departures:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Noosforge-Laboratory/noosbridge@v0
+        with: {fail-within: 30}"""
+
+
+def check_page(page: Page) -> bytes:
+    """The scan in the browser. static/check.js asks, static/worker.js answers with what site/browser.py draws."""
+    words = escape(json.dumps({k: TEXTS[f"js_{k}"][LANGS.index(page.lang)] for k in ("start", "look", "list", "read", "missing", "limit", "empty", "offline", "failed", "name")}, ensure_ascii=False))
+    about = page.t("check_about")
+    body = f"""<div class="mast small">
+<h1>{page.t('check_page')}</h1>
+<div><p class="lead">{about}</p></div>
+</div>
+<noscript><p class="none">{page.t('check_script')}</p></noscript>
+<div class="ways js" data-worker="{page.asset('worker.js')}" data-engine="{page.asset('engine.zip')}" data-runtime="{page.top}{runtime.FOLDER}" data-skip="{' '.join(sorted(SKIP_FOLDERS))}" data-words="{words}">
+<form class="repo"><h2><label for="repo">{page.t('way_repo')}</label></h2>
+<div class="ask"><input id="repo" name="repo" type="text" required placeholder="{page.t('repo_hint')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button>{page.t('check_button')}</button></div>
+<p>{page.t('way_repo_text')}</p></form>
+<div class="folder"><h2>{page.t('way_folder')}</h2>
+<button type="button">{page.t('folder_button')}</button><input type="file" webkitdirectory multiple hidden>
+<p>{page.t('way_folder_text')}</p></div>
+<form class="text"><h2><label for="text">{page.t('way_text')}</label></h2>
+<textarea id="text" name="text" rows="6" required spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="{page.t('text_hint')}"></textarea>
+<div><button>{page.t('check_button')}</button></div></form>
+</div>
+<div class="busy" hidden><p role="status"></p><progress></progress></div>
+<section class="answer" hidden></section>
+<section class="about share" hidden><h2>{page.t('share_title')}</h2><div><p>{page.t('share_text')}</p>{copy_box(page, BASE)}</div></section>
+<section class="about"><h2>{page.t('guard_title')}</h2><div><p>{page.t('guard_text')}</p>{copy_box(page, STEPS)}<p>{page.t('guard_local')}</p>{copy_box(page, COMMAND)}</div></section>
+<section class="about"><h2>{page.t('inside_title')}</h2><div><p>{page.t('inside_text')}</p><p>{page.t('inside_policy')}</p>
+<p class="links"><a href="{REPO}/blob/main/site/browser.py">{page.t('inside_code')}</a> <a href="https://github.com/pyodide/pyodide/tree/{runtime.VERSION}">Pyodide {runtime.VERSION}, MPL-2.0</a></p></div></section>"""
+    return page.html(f"{page.t('check_page')} | {page.t('site')}", about, body, checks=True, data=f"""<script defer src="{page.asset('check.js')}"></script>
+""")
+
+
+def engine(providers) -> bytes:
+    """What the browser needs for the scan: the package without its commands, the pages' own functions and the record."""
+    import yaml
+    parts = {f"noosbridge/{name}.py": HERE.parent / f"noosbridge/{name}.py" for name in ("__init__", "names", "openapi", "registry", "scan", "sunsets", "vendors", "watch")}
+    parts |= {name: HERE / name for name in ("browser.py", "build.py", "runtime.py", "texts.yaml")}
+    parts |= {f"yaml/{f.name}": f for f in sorted(Path(yaml.__file__).parent.glob("*.py"))}
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as out:
+        for name, content in [*((name, file.read_bytes()) for name, file in parts.items()), ("record.pickle", pickle.dumps(tuple(providers), 5))]:
+            entry = zipfile.ZipInfo(name)  # with a fixed date, so that the same content gives the same address
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            out.writestr(entry, content)
+    return packed.getvalue()
 
 
 def lost_page(today: dt.date, static) -> bytes:
@@ -516,6 +588,7 @@ Read `effect` before you say that something stops: for `unsupported` and `replac
 ## Check source code
 
 `{COMMAND}` looks for these names in a project. The code never leaves the machine.
+A person without a terminal can use [Check your code]({BASE}check/) in a browser. With `?repo=OWNER/NAME` at its end, the address checks that public repository on GitHub.
 
 ## The {registry.SOON_DAYS} days from {today}
 
@@ -550,6 +623,7 @@ def build(providers, today: dt.date) -> dict[str, bytes]:
     entries = [(p, s) for p in providers for s in p.sunsets]
     static = {f.relative_to(HERE / "static").as_posix(): f.read_bytes() for f in sorted((HERE / "static").rglob("*")) if f.is_file()}
     static["icon.svg"] = (HERE.parent / "noosbridge/data/web/icon.svg").read_bytes()
+    static["engine.zip"] = engine(providers)
     marks = {name: hashlib.sha256(content).hexdigest()[:8] for name, content in static.items()}  # so that a new page never meets an old style
     files = {f"static/{name}": content for name, content in static.items()}
     for lang in LANGS:
@@ -558,6 +632,7 @@ def build(providers, today: dt.date) -> dict[str, bytes]:
         at = "vi/" if lang == "vi" else ""
         files[f"{at}index.html"] = home(page(""), providers, entries)
         files[f"{at}data/index.html"] = data_page(page("data/"), providers)
+        files[f"{at}check/index.html"] = check_page(page("check/"))
         for p in providers:
             files[f"{at}{p.slug}/index.html"] = provider_page(page(f"{p.slug}/"), p)
     for p in providers:
@@ -565,7 +640,7 @@ def build(providers, today: dt.date) -> dict[str, bytes]:
         files[f"{p.slug}.ics"] = calendar_file(f"API departures: {p.name}", [(p, s) for s in p.sunsets])
     return files | {
         "api/v1/sunsets.json": json_file(providers, today), "sunsets.ics": calendar_file("API departures", entries), "feed.xml": feed_file(entries, today),
-        "llms.txt": llms_file(providers, entries, today), "sitemap.xml": sitemap(["", "data/", *(f"{p.slug}/" for p in providers)]),
+        "llms.txt": llms_file(providers, entries, today), "sitemap.xml": sitemap(["", "check/", "data/", *(f"{p.slug}/" for p in providers)]),
         "robots.txt": f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n".encode(), "404.html": lost_page(today, marks),
     }
 
@@ -588,7 +663,7 @@ def main() -> None:
     providers = registry.load_all()
     if wrong := [line for p in providers for line in registry.problems(p)]:
         raise SystemExit("The record has mistakes, so the website was not built:\n" + "\n".join(wrong))
-    files = build(providers, args.today)
+    files = build(providers, args.today) | runtime.files()
     write(files, args.out)
     print(f"{len(files)} files in {args.out}: {len(providers)} providers, {sum(len(p.sunsets) for p in providers)} dates, as of {args.today}")
 

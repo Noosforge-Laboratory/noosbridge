@@ -4,8 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-31
+
 ### Added
 
+- [Check your code](https://noosforge-laboratory.github.io/noosbridge/check/) on the website: name a public repository on GitHub, choose a folder or paste code or a list of names, and see which dates hit it, with the line, the replacement and the quote. The page runs the same scan as the command, on Python inside the browser. Your files stay on your computer, and the policy of the page lets the browser connect to nobody but the website and GitHub. In English and Vietnamese.
 - The first model is on [Hugging Face](https://huggingface.co/noosforge/deprecation-notice-minilm), with its scores, its sources and its limits.
 
 ### Changed

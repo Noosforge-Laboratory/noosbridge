@@ -82,7 +82,7 @@ def test_nothing_from_the_record_becomes_code(pages):
     for name, page in pages.items():
         for tag, attrs in page.tags:
             assert tag not in ("style", "iframe", "object", "embed"), name
-            assert tag != "script" or "static/board.js" in attrs["src"], name
+            assert tag != "script" or "static/board.js" in attrs["src"] or ("static/check.js" in attrs["src"] and name.endswith("check/index.html")), name
             assert not [a for a in attrs if a == "style" or a.startswith("on")], (name, tag)
             assert tag != "img" or "static/icon.svg" in attrs["src"], name
             for url in (attrs.get("href"), attrs.get("src"), attrs.get("action")):
@@ -95,13 +95,24 @@ def test_strict_policy_comes_first_and_everything_is_local(files, pages):
     for name, page in pages.items():
         tags = [(tag, attrs) for tag, attrs in page.tags if tag in ("meta", "link", "script")]
         policy = tags[1][1]
-        assert policy["http-equiv"] == "Content-Security-Policy" and "default-src 'none'" in policy["content"] and "unsafe" not in policy["content"], name
+        assert policy["http-equiv"] == "Content-Security-Policy" and "default-src 'none'" in policy["content"], name
+        rules = dict(rule.split(" ", 1) for rule in policy["content"].split("; "))
+        if name.endswith("check/index.html"):  # runs Python, and gets the files of a repository from GitHub
+            assert rules["script-src"] == "'self' 'wasm-unsafe-eval'" and rules["worker-src"] == "'self' blob:", name
+            assert rules["connect-src"] == "'self' https://api.github.com https://raw.githubusercontent.com", name
+        else:
+            assert "unsafe" not in policy["content"] and not {"connect-src", "worker-src"} & set(rules), name
         for tag, attrs in tags:
             if tag == "script" or attrs.get("rel") in ("stylesheet", "icon", "preload"):
                 assert "//" not in (attrs.get("src") or attrs["href"]), name
     style = files["static/style.css"].decode()
     assert "http" not in style and "@import" not in style
-    assert not re.search(r"innerHTML|insertAdjacentHTML|document\.write|eval|cookie|localStorage|fetch|https?://", files["static/board.js"].decode())
+    unsafe = r"innerHTML|insertAdjacentHTML|document\.write|\beval\b|cookie|localStorage"
+    assert not re.search(rf"{unsafe}|fetch|https?://", files["static/board.js"].decode())
+    assert not re.search(rf"{unsafe}|\bfetch\b|XMLHttpRequest|sendBeacon", files["static/check.js"].decode())
+    worker = files["static/worker.js"].decode()
+    assert not re.search(rf"{unsafe}|XMLHttpRequest|sendBeacon|WebSocket|method:|body:", worker)  # it asks, and never sends anything along
+    assert set(re.findall(r"https?://[\w.]+", worker)) == {"https://api.github.com", "https://raw.githubusercontent.com"}
 
 
 # --- Links and languages ---
@@ -324,8 +335,8 @@ def test_the_home_page_is_light(files):
 
 
 def test_names_the_website_needs_are_refused():
-    with pytest.raises(ValueError, match="cannot be called vi"):
-        site.build([provider("vi")], TODAY)
+    with pytest.raises(ValueError, match="cannot be called check, vi"):
+        site.build([provider("vi"), provider("check")], TODAY)
 
 
 def test_writing_never_deletes_other_peoples_files(tmp_path):
