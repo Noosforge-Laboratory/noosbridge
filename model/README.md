@@ -2,7 +2,7 @@
 
 It reads a short text and says whether it announces that something stops. It is made with the [workshop for small models](../docs/COMPANIES.md#a-small-model-of-your-own) of NoosBridge.
 
-**It is not used in the daily work of NoosBridge, because that work does not need it.** A fixed rule there looks only at lines with a new date that is still ahead. On 31 December 2026 it found none. The model is for a longer pile, such as the change log of a provider that nobody has read yet. See [where it fails](#where-it-fails) before you use it.
+**It is not used in the daily work of NoosBridge, because that work does not need it.** A fixed rule there looks only at lines with a new date that is still ahead. On 31 December 2026 it found one. The model is for a longer pile, such as the change log of a provider that nobody has read yet. See [where it fails](#where-it-fails) before you use it.
 
 ## What it learned from
 
